@@ -1,0 +1,108 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Add Room Gift</h4>
+    <a href="/admin/room-gifts" class="btn btn-light">Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form method="POST"
+            action="/admin/room-gifts/create"
+            enctype="multipart/form-data">
+
+        <div class="row g-3">
+
+          <div class="col-md-4">
+            <label class="form-label">Gift Name</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Icon</label>
+            <input type="text" name="icon" class="form-control" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Category</label>
+            <select name="category_id" class="form-select" required>
+              <option value="">Select Category</option>
+              <% categories.forEach(c => { %>
+                <option value="<%= c.id %>"><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Subcategory</label>
+            <select name="subcategory_id" class="form-select">
+              <option value="">Select Subcategory</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Coin Value</label>
+            <input type="number" name="coin_value" class="form-control" required>
+          </div>
+
+         <div class="col-md-4">
+    <label class="form-label">Thumbnail Image</label>
+    <input type="file"
+           name="thumbnail_image"
+           class="form-control"
+           accept="image/*,.svga"
+           required>
+</div>
+
+<div class="col-md-4">
+    <label class="form-label">Animation (SVGA / GIF / Image)</label>
+    <input type="file"
+           name="animation"
+           class="form-control"
+           accept="image/*,.svga">
+</div>
+
+        </div>
+
+        <div class="mt-4">
+          <button class="btn btn-primary">
+            Save Room Gift
+          </button>
+          <a href="/admin/room-gifts"
+             class="btn btn-secondary ms-2">
+             Cancel
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.querySelector('[name="category_id"]').addEventListener("change", async e => {
+
+  const categoryId = e.target.value;
+  const sub = document.querySelector('[name="subcategory_id"]');
+
+  sub.innerHTML = '<option value="">Loading...</option>';
+
+  if (!categoryId) return;
+
+  const res = await fetch(`/admin/room-gifts/subcategories/${categoryId}`);
+  const json = await res.json();
+
+  sub.innerHTML = '<option value="">Select Subcategory</option>';
+
+  json.data.forEach(row => {
+    const opt = document.createElement("option");
+    opt.value = row.id;
+    opt.textContent = row.name;
+    sub.appendChild(opt);
+  });
+
+});
+</script>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+
+    <title>SVGA Test</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 30px;
+
+            background: #eeeeee;
+
+            font-family: Arial, sans-serif;
+        }
+
+        #svga-container {
+            width: 300px;
+            height: 300px;
+
+            margin: 50px auto;
+
+            background: white;
+
+            border: 2px solid #ddd;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+        }
+
+        #svga-container canvas {
+            display: block;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+    </style>
+
+
+    <!-- =========================================
+         JSZip
+    ========================================== -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js">
+    </script>
+
+
+    <!-- =========================================
+         JSZip Utils
+    ========================================== -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/jszip-utils@0.1.0/dist/jszip-utils.min.js">
+    </script>
+
+
+    <!-- =========================================
+         SVGA
+    ========================================== -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/svgaplayerweb@2.3.1/build/svga.min.js">
+    </script>
+
+</head>
+
+
+<body>
+
+
+    <h3 style="text-align:center;">
+        SVGA Test
+    </h3>
+
+
+    <div id="svga-container"></div>
+
+
+    <div id="status">
+        Loading...
+    </div>
+
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                console.log(
+                    "================================"
+                );
+
+                console.log(
+                    "SVGA TEST START"
+                );
+
+                console.log(
+                    "================================"
+                );
+
+
+                /*
+                 * Check JSZip
+                 */
+
+                console.log(
+                    "JSZip:",
+                    typeof JSZip
+                );
+
+
+                /*
+                 * Check JSZipUtils
+                 */
+
+                console.log(
+                    "JSZipUtils:",
+                    typeof JSZipUtils
+                );
+
+
+                /*
+                 * Check SVGA
+                 */
+
+                console.log(
+                    "SVGA:",
+                    typeof SVGA
+                );
+
+
+                if (
+                    typeof SVGA ===
+                    "undefined"
+                ) {
+
+                    document.getElementById(
+                        "status"
+                    ).innerHTML =
+                        "SVGA library not loaded";
+
+                    return;
+
+                }
+
+
+                /*
+                 * URL
+                 */
+
+                const url =
+                    "https://res.cloudinary.com/dj7ehuoik/raw/upload/v1790582002/loca/room-gifts/animations/moon_frame11.svga";
+
+
+                console.log(
+                    "SVGA URL:",
+                    url
+                );
+
+
+                /*
+                 * Container
+                 */
+
+                const container =
+                    document.getElementById(
+                        "svga-container"
+                    );
+
+
+                /*
+                 * Player
+                 */
+
+                const player =
+                    new SVGA.Player(
+                        container
+                    );
+
+
+                /*
+                 * Parser
+                 */
+
+                const parser =
+                    new SVGA.Parser();
+
+
+                /*
+                 * Loop
+                 */
+
+                player.loops = 0;
+
+
+                /*
+                 * Don't clear
+                 */
+
+                player.clearsAfterStop =
+                    false;
+
+
+                /*
+                 * Content mode
+                 */
+
+                player.setContentMode(
+                    "AspectFit"
+                );
+
+
+                console.log(
+                    "Starting parser..."
+                );
+
+
+                parser.load(
+
+                    url,
+
+
+                    function (videoItem) {
+
+                        console.log(
+                            "================================"
+                        );
+
+                        console.log(
+                            "SVGA PARSED"
+                        );
+
+                        console.log(
+                            "================================"
+                        );
+
+
+                        console.log(
+                            "videoItem:",
+                            videoItem
+                        );
+
+
+                        console.log(
+                            "videoSize:",
+                            videoItem.videoSize
+                        );
+
+
+                        console.log(
+                            "FPS:",
+                            videoItem.FPS
+                        );
+
+
+                        console.log(
+                            "Frames:",
+                            videoItem.frames
+                        );
+
+
+                        /*
+                         * Set video
+                         */
+
+                        player.setVideoItem(
+                            videoItem
+                        );
+
+
+                        /*
+                         * Start
+                         */
+
+                        player.startAnimation();
+
+
+                        document.getElementById(
+                            "status"
+                        ).innerHTML =
+                            "Animation started";
+
+
+                        /*
+                         * Check canvas
+                         */
+
+                        setTimeout(
+                            function () {
+
+                                const canvas =
+                                    container.querySelector(
+                                        "canvas"
+                                    );
+
+
+                                console.log(
+                                    "Canvas:",
+                                    canvas
+                                );
+
+
+                                if (canvas) {
+
+                                    console.log(
+                                        "Canvas width:",
+                                        canvas.width
+                                    );
+
+
+                                    console.log(
+                                        "Canvas height:",
+                                        canvas.height
+                                    );
+
+
+                                    console.log(
+                                        "Canvas CSS:",
+                                        canvas.getBoundingClientRect()
+                                    );
+
+                                }
+
+                            },
+                            1000
+                        );
+
+                    },
+
+
+                    function (error) {
+
+                        console.error(
+                            "================================"
+                        );
+
+                        console.error(
+                            "SVGA ERROR"
+                        );
+
+                        console.error(
+                            "================================"
+                        );
+
+
+                        console.error(
+                            error
+                        );
+
+
+                        document.getElementById(
+                            "status"
+                        ).innerHTML =
+                            "SVGA loading failed";
+
+                    }
+
+                );
+
+            }
+        );
+
+    </script>
+
+
+</body>
+
+</html>

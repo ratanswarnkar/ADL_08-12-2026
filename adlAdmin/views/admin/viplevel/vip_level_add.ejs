@@ -1,0 +1,92 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Add VIP Level</h4>
+    <a href="/admin/vip-levels" class="btn btn-light">Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form method="POST"
+            action="/admin/vip-level-create"
+            enctype="multipart/form-data">
+
+        <div class="row g-3">
+
+          <div class="col-md-4">
+            <label class="form-label">Level Name</label>
+            <input type="text"
+                   name="level_name"
+                   class="form-control"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Validity</label>
+            <input type="number"
+                   name="validity"
+                   class="form-control"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Validity Type</label>
+            <select name="validity_type"
+                    class="form-select"
+                    required>
+              <option value="">Select</option>
+              <option value="days">Days</option>
+              <option value="months">Months</option>
+              <option value="years">Years</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Amount</label>
+            <input type="number"
+                   name="amount"
+                   class="form-control"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Level Image</label>
+            <input type="file"
+                   name="level_image"
+                   class="form-control"
+                   accept="image/*,.svga"
+                   required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label">Level Background</label>
+            <input type="file"
+                   name="level_bg"
+                   class="form-control"
+                   accept="image/*">
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label">Available Privileges (JSON)</label>
+            <textarea name="availble_privillages"
+                      class="form-control"
+                      rows="4"
+                      placeholder='{"lucky_multiplier":2,"pk_bonus":1.5}'
+                      required></textarea>
+          </div>
+
+        </div>
+
+        <div class="mt-4">
+          <button class="btn btn-primary">Save VIP Level</button>
+          <a href="/admin/vip-levels"
+             class="btn btn-secondary ms-2">Cancel</a>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,572 @@
+<style>
+.table td, .table th {
+  vertical-align: middle;
+}
+
+.vip-preview {
+  width: 50px;
+  height: 50px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f5f5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+}
+
+.vip-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vip-svga-preview {
+  width: 50px;
+  height: 50px;
+  margin: auto;
+  position: relative;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+
+.vip-svga-player {
+  width: 300px;
+  height: 300px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0.1667);
+  transform-origin: center;
+  overflow: hidden;
+}
+
+.vip-svga-player canvas {
+  display: block;
+}
+
+.vip-svga-loading,
+.vip-svga-error {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  background: #f5f5f5;
+  color: #777;
+  font-size: 8px;
+  text-align: center;
+}
+
+.vip-svga-error {
+  color: #dc3545;
+}
+
+.form-switch {
+  padding-top: 4px;
+}
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">VIP Level Management</h4>
+
+    <a href="/admin/vip-level-add" class="btn btn-primary">
+      <i class="ri-add-line"></i> Add VIP Level
+    </a>
+  </div>
+
+  <!-- FILTER -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" action="/admin/vip-levels">
+        <input type="hidden" name="page" value="1">
+
+        <div class="row g-3">
+
+          <div class="col-md-4">
+            <label class="form-label">Level Name</label>
+            <input type="text"
+                   name="search"
+                   class="form-control"
+                   placeholder="Search level"
+                   value="<%= query?.search || '' %>">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              <option value="">All</option>
+              <option value="1" <%= query?.status == 1 ? "selected" : "" %>>Active</option>
+              <option value="0" <%= query?.status == 0 ? "selected" : "" %>>Inactive</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 align-self-end">
+            <button class="btn btn-primary">
+              <i class="ri-filter-3-line"></i> Apply
+            </button>
+            <a href="/admin/vip-levels" class="btn btn-light ms-1">Reset</a>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIMIT -->
+  <form method="GET" action="/admin/vip-levels" class="mb-3">
+    <input type="hidden" name="page" value="1">
+
+    <% Object.keys(query || {}).forEach(k => {
+      if (!["limit","page"].includes(k)) { %>
+        <input type="hidden" name="<%= k %>" value="<%= query[k] %>">
+    <% }}); %>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <div style="width:120px;">
+        <select name="limit" class="form-select" onchange="this.form.submit()">
+          <% [10,25,50,100].forEach(size => { %>
+            <option value="<%= size %>"
+              <%= Number(query?.limit || pagination.limit) === size ? "selected" : "" %>>
+              <%= size %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="text-muted">
+        Total: <%= pagination.total %>
+      </div>
+    </div>
+  </form>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover text-center align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>S No</th>
+            <th>Level Image</th>
+            <th>Background</th>
+            <th>Level Name</th>
+            <th>Validity</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+        <% if (!levels || levels.length === 0) { %>
+          <tr>
+            <td colspan="8" class="text-muted py-4">
+              No VIP levels found
+            </td>
+          </tr>
+        <% } else { %>
+
+          <% levels.forEach((row, index) => { %>
+            <tr>
+
+              <td>
+                <%= (pagination.page - 1) * pagination.limit + index + 1 %>
+              </td>
+
+              <td>
+                <% if (row.level_image) { %>
+                  <%
+                    const levelImageUrl = String(row.level_image).trim();
+                    const levelImagePath = levelImageUrl.split("?")[0].split("#")[0];
+                    const levelImageIsSvga = levelImagePath.toLowerCase().endsWith(".svga");
+                  %>
+                  <% if (levelImageIsSvga) { %>
+                    <div class="vip-svga-preview" data-svga="<%= levelImageUrl %>">
+                      <div class="vip-svga-loading">Loading...</div>
+                      <div class="vip-svga-player"></div>
+                    </div>
+                  <% } else { %>
+                    <div class="vip-preview">
+                      <img src="<%= levelImageUrl %>" alt="<%= row.level_name || 'VIP level' %>">
+                    </div>
+                  <% } %>
+                <% } else { %> - <% } %>
+              </td>
+
+              <td>
+                <% if (row.level_bg) { %>
+                  <%
+                    const levelBackgroundUrl = String(row.level_bg).trim();
+                    const levelBackgroundPath = levelBackgroundUrl.split("?")[0].split("#")[0];
+                    const levelBackgroundIsSvga = levelBackgroundPath.toLowerCase().endsWith(".svga");
+                  %>
+                  <% if (levelBackgroundIsSvga) { %>
+                    <div class="vip-svga-preview" data-svga="<%= levelBackgroundUrl %>">
+                      <div class="vip-svga-loading">Loading...</div>
+                      <div class="vip-svga-player"></div>
+                    </div>
+                  <% } else { %>
+                    <div class="vip-preview">
+                      <img src="<%= levelBackgroundUrl %>" alt="<%= row.level_name || 'VIP background' %>">
+                    </div>
+                  <% } %>
+                <% } else { %> - <% } %>
+              </td>
+
+              <td><strong><%= row.level_name %></strong></td>
+
+              <td>
+                <%= row.validity %> <%= row.validity_type %>
+              </td>
+
+              <td class="fw-semibold">
+                ₹ <%= row.amount %>
+              </td>
+
+              <!-- STATUS -->
+              <td>
+                <label class="form-check form-switch d-inline-block">
+                  <input type="checkbox"
+                         class="form-check-input vip-status-toggle"
+                         data-id="<%= row.id %>"
+                         <%= row.status ? "checked" : "" %>>
+                </label>
+              </td>
+
+              <!-- ACTION -->
+             <!-- ACTION -->
+                <td>
+                <div class="d-flex">
+                <button type="button"
+                        class="btn btn-sm btn-outline-success assign-vip-btn"
+                        data-id="<%= row.id %>"
+                        data-name="<%= row.level_name %>"
+                        data-validity="<%= row.validity %> <%= row.validity_type %>">
+                    Assign
+                </button>
+                  <!-- Edit -->
+                  <a href="/admin/vip-level-edit/<%= row.id %>"
+                     class="btn btn-sm btn-outline-warning me-1">
+                     <i class="ri-pencil-line"></i>
+                  </a>
+                
+                   <a href="/admin/vip-level-identification/<%= row.id %>"
+                       class="btn btn-sm btn-outline-info">
+                       <i class="ri-user-star-line"></i>
+                    </a>
+                    
+                    <a href="/admin/vip-level-privileges/<%= row.id %>"
+                       class="btn btn-sm btn-outline-primary">
+                       <i class="ri-shield-star-line"></i>
+                    </a
+                
+                  <!-- Delete -->
+                  <button type="button"
+                          class="btn btn-sm btn-outline-danger vip-delete-btn"
+                          data-id="<%= row.id %>">
+                      <i class="ri-delete-bin-line"></i>
+                  </button>
+                </div>
+                </td>
+
+            </tr>
+          <% }) %>
+
+        <% } %>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+<!-- Pagination -->
+<% if (pagination && pagination.totalPages > 1) { %>
+<div class="d-flex justify-content-between align-items-center mt-4">
+
+  <div class="text-muted">
+    Showing
+    <%= ((pagination.page - 1) * pagination.limit) + 1 %>
+    -
+    <%= Math.min(pagination.page * pagination.limit, pagination.total) %>
+    of
+    <%= pagination.total %> entries
+  </div>
+
+  <nav>
+    <ul class="pagination mb-0">
+
+      <!-- Previous -->
+      <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+        <a class="page-link"
+           href="?page=<%= pagination.page - 1 %>&limit=<%= pagination.limit %><%= query?.search ? '&search=' + encodeURIComponent(query.search) : '' %><%= query?.status !== undefined && query.status !== '' ? '&status=' + query.status : '' %>">
+          Previous
+        </a>
+      </li>
+
+      <% 
+      let start = Math.max(1, pagination.page - 2);
+      let end = Math.min(pagination.totalPages, pagination.page + 2);
+
+      for(let i = start; i <= end; i++) { %>
+
+        <li class="page-item <%= i === pagination.page ? 'active' : '' %>">
+          <a class="page-link"
+             href="?page=<%= i %>&limit=<%= pagination.limit %><%= query?.search ? '&search=' + encodeURIComponent(query.search) : '' %><%= query?.status !== undefined && query.status !== '' ? '&status=' + query.status : '' %>">
+            <%= i %>
+          </a>
+        </li>
+
+      <% } %>
+
+      <!-- Next -->
+      <li class="page-item <%= pagination.page >= pagination.totalPages ? 'disabled' : '' %>">
+        <a class="page-link"
+           href="?page=<%= pagination.page + 1 %>&limit=<%= pagination.limit %><%= query?.search ? '&search=' + encodeURIComponent(query.search) : '' %><%= query?.status !== undefined && query.status !== '' ? '&status=' + query.status : '' %>">
+          Next
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+
+</div>
+<% } %>
+</div>
+
+<!-- ASSIGN VIP MODAL -->
+<!-- ASSIGN VIP MODAL -->
+<div class="modal fade" id="assignVipModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Assign VIP Level</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <input type="hidden" id="vip_level_id">
+
+        <div class="mb-3">
+          <label class="form-label">VIP Level</label>
+          <input type="text" id="vip_level_name" class="form-control" readonly>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">User ID</label>
+          <input type="text" id="user_id" class="form-control" placeholder="Enter User ID">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Validity</label>
+          <input type="text" id="validity" class="form-control" readonly>
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="assignVipSubmit">
+          Assign
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip-utils@0.1.0/dist/jszip-utils.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/svgaplayerweb@2.3.1/build/svga.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.querySelectorAll(".vip-svga-preview[data-svga]").forEach(wrapper => {
+  const url = wrapper.getAttribute("data-svga");
+  const container = wrapper.querySelector(".vip-svga-player");
+  const loading = wrapper.querySelector(".vip-svga-loading");
+
+  const showError = message => {
+    if (loading) loading.remove();
+    const error = document.createElement("div");
+    error.className = "vip-svga-error";
+    error.textContent = message;
+    wrapper.appendChild(error);
+  };
+
+  if (typeof SVGA === "undefined") {
+    showError("SVGA unavailable");
+    return;
+  }
+
+  try {
+    const player = new SVGA.Player(container);
+    const parser = new SVGA.Parser();
+    player.loops = 0;
+    player.clearsAfterStop = false;
+
+    if (typeof player.setContentMode === "function") {
+      player.setContentMode("AspectFit");
+    }
+
+    parser.load(
+      url,
+      videoItem => {
+        player.setVideoItem(videoItem);
+        player.startAnimation();
+        if (loading) loading.remove();
+      },
+      error => {
+        console.error("Failed to load VIP SVGA:", url, error);
+        showError("Load failed");
+      }
+    );
+  } catch (error) {
+    console.error("Failed to initialize VIP SVGA:", url, error);
+    showError("Player error");
+  }
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+  // 🔹 Open Modal
+  document.querySelectorAll(".assign-vip-btn").forEach(btn => {
+
+    btn.addEventListener("click", () => {
+
+      const id = btn.dataset.id;
+      const name = btn.dataset.name;
+      const validity = btn.dataset.validity;
+
+      document.getElementById("vip_level_id").value = id;
+      document.getElementById("vip_level_name").value = name;
+      document.getElementById("validity").value = validity;
+
+      new bootstrap.Modal(
+        document.getElementById("assignVipModal")
+      ).show();
+    });
+
+  });
+
+  // 🔹 Submit Assign
+  document.getElementById("assignVipSubmit").addEventListener("click", () => {
+
+    const vip_level_id = document.getElementById("vip_level_id").value;
+    const user_id = document.getElementById("user_id").value;
+
+    if (!user_id) {
+      Swal.fire("Error", "Please enter User ID", "warning");
+      return;
+    }
+
+    fetch("/admin/assign-vip-level", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        user_id,
+        vip_level_id
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if (data.success) {
+        Swal.fire("Success", "VIP Assigned Successfully", "success");
+
+        // reset
+        document.getElementById("user_id").value = "";
+
+        bootstrap.Modal.getInstance(
+          document.getElementById("assignVipModal")
+        ).hide();
+      } else {
+        Swal.fire("Error", data.message || "Failed", "error");
+      }
+
+    })
+    .catch(() => {
+      Swal.fire("Error", "Something went wrong", "error");
+    });
+
+  });
+
+});
+</script>
+
+<!-- STATUS TOGGLE -->
+<script>
+document.querySelectorAll(".vip-status-toggle").forEach(toggle => {
+
+  toggle.addEventListener("change", function () {
+
+    const checkbox = this;
+    const id = checkbox.dataset.id;
+    const status = checkbox.checked ? 1 : 0;
+
+    fetch("/admin/vip-levels-status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (!data.success) {
+        checkbox.checked = !checkbox.checked;
+        Swal.fire("Error", "Update failed", "error");
+      }
+    });
+
+  });
+
+});
+</script>
+
+<!-- DELETE -->
+<script>
+document.querySelectorAll(".vip-delete-btn").forEach(btn => {
+
+  btn.addEventListener("click", () => {
+
+    const id = btn.dataset.id;
+    const row = btn.closest("tr");
+
+    Swal.fire({
+      title: "Delete VIP Level?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33"
+    }).then(result => {
+
+      if (!result.isConfirmed) return;
+
+      fetch("/admin/vip-levels-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      })
+      .then(res => res.json())
+      .then(data => {
+
+        if (data.success) {
+          row.remove();
+          Swal.fire("Deleted!", "", "success");
+        } else {
+          Swal.fire("Error", "Delete failed", "error");
+        }
+
+      });
+
+    });
+
+  });
+
+});
+</script>

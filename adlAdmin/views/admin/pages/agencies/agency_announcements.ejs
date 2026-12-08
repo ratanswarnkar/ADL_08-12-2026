@@ -1,0 +1,106 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Announcements</h4>
+
+    <% if (permissions.announcements?.create) { %>
+      <a href="/admin/announcements/create" class="btn btn-success">
+        <i class="ri-add-line"></i> Add Announcement
+      </a>
+    <% } %>
+  </div>
+
+  <!-- ROWS + SEARCH -->
+  <form method="GET" action="/admin/announcements" class="mb-3">
+    <input type="hidden" name="page" value="1">
+
+    <div class="d-flex justify-content-between align-items-center">
+
+      <!-- ROWS -->
+      <div style="width:120px;">
+        <select name="limit"
+                class="form-select"
+                onchange="this.form.submit()">
+          <% [10,25,50,100].forEach(size => { %>
+            <option value="<%= size %>"
+              <%= Number(query?.limit || 10) === size ? 'selected' : '' %>>
+              <%= size %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <!-- SEARCH -->
+      <div style="width:320px;">
+        <input type="search"
+               name="search"
+               class="form-control"
+               placeholder="Search announcement..."
+               value="<%= query?.search || '' %>">
+      </div>
+
+    </div>
+  </form>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Date</th>
+            <th>Publish</th>
+            <th>Fixed</th>
+            <th>Edit</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% if (!announcements || announcements.length === 0) { %>
+            <tr>
+              <td colspan="7" class="text-center text-muted">
+                No announcements found
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <% if (pagination) { %>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <div class="text-muted">
+        Page <%= pagination.page %>
+      </div>
+
+      <nav>
+        <ul class="pagination mb-0">
+          <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+            <a class="page-link"
+               href="?page=<%= pagination.page - 1 %>">
+              Previous
+            </a>
+          </li>
+
+          <li class="page-item active">
+            <span class="page-link"><%= pagination.page %></span>
+          </li>
+
+          <li class="page-item">
+            <a class="page-link"
+               href="?page=<%= pagination.page + 1 %>">
+              Next
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  <% } %>
+
+</div>

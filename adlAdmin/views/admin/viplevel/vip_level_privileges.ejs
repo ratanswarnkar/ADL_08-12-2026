@@ -1,0 +1,186 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">
+      VIP Privileges - <%= level.level_name %>
+    </h4>
+
+    <a href="/admin/vip-privilege-add/<%= level.id %>" class="btn btn-primary">
+      <i class="ri-add-line"></i> Add Privilege
+    </a>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+
+      <table class="table table-hover align-middle">
+        <thead class="table-light text-center">
+          <tr>
+            <th>S No</th>
+            <th>Icon</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <% if (!privileges || privileges.length === 0) { %>
+
+            <tr>
+              <td colspan="5" class="text-center text-muted">
+                No privileges found
+              </td>
+            </tr>
+
+          <% } else { %>
+
+            <% privileges.forEach((row, index) => { %>
+
+              <tr class="text-center">
+
+                <!-- S NO -->
+                <td>
+                  <%= index + 1 %>
+                </td>
+
+                <!-- ICON -->
+                <td>
+                  <% if (row.icon) { %>
+                    <img
+                      src="<%= row.icon %>"
+                      width="40"
+                      height="40"
+                      class="rounded">
+                  <% } else { %>
+                    -
+                  <% } %>
+                </td>
+
+                <!-- NAME -->
+                <td>
+                  <strong><%= row.name %></strong>
+                </td>
+
+                <!-- STATUS -->
+                <td>
+                  <button
+                    class="btn btn-sm <%= row.status ? 'btn-success' : 'btn-danger' %> vip-status-toggle"
+                    data-id="<%= row.id %>"
+                    data-status="<%= row.status %>">
+
+                    <%= row.status ? "Active" : "Inactive" %>
+
+                  </button>
+                </td>
+
+                <!-- ACTION -->
+                <td>
+
+                  <!-- EDIT -->
+                  <a
+                    href="/admin/vip-privilege-edit/<%= row.id %>"
+                    class="btn btn-sm btn-warning me-1">
+
+                    <i class="ri-pencil-line"></i>
+
+                  </a>
+
+                  <!-- DELETE -->
+                  <button
+                    class="btn btn-sm btn-danger vip-delete-btn"
+                    data-id="<%= row.id %>">
+
+                    <i class="ri-delete-bin-line"></i>
+
+                  </button>
+
+                </td>
+
+              </tr>
+
+            <% }) %>
+
+          <% } %>
+
+        </tbody>
+
+      </table>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function(){
+
+/* STATUS TOGGLE */
+
+document.querySelectorAll(".vip-status-toggle").forEach(btn => {
+
+  btn.addEventListener("click", function(){
+
+    const id = this.dataset.id;
+    const status = this.dataset.status == 1 ? 0 : 1;
+
+    fetch("/admin/vip-privilege-status",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ id, status })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if(data.success){
+        location.reload();
+      } else {
+        alert("Status update failed");
+      }
+
+    });
+
+  });
+
+});
+
+
+/* DELETE */
+
+document.querySelectorAll(".vip-delete-btn").forEach(btn => {
+
+  btn.addEventListener("click", function(){
+
+    const id = this.dataset.id;
+
+    if(!confirm("Delete this privilege?")){
+      return;
+    }
+
+    fetch("/admin/vip-privilege-delete",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json" },
+      body:JSON.stringify({ id })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if(data.success){
+        location.reload();
+      } else {
+        alert("Delete failed");
+      }
+
+    });
+
+  });
+
+});
+
+});
+
+</script>

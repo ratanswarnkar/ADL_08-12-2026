@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>WebRTC Test Client</title>
+  <style>
+    body {
+      font-family: Arial;
+      margin: 20px;
+      background: #f2f2f2;
+    }
+    h2 { margin-top: 0; }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+    }
+    .log {
+      background: #fff;
+      border: 1px solid #ccc;
+      padding: 10px;
+      height: 220px;
+      overflow-y: auto;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+<h2>WebRTC Signaling Test Client</h2>
+
+<label>User ID:</label>
+<input id="userid" placeholder="leave empty to auto-generate">
+
+<br>
+
+<label>Room ID:</label>
+<input id="roomid" placeholder="room123">
+
+<br>
+
+<button id="identify">Identify</button>
+<button id="createRoom">Create Room</button>
+<button id="joinRoom">Join Room</button>
+<button id="startCall">Start Call</button>
+<button id="leaveRoom">Leave Room</button>
+
+<br><br>
+<b>Status:</b> <span id="status">Idle</span>
+
+<h3>Remote Audio</h3>
+<audio id="remoteAudio" autoplay></audio>
+
+<h3>Logs</h3>
+<div class="log" id="logBox"></div>
+
+<!-- Socket.io -->
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+  // *** CHANGE THIS TO YOUR SERVER ***
+  const SERVER_URL = "https://achat.ezykaart.com"; 
+  // Example: "https://chat.foundercodes.com" or "http://your-ip:5105"
+
+  const socket = io(SERVER_URL, { transports: ['websocket'] });
+
+  const statusEl = document.getElementById("status");
+  const logBox = document.getElementById("logBox");
+  const remoteAudio = document.getElementById("remoteAudio");
+
+  const useridInput = document.getElementById("userid");
+  const roomInput = document.getElementById("roomid");
+
+  let pc = null;
+  let localStream = null;
+  let currentRoom = null;
+  let currentUserId = null;
+
+  function log(msg) {
+    console.log(msg);
+    logBox.innerText += msg + "\n";
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function setStatus(msg) {
+    statusEl.innerText = msg;
+    log("STATUS: " + msg);
+  }
+
+  // -------------- SOCKET EVENTS -------------------
+
+  socket.on("connect", () => log("Connected to signaling server"));
+
+  // Identified
+  socket.on("identified", ({ userId }) => {
+    currentUserId = userId;
+    log("Identified as: " + userId);
+    setStatus("Identified: " + userId);
+  });
+
+  // Room Updated
+  socket.on("room-updated", (data) => {
+    log("Room Updated: " + JSON.stringify(data, null, 2));
+  });
+
+  socket.on("user-joined", ({ userId }) => {
+    log("User joined room: " + userId);
+  });
+
+  socket.on("user-left", ({ userId }) => {
+    log("User left room: " + userId);
+  });
+
+  socket.on("call-status", (data) => {
+    log("Call status changed: " + JSON.stringify(data));
+  });
+
+  socket.on("room-missing", (data) => {
+    log("Room not found: " + data.roomId);
+  });
+
+  // ------------ RECEIVE OFFER --------------------
+
+  socket.on("offer", async ({ from, offer }) => {
+    log("Received OFFER from " + from);
+
+    if (!pc) await createPeer();
+
+    await pc.setRemoteDescription(new RTCSessionDescription(offer));
+
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+
+    socket.emit("answer", {
+      roomId: currentRoom,
+      answer
+    });
+
+    setStatus("Sent Answer");
+  });
+
+  // ------------ RECEIVE ANSWER --------------------
+
+  socket.on("answer", async ({ from, answer }) => {
+    log("Received ANSWER from " + from);
+
+    if (!pc) return;
+
+    await pc.setRemoteDescription(new RTCSessionDescription(answer));
+    setStatus("Call Connected");
+  });
+
+  // ------------ ICE CANDIDATE --------------------
+
+  socket.on("ice-candidate", async ({ from, candidate }) => {
+    log("Received ICE candidate");
+
+    if (pc && candidate) {
+      await pc.addIceCandidate(new RTCIceCandidate(candidate));
+    }
+  });
+
+  // --------------------------------------------------
+  //                WEBRTC PEER CONNECTION
+  // --------------------------------------------------
+
+  async function createPeer() {
+    pc = new RTCPeerConnection({
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
+    });
+
+    // Send ICE Candidates
+    pc.onicecandidate = (event) => {
+      if (event.candidate) {
+        socket.emit("ice-candidate", {
+          roomId: currentRoom,
+          candidate: event.candidate
+        });
+      }
+    };
+
+    // When remote audio arrives
+    pc.ontrack = (event) => {
+      log("Remote track received");
+      remoteAudio.srcObject = event.streams[0];
+    };
+
+    // Request microphone
+    localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+    log("Local stream ready");
+    return pc;
+  }
+
+  // ----------------------------------------------------
+  //                     BUTTON ACTIONS
+  // ----------------------------------------------------
+
+  document.getElementById("identify").onclick = () => {
+    socket.emit("identify", {
+      userId: useridInput.value || null
+    });
+  };
+
+  document.getElementById("createRoom").onclick = () => {
+    const roomId = roomInput.value.trim();
+
+    socket.emit("create-room",
+      { roomId, userId: useridInput.value || null },
+      (res) => {
+        log("Create room response: " + JSON.stringify(res));
+        if (res.ok) {
+          currentRoom = res.roomId;
+          setStatus("Room created: " + res.roomId);
+        }
+      }
+    );
+  };
+
+  document.getElementById("joinRoom").onclick = () => {
+    const roomId = roomInput.value.trim();
+
+    socket.emit("join-room",
+      { roomId, userId: useridInput.value || null },
+      (res) => {
+        log("Join room response: " + JSON.stringify(res));
+        if (res.ok) {
+          currentRoom = res.roomId;
+          setStatus("Joined room: " + res.roomId);
+        }
+      }
+    );
+  };
+
+  document.getElementById("startCall").onclick = async () => {
+    if (!currentRoom) {
+      alert("Join or create a room first!");
+      return;
+    }
+
+    await createPeer();
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+
+    socket.emit("offer", {
+      roomId: currentRoom,
+      offer
+    });
+
+    setStatus("Offer Sent");
+  };
+
+  document.getElementById("leaveRoom").onclick = () => {
+    if (!currentRoom) return;
+
+    socket.emit("leave-room", { roomId: currentRoom }, () => {
+      setStatus("Left room");
+      currentRoom = null;
+    });
+  };
+</script>
+</body>
+</html>

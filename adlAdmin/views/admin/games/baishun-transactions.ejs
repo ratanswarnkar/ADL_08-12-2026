@@ -1,0 +1,132 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold py-1 mb-1">📊 BAISHUN Order Ledger & Reconciliation</h4>
+      <p class="text-muted mb-0">Audit every bet, settlement, and refund processed via /v1/api/change_balance.</p>
+    </div>
+    <div>
+      <a href="/admin/games/baishun" class="btn btn-outline-secondary">
+        <i class="ri-gamepad-line me-1"></i> Game Catalog
+      </a>
+    </div>
+  </div>
+
+  <!-- Summary KPIs -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <small class="text-muted">Total Bets (Diamonds)</small>
+          <h4 class="fw-bold text-primary mb-0"><%= Number(stats.total_bets).toLocaleString() %></h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <small class="text-muted">Total Payouts (Diamonds)</small>
+          <h4 class="fw-bold text-success mb-0"><%= Number(stats.total_payouts).toLocaleString() %></h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <small class="text-muted">Net House Revenue (GGR)</small>
+          <h4 class="fw-bold <%= stats.ggr >= 0 ? 'text-success' : 'text-danger' %> mb-0"><%= Number(stats.ggr).toLocaleString() %></h4>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <small class="text-muted">Unique Players</small>
+          <h4 class="fw-bold mb-0"><%= Number(stats.unique_players).toLocaleString() %></h4>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="card mb-4 border-0 shadow-sm">
+    <div class="card-body">
+      <form action="/admin/games/baishun/transactions" method="GET" class="row g-3 align-items-end">
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">User ID</label>
+          <input type="number" name="user_id" class="form-control" value="<%= searchUserId %>" placeholder="User ID">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">Game ID</label>
+          <input type="number" name="game_id" class="form-control" value="<%= searchGameId %>" placeholder="e.g. 1016">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label fw-semibold">Type</label>
+          <select name="diff_msg" class="form-select">
+            <option value="">All</option>
+            <option value="bet" <%= searchDiffMsg === 'bet' ? 'selected' : '' %>>bet</option>
+            <option value="result" <%= searchDiffMsg === 'result' ? 'selected' : '' %>>result</option>
+            <option value="refund" <%= searchDiffMsg === 'refund' ? 'selected' : '' %>>refund</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-semibold">Order ID</label>
+          <input type="text" name="order_id" class="form-control" value="<%= searchOrderId %>" placeholder="Order ID">
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">Search</button>
+          <a href="/admin/games/baishun/transactions" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Orders Table -->
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Order ID</th>
+            <th>User</th>
+            <th>Game</th>
+            <th>Round / Room</th>
+            <th>Type</th>
+            <th>Diff</th>
+            <th>Balance After</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (orders && orders.length > 0) { %>
+            <% orders.forEach(o => { %>
+              <tr>
+                <td class="font-monospace small"><%= o.order_id %></td>
+                <td><%= o.user_name || ('User #' + o.user_id) %> <small class="text-muted">(#<%= o.user_id %>)</small></td>
+                <td><%= o.game_name || ('Game #' + o.game_id) %></td>
+                <td class="small">
+                  <div>Round: <%= o.game_round_id || '-' %></div>
+                  <div class="text-muted">Room: <%= o.room_id || '-' %></div>
+                </td>
+                <td>
+                  <span class="badge <%= o.diff_msg === 'bet' ? 'bg-label-warning' : (o.diff_msg === 'result' ? 'bg-label-success' : 'bg-label-info') %>">
+                    <%= o.diff_msg %>
+                  </span>
+                </td>
+                <td class="fw-bold <%= o.currency_diff < 0 ? 'text-danger' : 'text-success' %>">
+                  <%= o.currency_diff > 0 ? '+' : '' %><%= o.currency_diff %>
+                </td>
+                <td><%= o.balance_after %></td>
+                <td class="small text-muted"><%= new Date(o.created_at).toLocaleString() %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">No BAISHUN transactions recorded yet.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

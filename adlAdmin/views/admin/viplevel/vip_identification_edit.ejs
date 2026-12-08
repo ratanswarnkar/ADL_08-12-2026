@@ -1,0 +1,85 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+<h4 class="mb-4 fw-bold">Edit VIP Identification</h4>
+
+<div class="card">
+<div class="card-body">
+
+<form
+method="POST"
+action="/admin/vip-identification-update/<%= identification.id %>"
+enctype="multipart/form-data">
+
+<div class="mb-3">
+
+<label class="form-label">Identification Name</label>
+
+<input
+type="text"
+name="name"
+value="<%= identification.identification_name %>"
+class="form-control"
+required>
+
+</div>
+
+
+<div class="mb-3">
+
+<label class="form-label">VIP Level</label>
+
+<select name="level_id" class="form-select">
+
+<% for(let i=1;i<=9;i++){ %>
+
+<option value="<%= i %>"
+<%= identification.level_id == i ? "selected":"" %>>
+VIP <%= i %>
+</option>
+
+<% } %>
+
+</select>
+
+</div>
+
+
+<div class="mb-3">
+
+<label class="form-label">Current Icon</label>
+
+<div style="width:80px">
+<img
+src="<%= identification.identification_image %>"
+class="img-fluid rounded">
+</div>
+
+</div>
+
+
+<div class="mb-3">
+
+<label class="form-label">Change Icon</label>
+
+<input
+type="file"
+name="icon"
+class="form-control">
+
+</div>
+
+
+<button class="btn btn-primary">
+Update Identification
+</button>
+
+<a href="/admin/vip-identification" class="btn btn-secondary">
+Cancel
+</a>
+
+</form>
+
+</div>
+</div>
+
+</div>

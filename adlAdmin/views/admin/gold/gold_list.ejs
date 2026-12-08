@@ -1,0 +1,255 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Diamonds Packages</h4>
+ 
+      <a href="/admin/golds/create" class="btn btn-success">
+        <i class="ri-add-line"></i> Add Package
+      </a>
+ 
+  </div>
+
+  <!-- FILTER -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" action="/admin/golds/packages">
+        <input type="hidden" name="page" value="1">
+
+        <div class="row g-3">
+          <div class="col-md-3">
+            <label class="form-label">Package Name</label>
+            <input type="text" name="search"
+                   class="form-control"
+                   value="<%= query?.search || '' %>">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              <option value="">All</option>
+              <option value="1" <%= query?.status == "1" ? "selected" : "" %>>Active</option>
+              <option value="0" <%= query?.status == "0" ? "selected" : "" %>>Inactive</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 align-self-end">
+            <button class="btn btn-primary">
+              <i class="ri-filter-3-line"></i> Apply
+            </button>
+            <a href="/admin/golds/packages" class="btn btn-light ms-1">
+              Reset
+            </a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Diamonds</th>
+            <th>Bonus</th>
+            <th>Price</th>
+            <th>Popular</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        <% if (!golds || golds.length === 0) { %>
+          <tr>
+            <td colspan="8" class="text-muted">No packages found</td>
+          </tr>
+        <% } else { %>
+          <% golds.forEach((pkg, index) => { %>
+            <tr>
+
+              <td>
+                <%= (pagination.page - 1) * pagination.limit + index + 1 %>
+              </td>
+
+              <td><strong><%= pkg.package_name %></strong></td>
+              <td><%= pkg.golds %></td>
+              <td><%= pkg.bonus_golds || "-" %></td>
+              <td><%= pkg.price %> <%= pkg.currency %></td>
+
+              <!-- POPULAR -->
+              <td>
+              <% if (permissions.gold_packages?.update) { %>
+                <button
+                  class="btn btn-sm toggle-btn <%= pkg.is_popular ? 'btn-warning' : 'btn-secondary' %>"
+                  data-id="<%= pkg.id %>"
+                  data-field="is_popular"
+                  data-value="<%= pkg.is_popular %>"
+                  data-url="/admin/golds/packages/popular"
+                >
+                  <%= pkg.is_popular ? "Popular" : "Normal" %>
+                </button>
+              <% } else { %>
+                <span class="badge <%= pkg.is_popular ? 'bg-warning' : 'bg-secondary' %>">
+                  <%= pkg.is_popular ? 'Popular' : 'Normal' %>
+                </span>
+              <% } %>
+              </td>
+
+              <!-- STATUS -->
+              <td>
+             
+                <button
+                  class="btn btn-sm toggle-btn <%= pkg.status ? 'btn-success' : 'btn-danger' %>"
+                  data-id="<%= pkg.id %>"
+                  data-field="status"
+                  data-value="<%= pkg.status %>"
+                  data-url="/admin/golds/packages/status"
+                >
+                  <%= pkg.status ? "Active" : "Inactive" %>
+                </button>
+               
+              </td>
+
+              <!-- ACTION -->
+              <td>
+              
+                  <a href="/admin/golds/edit/<%= pkg.id %>"
+                     class="btn btn-sm btn-warning">
+                    Edit
+                  </a>
+              
+ 
+                  <button
+                    class="btn btn-sm btn-danger delete-btn"
+                    data-id="<%= pkg.id %>">
+                    Delete
+                  </button>
+            
+              </td>
+
+            </tr>
+          <% }) %>
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ================= AJAX SCRIPT ================= -->
+<script>
+
+document.querySelectorAll(".toggle-btn").forEach(button => {
+
+  button.addEventListener("click", function () {
+
+    const id = this.dataset.id;
+    const field = this.dataset.field;
+    const currentValue = Number(this.dataset.value);
+    const url = this.dataset.url;
+
+    const newValue = currentValue === 1 ? 0 : 1;
+
+    Swal.fire({
+      title: "Are you sure?",
+      icon: "question",
+      showCancelButton: true
+    }).then(result => {
+
+      if (!result.isConfirmed) return;
+
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, [field]: newValue })
+      })
+      .then(res => res.json())
+      .then(data => {
+
+        if (data.success) {
+
+          this.dataset.value = newValue;
+
+          if (field === "status") {
+            this.classList.toggle("btn-success");
+            this.classList.toggle("btn-danger");
+            this.textContent = newValue ? "Active" : "Inactive";
+          }
+
+          if (field === "is_popular") {
+            this.classList.toggle("btn-warning");
+            this.classList.toggle("btn-secondary");
+            this.textContent = newValue ? "Popular" : "Normal";
+          }
+
+          Swal.fire({
+            icon: "success",
+            title: "Updated!",
+            timer: 1000,
+            showConfirmButton: false
+          });
+
+        } else {
+          Swal.fire("Error", "Update failed", "error");
+        }
+
+      });
+
+    });
+
+  });
+
+});
+
+
+/* DELETE */
+document.querySelectorAll(".delete-btn").forEach(button => {
+
+  button.addEventListener("click", function () {
+
+    const id = this.dataset.id;
+
+    Swal.fire({
+      title: "Delete Package?",
+      text: "This will soft delete the package.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33"
+    }).then(result => {
+
+      if (!result.isConfirmed) return;
+
+      fetch("/admin/golds/packages/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      })
+      .then(res => res.json())
+      .then(data => {
+
+        if (data.success) {
+          Swal.fire({
+            icon: "success",
+            title: "Deleted!",
+            timer: 1000,
+            showConfirmButton: false
+          }).then(() => location.reload());
+        } else {
+          Swal.fire("Error", "Delete failed", "error");
+        }
+
+      });
+
+    });
+
+  });
+
+});
+</script>

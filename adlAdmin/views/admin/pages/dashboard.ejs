@@ -1,0 +1,282 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- PAGE TITLE -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Dashboard</h4>
+    <span class="text-muted small">Overview of platform activity</span>
+  </div>
+<!-- DATE FILTER -->
+<div class="card mb-4">
+  <div class="card-body">
+<form method="GET" action="/admin/dashboard" class="row g-3 align-items-end">
+
+  <div class="col-md-3">
+    <label class="form-label">From Date</label>
+    <input
+      type="date"
+      name="from"
+      class="form-control"
+      value="<%= filters?.from || '' %>">
+  </div>
+
+  <div class="col-md-3">
+    <label class="form-label">To Date</label>
+    <input
+      type="date"
+      name="to"
+      class="form-control"
+      value="<%= filters?.to || '' %>">
+  </div>
+
+  <div class="col-md-3">
+    <label class="form-label">Quick Range</label>
+    <select class="form-select" onchange="applyQuickRange(this.value)">
+      <option value="">Custom</option>
+      <option value="today">Today</option>
+      <option value="7">Last 7 Days</option>
+      <option value="30">Last 30 Days</option>
+    </select>
+  </div>
+
+  <div class="col-md-3 d-flex gap-2">
+    <button type="submit" class="btn btn-primary w-100">
+      <i class="ri-filter-3-line"></i> Apply
+    </button>
+
+    <a href="/admin/dashboard" class="btn btn-outline-secondary w-100">
+      <i class="ri-refresh-line"></i> Reset
+    </a>
+  </div>
+
+</form>
+
+  </div>
+</div>
+
+  <!-- KPI CARDS -->
+  <div class="row g-4 mb-4">
+
+    <!-- USERS -->
+    <div class="col-xl-3 col-md-6"  onclick="location.href='/admin/users'" style="cursor:pointer;">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h6 class="text-muted mb-1">Total Users</h6>
+              <h3 class="fw-bold mb-0"><%= stats.totalUsers %></h3>
+            </div>
+            <div class="avatar bg-label-primary">
+              <i class="ri-user-3-line fs-4"></i>
+            </div>
+          </div>
+          <small class="text-success">
+            +<%= stats.newUsersToday %> today
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIVE ROOMS -->
+    <div class="col-xl-3 col-md-6"  onclick="location.href='/admin/rooms'" style="cursor:pointer;">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h6 class="text-muted mb-1">Live Rooms</h6>
+              <h3 class="fw-bold mb-0"><%= stats.liveRooms %></h3>
+            </div>
+            <div class="avatar bg-label-success">
+              <i class="ri-live-line fs-4"></i>
+            </div>
+          </div>
+          <small class="text-muted">
+            Active now
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- DIAMONDS SOLD -->
+   <div class="col-xl-3 col-md-6" onclick="location.href='/admin/golds/purchases'" style="cursor:pointer;">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h6 class="text-muted mb-1">Golds Sold</h6>
+              <h3 class="fw-bold mb-0">₹ <%= stats.diamondRevenue %></h3>
+            </div>
+            <div class="avatar bg-label-warning">
+              <i class="ri-diamond-line"></i>
+            </div>
+          </div>
+          <small class="text-muted">
+            Today’s revenue
+          </small>
+        </div>
+      </div>
+    </div>
+    <!-- PENDING REPORTS -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-body">
+          <div class="d-flex justify-content-between">
+            <div>
+              <h6 class="text-muted mb-1">Pending Reports</h6>
+              <h3 class="fw-bold mb-0"><%= stats.pendingReports %></h3>
+            </div>
+            <div class="avatar bg-label-danger">
+              <i class="ri-flag-line fs-4"></i>
+            </div>
+          </div>
+          <small class="text-danger">
+            Needs attention
+          </small>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SECOND ROW -->
+  <div class="row g-4">
+
+    <!-- RECENT ROOMS -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h6 class="mb-0">Recently Created Rooms</h6>
+          <a href="/admin/rooms" class="btn btn-sm btn-outline-primary">View All</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Room</th>
+                <th>Host</th>
+                <th>Status</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentRooms.forEach(room => { %>
+                <tr>
+                  <td>
+                    <strong><%= room.title %></strong><br>
+                    <small class="text-muted"><%= room.room_code %></small>
+                  </td>
+                  <td><%= room.host_id %></td>
+                  <td>
+                    <span class="badge bg-<%= room.status === 'live' ? 'success' : 'secondary' %>">
+                      <%= room.status %>
+                    </span>
+                  </td>
+                  <td>
+                    <%= new Date(room.created_at).toLocaleDateString() %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+          <% if (roomsPagination.total > roomsPagination.limit) { %>
+<%
+  const totalPages = Math.ceil(roomsPagination.total / roomsPagination.limit);
+  const currentPage = roomsPagination.page;
+%>
+
+<div class="d-flex justify-content-between align-items-center px-3 pb-3">
+  <small class="text-muted">
+    Page <%= currentPage %> of <%= totalPages %>
+    (Total: <%= roomsPagination.total %>)
+  </small>
+
+  <nav>
+    <ul class="pagination pagination-sm mb-0">
+
+      <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+        <a class="page-link"
+           href="?<%= new URLSearchParams({ ...query, roomPage: currentPage - 1 }).toString() %>">
+          Prev
+        </a>
+      </li>
+
+      <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+        <a class="page-link"
+           href="?<%= new URLSearchParams({ ...query, roomPage: currentPage + 1 }).toString() %>">
+          Next
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+</div>
+<% } %>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TOP AGENCIES -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 h-100">
+        <div class="card-header">
+          <h6 class="mb-0">Top agency</h6>
+        </div>
+<div class="card-body">
+  <% if (topAgencies.length === 0) { %>
+    <p class="text-muted mb-0">No agency found</p>
+  <% } %>
+
+  <% topAgencies.forEach(agency => { %>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <strong><%= agency.name %></strong><br>
+        <small class="text-muted">
+          Owner: <%= agency.agency_name || 'N/A' %><br>
+          Coins: <%= agency.total_earning || 'N/A' %>
+        </small>
+      </div>
+      <span class="badge bg-success">
+        Approved
+      </span>
+    </div>
+  <% }) %>
+</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+<script>
+function applyQuickRange(value) {
+  if (!value) return;
+
+  const today = new Date();
+  let from = new Date();
+
+  if (value === "today") {
+    from = today;
+  } else {
+    from.setDate(today.getDate() - Number(value));
+  }
+
+  const format = d => d.toISOString().slice(0, 10);
+
+  const params = new URLSearchParams(window.location.search);
+  params.set("from", format(from));
+  params.set("to", format(today));
+
+  window.location.search = params.toString();
+}
+</script>
+<script>
+  (function () {
+    // Push current dashboard state into history
+    history.pushState(null, null, window.location.href);
+
+    window.addEventListener("popstate", function () {
+      // If user tries to go back, force stay on dashboard
+      history.pushState(null, null, window.location.href);
+    });
+  })();
+</script>

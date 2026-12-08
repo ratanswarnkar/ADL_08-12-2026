@@ -1,0 +1,61 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="mb-4">
+    <h4 class="fw-bold">Add VIP Privilege</h4>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form
+        method="POST"
+        action="/admin/vip-privilege-create"
+        enctype="multipart/form-data">
+
+        <input type="hidden" name="level_id" value="<%= level_id %>">
+
+        <!-- NAME -->
+        <div class="mb-3">
+          <label class="form-label">Privilege Name</label>
+          <input
+            type="text"
+            name="name"
+            class="form-control"
+            placeholder="Enter privilege name"
+            required>
+        </div>
+
+        <!-- ICON -->
+        <div class="mb-3">
+          <label class="form-label">Privilege Icon</label>
+          <input
+            type="file"
+            name="icon"
+            class="form-control"
+            required>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="mt-4">
+
+          <button type="submit" class="btn btn-primary">
+            <i class="ri-save-line"></i> Save Privilege
+          </button>
+
+          <a
+            href="/admin/vip-level-privileges/<%= level_id %>"
+            class="btn btn-light ms-2">
+
+            Cancel
+
+          </a>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

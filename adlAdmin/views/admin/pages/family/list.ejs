@@ -1,0 +1,306 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">Family List</h4>
+
+        <div class="d-flex gap-2">
+            <% if (permissions.family?.export) { %>
+                <div class="dropdown">
+                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="ri-download-2-line"></i> Export
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li>
+                            <a class="dropdown-item"
+                                href="/admin/family/export/excel?<%= new URLSearchParams(query).toString() %>">
+                                <i class="ri-file-excel-2-line me-1"></i> Excel
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item"
+                                href="/admin/family/export/csv?<%= new URLSearchParams(query).toString() %>">
+                                <i class="ri-file-text-line me-1"></i> CSV
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item"
+                                href="/admin/family/export/pdf?<%= new URLSearchParams(query).toString() %>">
+                                <i class="ri-file-pdf-line me-1"></i> PDF
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <% } %>
+
+                    <% if (permissions.family?.create) { %>
+                        <a href="/admin/family/create" class="btn btn-primary">
+                            <i class="ri-add-line"></i> Add Family
+                        </a>
+                        <% } %>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+
+        <% if (permissions.family?.export) { %>
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="ri-download-2-line"></i> Export
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item"
+                            href="/admin/family/export/excel?<%= new URLSearchParams(query).toString() %>">
+                            <i class="ri-file-excel-2-line me-1"></i> Excel
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item"
+                            href="/admin/family/export/csv?<%= new URLSearchParams(query).toString() %>">
+                            <i class="ri-file-text-line me-1"></i> CSV
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item"
+                            href="/admin/family/export/pdf?<%= new URLSearchParams(query).toString() %>">
+                            <i class="ri-file-pdf-line me-1"></i> PDF
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <% } %>
+
+    </div>
+
+    <!-- FILTERS -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" action="/admin/family">
+  <input type="hidden" name="page" value="1">
+
+                <div class="row g-3">
+
+                    <div class="col-md-3">
+                        <label class="form-label">Family ID</label>
+                        <input type="text" name="family_id" class="form-control" value="<%= query?.family_id || '' %>">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Family Name</label>
+                        <input type="text" name="family_name" class="form-control"
+                            value="<%= query?.family_name || '' %>">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Leader ID</label>
+                        <input type="text" name="leader_id" class="form-control" value="<%= query?.leader_id || '' %>">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Situation</label>
+                        <select name="status" class="form-select">
+                            <option value="">All</option>
+                            <option value="active" <%=query?.status==='active' ? 'selected' : '' %>>Active</option>
+                            <option value="inactive" <%=query?.status==='inactive' ? 'selected' : '' %>>Inactive
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Creation Date Start</label>
+                        <input type="date" name="start_date" class="form-control"
+                            value="<%= query?.start_date || '' %>">
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Creation Date End</label>
+                        <input type="date" name="end_date" class="form-control" value="<%= query?.end_date || '' %>">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Rows</label>
+                        <select name="limit" class="form-select" onchange="this.form.submit()">
+
+                            <% [10, 25, 50, 100].forEach(size=> { %>
+                                <option value="<%= size %>" <%=Number(query?.limit || 10)===size ? 'selected' : '' %>>
+                                    <%= size %>
+                                </option>
+                                <% }) %>
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 align-self-end">
+                        <button type="submit" class="btn btn-secondary">
+                            <i class="ri-filter-3-line"></i> Filter
+                        </button>
+                        <a href="/admin/family" class="btn btn-light ms-1">
+                            Reset
+                        </a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="card">
+        <div class="card-datatable table-responsive">
+            <table class="table table-hover datatable">
+                <thead class="table-light">
+                    <tr class="text-center">
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Logo</th>
+                        <th>Cover</th>
+                        <th>Level</th>
+                        <th>Leader ID</th>
+                        <th>Creation Date</th>
+                        <th>Status</th>
+                        <th>Edit</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% if (!families || families.length===0) { %>
+                        <tr>
+                            <td colspan="10" class="text-center text-muted">
+                                No families found
+                            </td>
+                        </tr>
+                        <% } %>
+
+                            <% families.forEach(family=> { %>
+                                <tr class="text-center">
+                                    <td>
+                                        <%= family.id %>
+                                    </td>
+                                    <td>
+                                        <%= family.name %>
+                                    </td>
+
+                                    <td>
+                                        <% if (family.logo) { %>
+                                            <img src="<%= family.logo %>" height="30">
+                                            <% } %>
+                                    </td>
+
+                                    <td>
+                                        <% if (family.cover) { %>
+                                            <img src="<%= family.cover %>" height="30">
+                                            <% } %>
+                                    </td>
+
+                                    <td>
+                                        <%= family.level || '-' %>
+                                    </td>
+                                    <td>
+                                        <%= family.leader_id || '-' %>
+                                    </td>
+                                    <td>
+                                        <%= family.created_at || '-' %>
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            class="badge bg-<%= family.status === 'active' ? 'success' : 'secondary' %>">
+                                            <%= family.status %>
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <% if (permissions.family?.edit) { %>
+                                            <a href="/admin/family/edit/<%= family.id %>" class="text-primary">
+                                                <i class="ri-edit-line"></i>
+                                            </a>
+                                            <% } %>
+                                    </td>
+
+                                    <td>
+                                        <% if (permissions.family?.delete) { %>
+                                            <a href="#" class="text-danger" data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal"
+                                                onclick="setDeleteUrl('/admin/family/delete/<%= family.id %>')">
+                                                <i class="ri-delete-bin-line"></i>
+                                            </a>
+                                            <% } %>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <% if (pagination) { %>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+
+            <div class="text-muted">
+                Page <%= pagination.page %>
+            </div>
+
+            <nav>
+                <ul class="pagination mb-0">
+
+                    <!-- Previous -->
+                    <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+                        <a class="page-link"
+                            href="?<%= new URLSearchParams({ ...query, page: pagination.page - 1 }).toString() %>">
+                            Previous
+                        </a>
+                    </li>
+
+                    <!-- Current -->
+                    <li class="page-item active">
+                        <span class="page-link">
+                            <%= pagination.page %>
+                        </span>
+                    </li>
+
+                    <!-- Next -->
+                    <li class="page-item <%= families.length < pagination.limit ? 'disabled' : '' %>">
+                        <a class="page-link"
+                            href="?<%= new URLSearchParams({ ...query, page: pagination.page + 1 }).toString() %>">
+                            Next
+                        </a>
+                    </li>
+
+                </ul>
+            </nav>
+
+        </div>
+        <% } %>
+
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title">Delete Family</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                Are you sure you want to delete this family?
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <a id="deleteBtn" class="btn btn-danger">Delete</a>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function setDeleteUrl(url) {
+        document.getElementById("deleteBtn").href = url;
+    }
+</script>

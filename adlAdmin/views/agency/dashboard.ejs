@@ -1,0 +1,229 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <% if (typeof error !== 'undefined') { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <% if (isAgencyUser) { %>
+
+  <!-- WELCOME CARD -->
+  <div class="row">
+    <div class="col-lg-12 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="text-primary">Welcome, <%= agency.name || 'Seller' %> 🎉</h5>
+          <p>Track your credit, transfers and balance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="row">
+
+    <!-- Total Purchase Diamonds -->
+    <div class="col-lg-4 col-sm-6 mb-4">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center">
+          <div class="avatar flex-shrink-0 me-3">
+            <div class="avatar-initial bg-success rounded">
+              <i class="bx bx-trending-up bx-lg text-white"></i>
+            </div>
+          </div>
+          <div>
+            <h6 class="mb-1">Total Purchase Diamonds</h6>
+            <h3 class="text-success mb-0"><%= stats.total_gold_purchased %></h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Sell Diamonds -->
+    <div class="col-lg-4 col-sm-6 mb-4">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center">
+          <div class="avatar flex-shrink-0 me-3">
+            <div class="avatar-initial bg-info rounded">
+              <i class="bx bx-trending-down bx-lg text-white"></i>
+            </div>
+          </div>
+          <div>
+            <h6 class="mb-1">Total Sell Diamonds</h6>
+            <h3 class="text-info mb-0"><%= stats.total_gold_sold %></h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Remaining Balance -->
+    <div class="col-lg-4 col-sm-6 mb-4">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center">
+          <div class="avatar flex-shrink-0 me-3">
+            <div class="avatar-initial <%= stats.remaining_balance < 0 ? 'bg-danger' : 'bg-primary' %> rounded">
+              <i class="bx bx-wallet bx-lg text-white"></i>
+            </div>
+          </div>
+          <div>
+            <h6 class="mb-1">Remaining Diamonds Balance</h6>
+            <h3 class="<%= stats.remaining_balance < 0 ? 'text-danger' : 'text-success' %> mb-0">
+              <%= stats.remaining_balance %>
+            </h3>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+ 
+  <!-- TRANSACTIONS -->
+  <div class="row">
+
+    <!-- PURCHASE HISTORY -->
+    <div class="col-lg-6 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h5>Diamonds Purchase History</h5>
+        </div>
+        <div class="card-body">
+
+          <% if (purchaseHistory.length > 0) { %>
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Diamond</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% purchaseHistory.forEach(p => { %>
+                <tr>
+                  <td><%= p.user_name %></td>
+                  <td class="text-success"><%= p.gold_amount %></td>
+                  <td><%= new Date(p.created_at).toLocaleDateString() %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+          <% } else { %>
+            <p class="text-muted text-center">No admin credit found</p>
+          <% } %>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- SELL HISTORY -->
+    <div class="col-lg-6 mb-4">
+      <div class="card">
+        <div class="card-header">
+          <h5>Diamonds Sell History</h5>
+        </div>
+        <div class="card-body">
+
+          <% if (sellHistory.length > 0) { %>
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Diamond</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% sellHistory.forEach(s => { %>
+                <tr>
+                  <td><%= s.user_name %></td>
+                  <td class="text-info"><%= s.gold_amount %></td>
+                  <td>
+                    <span class="badge bg-<%= s.status === 'success' ? 'success' : 'warning' %>">
+                      <%= s.status %>
+                    </span>
+                  </td>
+                  <td><%= new Date(s.created_at).toLocaleDateString() %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+          <% } else { %>
+            <p class="text-muted text-center">No transfers found</p>
+          <% } %>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <% } else { %>
+
+  <!-- ADMIN DASHBOARD -->
+  <div class="row">
+    <div class="col-lg-12">
+      <div class="card p-4 text-center">
+        <h5>Admin Dashboard</h5>
+        <p>Total Sellers: <strong><%= totalAgencies %></strong></p>
+      </div>
+    </div>
+  </div>
+
+  <% } %>
+
+</div>
+
+<!-- ApexCharts Script -->
+<script src="/admin/assets/libs/apex-charts/apexcharts.min.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    <% if (isAgencyUser) { %>
+    const options = {
+      series: [{
+        name: 'Purchased',
+        data: [<%= stats.total_gold_purchased %>]
+      }, {
+        name: 'Sold',
+        data: [<%= stats.total_gold_sold %>]
+      }],
+      chart: {
+        type: 'bar',
+        height: 300,
+        toolbar: {
+          show: false
+        }
+      },
+      plotOptions: {
+        bar: {
+          horizontal: false,
+          columnWidth: '55%',
+          endingShape: 'rounded'
+        },
+      },
+      dataLabels: {
+        enabled: false
+      },
+      colors: ['#28a745', '#17a2b8'],
+      xaxis: {
+        categories: ['Diamonds'],
+      },
+      yaxis: {
+        title: {
+          text: 'Amount'
+        }
+      },
+      tooltip: {
+        y: {
+          formatter: function(val) {
+            return val + ' Diamonds';
+          }
+        }
+      }
+    };
+
+    const chart = new ApexCharts(document.querySelector("#diamondsChart"), options);
+    chart.render();
+    <% } %>
+  });
+</script>

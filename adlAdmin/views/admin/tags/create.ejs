@@ -1,0 +1,92 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Create Tag</h4>
+
+    <a href="/admin/tags" class="btn btn-secondary">
+      Back
+    </a>
+  </div>
+
+
+  <div class="card">
+    <div class="card-body">
+
+      <form action="/admin/tags/create" method="POST" enctype="multipart/form-data">
+
+        <div class="row g-3">
+
+          <div class="col-md-6">
+
+            <label class="form-label">Tag Name</label>
+
+            <input
+              type="text"
+              name="name"
+              class="form-control"
+              required
+            >
+
+          </div>
+
+
+          <div class="col-md-6">
+
+            <label class="form-label">Status</label>
+
+            <select name="status" class="form-select">
+
+              <option value="1">Active</option>
+              <option value="0">Inactive</option>
+
+            </select>
+
+          </div>
+
+
+          <div class="col-md-12">
+
+            <label class="form-label">Description</label>
+
+            <textarea
+              name="description"
+              class="form-control"
+              rows="3"
+            ></textarea>
+
+          </div>
+
+
+          <div class="col-md-6">
+
+            <label class="form-label">Tag Icon</label>
+
+            <input
+              type="file" accept="image/*,.svga"
+              name="icon"
+              class="form-control"
+            >
+
+          </div>
+
+        </div>
+
+
+        <div class="mt-4">
+
+          <button class="btn btn-success">
+            Create Tag
+          </button>
+
+          <a href="/admin/tags" class="btn btn-light ms-2">
+            Cancel
+          </a>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

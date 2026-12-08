@@ -1,0 +1,10 @@
+# Secrets: never commit environment files (API keys, DB passwords, JWT/HMAC secrets)
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+
+# Credentials (never commit)
+config/serviceAccountKey.json
+*serviceAccount*.json

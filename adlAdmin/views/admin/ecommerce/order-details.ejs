@@ -1,0 +1,202 @@
+<div class="container-xxl container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">📦 Order #<%= order.order_number %></h4>
+
+    <!-- STATUS CHANGE -->
+    <select class="form-select w-auto"
+            onchange="updateStatus(<%= order.id %>, this)">
+      <option <%= order.order_status=='PENDING'?'selected':'' %>>PENDING</option>
+      <option <%= order.order_status=='CONFIRMED'?'selected':'' %>>CONFIRMED</option>
+      <option <%= order.order_status=='SHIPPED'?'selected':'' %>>SHIPPED</option>
+      <option <%= order.order_status=='DELIVERED'?'selected':'' %>>DELIVERED</option>
+      <option <%= order.order_status=='CANCELLED'?'selected':'' %>>CANCELLED</option>
+    </select>
+  </div>
+
+  <!-- 🔥 CUSTOMER + PAYMENT (EQUAL HEIGHT) -->
+  <div class="row d-flex align-items-stretch">
+
+    <!-- CUSTOMER -->
+    <div class="col-md-6 d-flex">
+      <div class="card shadow-sm border-0 w-100 h-100">
+        <div class="card-body d-flex flex-column">
+
+          <h5 class="fw-bold mb-3">👤 Customer Info</h5>
+
+          <p><strong>Name:</strong> <%= order.name %></p>
+          <p><strong>Mobile:</strong> <%= order.mobile %></p>
+
+          <p class="mt-auto">
+            <strong>Address:</strong><br>
+            <%= order.address_line1 %><br>
+            <%= order.address_line2 || '' %><br>
+            <%= order.city %>, <%= order.state %> - <%= order.pincode %>
+          </p>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="col-md-6 d-flex">
+      <div class="card shadow-sm border-0 w-100 h-100">
+        <div class="card-body d-flex flex-column">
+
+          <h5 class="fw-bold mb-3">💳 Payment Info</h5>
+
+          <p><strong>Method:</strong> <%= order.payment_method %></p>
+
+          <p>
+            <strong>Status:</strong>
+            <span class="badge 
+              <%= order.payment_status=='paid' ? 'bg-success' : 
+                  order.payment_status=='failed' ? 'bg-danger' : 'bg-warning' %>">
+              <%= order.payment_status %>
+            </span>
+          </p>
+
+          <div class="mt-auto">
+            <p><strong>Total:</strong> ₹<%= order.total_amount %></p>
+            <p><strong>Discount:</strong> ₹<%= order.discount_amount %></p>
+            <p><strong>Shipping:</strong> ₹<%= order.shipping_charge %></p>
+
+            <h5 class="text-success fw-bold">
+              Final: ₹<%= order.final_amount %>
+            </h5>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 🔥 ORDER ITEMS -->
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-body">
+
+      <h5 class="fw-bold mb-3">🛒 Order Items</h5>
+
+      <div class="table-responsive">
+        <table class="table align-middle">
+
+          <thead class="table-light">
+            <tr>
+              <th>Product</th>
+              <th>Variant</th>
+              <th>Price</th>
+              <th>Qty</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <% order.items.forEach(item => { %>
+
+              <tr>
+
+                <!-- PRODUCT -->
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+
+                    <% if(item.image){ %>
+                      <img src="<%= item.image %>" 
+                           width="70" height="70"
+                           style="object-fit:cover;border-radius:8px;">
+                    <% } %>
+
+                    <div>
+                      <strong><%= item.product_name %></strong>
+                    </div>
+
+                  </div>
+                </td>
+
+                <!-- VARIANT -->
+                <td>
+
+                  <div class="text-muted small mb-1">
+                    <%= item.variant_details %>
+                  </div>
+
+                  <div>
+                    <% if(item.attributes && item.attributes.length > 0){ %>
+                      <% item.attributes.forEach(attr => { %>
+                        <span class="badge bg-primary me-1">
+                          <%= attr.name %>: <%= attr.value %>
+                        </span>
+                      <% }) %>
+                    <% } %>
+                  </div>
+
+                </td>
+
+                <td>₹<%= item.price %></td>
+                <td><%= item.quantity %></td>
+
+                <td class="fw-bold text-success">
+                  ₹<%= item.total %>
+                </td>
+
+              </tr>
+
+            <% }) %>
+
+          </tbody>
+
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- 🔥 TOAST -->
+<div id="toastMsg" 
+     style="position:fixed; top:20px; right:20px; display:none; z-index:9999;"
+     class="alert alert-success shadow">
+</div>
+
+<script>
+
+// 🔥 TOAST
+function showToast(msg){
+  const t = document.getElementById('toastMsg');
+  t.innerText = msg;
+  t.style.display = 'block';
+
+  setTimeout(()=> t.style.display='none', 2000);
+}
+
+// 🔥 STATUS UPDATE
+function updateStatus(id, el){
+  fetch('/admin/ecommerce/order-status',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ id, status: el.value })
+  })
+  .then(res=>res.json())
+  .then(data=>{
+    if(data.success){
+      showToast("✅ Order status updated");
+    } else {
+      showToast("❌ Update failed");
+    }
+  })
+  .catch(()=>{
+    showToast("❌ Server error");
+  });
+}
+
+</script>
+
+<style>
+.card:hover {
+  transform: translateY(-3px);
+  transition: 0.2s;
+}
+</style>

@@ -1,0 +1,214 @@
+<style>
+.table td, .table th {
+  vertical-align: middle;
+}
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Room Gift Categories</h4>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <form method="GET">
+        <input type="hidden" name="page" value="1">
+
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4">
+            <label class="form-label">Search Category</label>
+            <input type="text"
+                   name="search"
+                   value="<%= query?.search || '' %>"
+                   class="form-control"
+                   placeholder="Search category">
+          </div>
+          <div class="col-md-3">
+            <button class="btn btn-primary">Search</button>
+            <a href="/admin/room-gift-category"
+               class="btn btn-light ms-1">Reset</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover text-center align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Status</th>
+            <th width="220">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        <% if (!categories || categories.length === 0) { %>
+          <tr>
+            <td colspan="4" class="text-muted py-4">
+              No categories found
+            </td>
+          </tr>
+        <% } else { %>
+
+          <% categories.forEach((row, index) => { %>
+            <tr>
+
+              <td>
+                <%= (pagination.page - 1) * pagination.limit + index + 1 %>
+              </td>
+
+              <td>
+                <strong><%= row.name %></strong>
+              </td>
+
+              <td>
+                <% if (row.status == 1) { %>
+                  <span class="badge bg-success">Active</span>
+                <% } else { %>
+                  <span class="badge bg-danger">Inactive</span>
+                <% } %>
+              </td>
+
+              <td>
+
+                <!-- STATUS TOGGLE -->
+                <label class="form-check form-switch d-inline-block me-2">
+                  <input
+                    type="checkbox"
+                    class="form-check-input status-toggle"
+                    data-id="<%= row.id %>"
+                    <%= row.status == 1 ? "checked" : "" %>>
+                </label>
+
+                <!-- DELETE BUTTON -->
+                <button
+                  class="btn btn-sm btn-outline-danger delete-btn"
+                  data-id="<%= row.id %>">
+                  <i class="ri-delete-bin-line"></i> Delete
+                </button>
+
+              </td>
+
+            </tr>
+          <% }) %>
+
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+
+document.querySelectorAll(".status-toggle").forEach(toggle => {
+
+  toggle.addEventListener("change", function () {
+
+    const checkbox = this;
+    const id = checkbox.dataset.id;
+    const status = checkbox.checked ? 1 : 0;
+
+    // Disable temporarily to prevent double click
+    checkbox.disabled = true;
+
+    fetch("/admin/room-gift-category-status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if (data.success) {
+
+        Swal.fire({
+          icon: "success",
+          title: "Updated!",
+          text: "Category status updated successfully",
+          timer: 1200,
+          showConfirmButton: false
+        }).then(() => {
+          location.reload();
+        });
+
+      } else {
+
+        checkbox.checked = !checkbox.checked; // revert toggle
+        checkbox.disabled = false;
+
+        Swal.fire({
+          icon: "error",
+          title: "Failed",
+          text: data.message || "Status update failed"
+        });
+
+      }
+
+    })
+    .catch(() => {
+
+      checkbox.checked = !checkbox.checked; // revert
+      checkbox.disabled = false;
+
+      Swal.fire({
+        icon: "error",
+        title: "Error",
+        text: "Something went wrong"
+      });
+
+    });
+
+  });
+
+});
+
+
+/* SOFT DELETE */
+document.querySelectorAll(".delete-btn").forEach(btn => {
+
+  btn.addEventListener("click", function() {
+
+    const id = this.dataset.id;
+
+    Swal.fire({
+      title: "Delete Category?",
+      text: "This category will be removed.",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33"
+    }).then(result => {
+
+      if (!result.isConfirmed) return;
+
+      fetch("/admin/room-gift-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      })
+      .then(res => res.json())
+      .then(data => {
+
+        if (data.success) {
+          Swal.fire("Deleted!", "Category deleted.", "success")
+          .then(() => location.reload());
+        } else {
+          Swal.fire("Error", data.message || "Delete failed", "error");
+        }
+
+      });
+
+    });
+
+  });
+
+});
+</script>

@@ -1,0 +1,97 @@
+<div class="container">
+
+  <h4>Edit Role</h4>
+
+  <form method="POST" action="/admin/roles/update">
+
+    <input type="hidden" name="role_name" value="<%= role %>">
+
+    <div class="mb-3">
+      <label>Role Name</label>
+      <input 
+        type="text" 
+        class="form-control" 
+        value="<%= role %>" 
+        disabled
+      >
+    </div>
+
+    <table class="table table-bordered">
+
+      <thead>
+        <tr>
+          <th>Module</th>
+          <th>View</th>
+          <th>Create</th>
+          <th>Update</th>
+          <th>Delete</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        <% modules.forEach(module => { 
+            const perm = permissions[module.id] || {};
+        %>
+
+          <tr>
+
+            <td>
+              <strong><%= module.key_name %></strong>
+            </td>
+
+            <input type="hidden" 
+                   name="permissions[<%= module.id %>][module_id]" 
+                   value="<%= module.id %>">
+
+            <td class="text-center">
+              <input 
+                type="checkbox"
+                name="permissions[<%= module.id %>][view]"
+                value="1"
+                <%= perm.can_view ? "checked" : "" %>
+              >
+            </td>
+
+            <td class="text-center">
+              <input 
+                type="checkbox"
+                name="permissions[<%= module.id %>][create]"
+                value="1"
+                <%= perm.can_create ? "checked" : "" %>
+              >
+            </td>
+
+            <td class="text-center">
+              <input 
+                type="checkbox"
+                name="permissions[<%= module.id %>][update]"
+                value="1"
+                <%= perm.can_update ? "checked" : "" %>
+              >
+            </td>
+
+            <td class="text-center">
+              <input 
+                type="checkbox"
+                name="permissions[<%= module.id %>][delete]"
+                value="1"
+                <%= perm.can_delete ? "checked" : "" %>
+              >
+            </td>
+
+          </tr>
+
+        <% }) %>
+
+      </tbody>
+
+    </table>
+
+    <button class="btn btn-primary">
+      Update Role
+    </button>
+
+  </form>
+
+</div>

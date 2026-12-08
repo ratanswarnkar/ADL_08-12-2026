@@ -1,0 +1,146 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold py-1 mb-1">🕹️ BAISHUN Provider Settings</h4>
+      <p class="text-muted mb-0">Configure BAISHUN Merchant credentials, server node (GSP), currency icon, and environment.</p>
+    </div>
+    <div>
+      <a href="/admin/games/baishun" class="btn btn-outline-primary me-2">
+        <i class="ri-gamepad-line me-1"></i> Game Catalog
+      </a>
+      <a href="/admin/games/baishun/transactions" class="btn btn-primary">
+        <i class="ri-file-list-3-line me-1"></i> Order Ledger
+      </a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-semibold">Merchant API Configuration</h5>
+      <span class="badge <%= config.is_active ? 'bg-success' : 'bg-danger' %>">
+        <%= config.is_active ? 'ENABLED' : 'DISABLED' %>
+      </span>
+    </div>
+    <div class="card-body pt-4">
+      <form action="/admin/games/baishun/settings/update" method="POST">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Environment</label>
+            <select name="env" class="form-select">
+              <option value="test" <%= config.env === 'test' ? 'selected' : '' %>>Test / Sandbox</option>
+              <option value="prod" <%= config.env === 'prod' ? 'selected' : '' %>>Production</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-semibold">BAISHUN API Base URL</label>
+            <input type="text" name="api_base_url" class="form-control" value="<%= config.api_base_url %>" placeholder="https://game-cn-test.jieyou.shop" required>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">App ID (Merchant ID)</label>
+            <input type="number" name="app_id" class="form-control" value="<%= config.app_id %>" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">App Channel</label>
+            <input type="text" name="app_channel" class="form-control" value="<%= config.app_channel %>" placeholder="e.g. a_chat" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">App Key (Leave blank to keep existing)</label>
+            <input type="password" name="app_key" class="form-control" placeholder="<%= config.app_key ? '•••••••• (Configured)' : 'Enter App Key' %>">
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Production Game Server Node (GSP)</label>
+            <select name="gsp" class="form-select">
+              <option value="101" <%= Number(config.gsp) === 101 ? 'selected' : '' %>>101 - Singapore (Alibaba Cloud)</option>
+              <option value="201" <%= Number(config.gsp) === 201 ? 'selected' : '' %>>201 - Dubai (AWS)</option>
+              <option value="301" <%= Number(config.gsp) === 301 ? 'selected' : '' %>>301 - Silicon Valley (Alibaba Cloud)</option>
+              <option value="401" <%= Number(config.gsp) === 401 ? 'selected' : '' %>>401 - Frankfurt (Alibaba Cloud)</option>
+            </select>
+          </div>
+
+          <div class="col-md-4">
+            <label class="form-label fw-semibold">Default Language</label>
+            <select name="default_language" class="form-select">
+              <option value="2" <%= config.default_language === '2' ? 'selected' : '' %>>2 - English</option>
+              <option value="38" <%= config.default_language === '38' ? 'selected' : '' %>>38 - Indian English</option>
+              <option value="11" <%= config.default_language === '11' ? 'selected' : '' %>>11 - Urdu</option>
+              <option value="7" <%= config.default_language === '7' ? 'selected' : '' %>>7 - Arabic</option>
+              <option value="0" <%= config.default_language === '0' ? 'selected' : '' %>>0 - Chinese</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" name="is_active" value="1" id="isActiveSwitch" <%= config.is_active ? 'checked' : '' %>>
+              <label class="form-check-label fw-semibold" for="isActiveSwitch">Enable BAISHUN Integration</label>
+            </div>
+          </div>
+
+          <div class="col-md-12">
+            <label class="form-label fw-semibold">Currency Icon URL (Publicly accessible 60x60 PNG)</label>
+            <input type="text" name="currency_icon_url" class="form-control" value="<%= config.currency_icon_url %>" placeholder="https://.../gold-coin-60x60.png">
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end gap-2">
+          <button type="submit" class="btn btn-primary">
+            <i class="ri-save-line me-1"></i> Save Settings
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <% const inferredOrigin = (config.currency_icon_url || '').replace(/\/assets\/.*$/, ''); %>
+  <% const defaultCallbackBase = inferredOrigin ? `${inferredOrigin}/v1/api` : 'https://your-domain.com/v1/api'; %>
+  <div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-light">
+      <h6 class="mb-0 fw-semibold">Merchant Callback Endpoints (Enter in BAISHUN Merchant Backend)</h6>
+    </div>
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="baishunCallbackBase">Public Backend Callback Base URL</label>
+        <input type="text" id="baishunCallbackBase" class="form-control" value="<%= defaultCallbackBase %>" oninput="updateBaishunEndpoints(this.value)">
+        <small class="text-muted">Update when switching between ngrok and production domain.</small>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width: 220px;">BAISHUN Callback</th>
+              <th>Endpoint URL (POST JSON)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="fw-semibold">get_sstoken</td>
+              <td><code class="baishun-ep" data-path="/get_sstoken"><%= defaultCallbackBase %>/get_sstoken</code></td>
+            </tr>
+            <tr>
+              <td class="fw-semibold">get_user_info</td>
+              <td><code class="baishun-ep" data-path="/get_user_info"><%= defaultCallbackBase %>/get_user_info</code></td>
+            </tr>
+            <tr>
+              <td class="fw-semibold">update_sstoken</td>
+              <td><code class="baishun-ep" data-path="/update_sstoken"><%= defaultCallbackBase %>/update_sstoken</code></td>
+            </tr>
+            <tr>
+              <td class="fw-semibold">change_balance</td>
+              <td><code class="baishun-ep" data-path="/change_balance"><%= defaultCallbackBase %>/change_balance</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <script>
+        function updateBaishunEndpoints(base) {
+          const clean = (base || '').trim().replace(/\/+$/, '');
+          document.querySelectorAll('.baishun-ep').forEach(function (el) {
+            el.textContent = clean + el.getAttribute('data-path');
+          });
+        }
+      </script>
+    </div>
+  </div>
+</div>
+

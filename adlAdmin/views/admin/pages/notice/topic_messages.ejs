@@ -1,0 +1,65 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Topic Messages</h4>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <!-- Message List -->
+      <div style="max-height: 450px; overflow-y: auto;">
+
+        <% if (!messages || messages.length === 0) { %>
+          <div class="text-center text-muted py-4">
+            No messages found
+          </div>
+        <% } else { %>
+
+          <% messages.forEach(msg => { %>
+
+            <div class="mb-3 p-3 border rounded bg-light">
+
+              <div class="d-flex justify-content-between">
+                <strong>Admin</strong>
+                <small class="text-muted">
+                  <%= new Date(msg.created_at).toLocaleString() %>
+                </small>
+              </div>
+
+              <div class="mt-2">
+                <%= msg.message %>
+              </div>
+
+            </div>
+
+          <% }) %>
+
+        <% } %>
+
+      </div>
+
+      <hr>
+
+      <!-- Send New Message -->
+      <form method="POST"
+            action="/admin/topics/<%= conversationId %>/message">
+
+        <div class="mb-3">
+          <textarea name="message"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Write new message..."
+                    required></textarea>
+        </div>
+
+        <button class="btn btn-primary">
+          Send Message
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

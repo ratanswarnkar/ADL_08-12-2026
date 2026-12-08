@@ -1,0 +1,154 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Team Members</h4>
+
+    <a href="/admin/team/create" class="btn btn-primary">
+      Add Team Member
+    </a>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+
+    <div class="table-responsive">
+
+      <table class="table table-hover align-middle text-center">
+
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <% if (!teams || teams.length === 0) { %>
+
+            <tr>
+              <td colspan="7" class="text-center text-muted py-4">
+                No team members found
+              </td>
+            </tr>
+
+          <% } else { %>
+
+            <% teams.forEach((team, index) => { %>
+
+              <tr>
+
+                <td>
+                  <%= index + 1 %>
+                </td>
+
+                <td>
+                  <strong><%= team.name %></strong>
+                </td>
+
+                <td>
+                  <%= team.email %>
+                </td>
+
+                <td>
+                  <span class="badge bg-primary">
+                    <%= team.role %>
+                  </span>
+                </td>
+
+                <td>
+                <% if (team.id != 1000000) { %>
+                  <div class="form-check form-switch d-flex justify-content-center">
+
+                    <input
+                      class="form-check-input team-status-toggle"
+                      type="checkbox"
+                      data-id="<%= team.id %>"
+                      <%= team.status == 'ACTIVE' ? "checked" : "" %>
+                    >
+
+                  </div>
+                   <% } %>
+                </td>
+
+                <td>
+                  <%= team.created_at 
+                        ? new Date(team.created_at).toISOString().slice(0,10) 
+                        : "-" %>
+                </td>
+
+                <td>
+
+                  <% if (team.id != 1000000) { %>
+                
+                    <button
+                      class="btn btn-sm btn-danger"
+                      onclick="deleteTeam(<%= team.id %>)"
+                    >
+                      Delete
+                    </button>
+                
+                  <% } %>
+                
+                </td>
+
+              </tr>
+
+            <% }) %>
+
+          <% } %>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- SWEETALERT -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+
+async function deleteTeam(id) {
+
+  const confirm = await Swal.fire({
+    title: "Delete Team Member?",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes Delete"
+  });
+
+  if (!confirm.isConfirmed) return;
+
+  const res = await fetch(`/admin/team/delete/${id}`, {
+    method: "POST"
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+
+    Swal.fire(
+      "Deleted",
+      "Team member deleted successfully",
+      "success"
+    );
+
+    setTimeout(() => location.reload(), 1200);
+
+  }
+
+}
+
+</script>

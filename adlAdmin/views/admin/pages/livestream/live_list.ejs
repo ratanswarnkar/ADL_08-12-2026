@@ -1,0 +1,160 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Live Streams</h4>
+  </div>
+
+  <!-- SEARCH + LIMIT -->
+  <form method="GET" action="/admin/live-streams" class="mb-3">
+    <input type="hidden" name="page" value="1">
+
+    <div class="d-flex justify-content-between align-items-center">
+
+      <!-- LIMIT -->
+      <div style="width:120px;">
+        <select name="limit" class="form-select" onchange="this.form.submit()">
+          <% [10,25,50,100].forEach(size => { %>
+            <option value="<%= size %>"
+              <%= Number(query?.limit || 10) === size ? "selected" : "" %>>
+              <%= size %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <!-- SEARCH -->
+      <div style="width:320px;">
+        <input type="search" name="search" class="form-control"
+               placeholder="Search host / channel..."
+               value="<%= query?.search || '' %>">
+      </div>
+
+    </div>
+  </form>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light text-center">
+          <tr>
+            <th>ID</th>
+            <th>Host</th>
+            <th>Channel</th>
+            <th>Status</th>
+            <th>Viewers</th>
+            <th>Participants</th>
+            <th>💰 Earning</th>
+            <th>⏱ Duration</th>
+            <th>Started</th>
+            <th>Ended</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% if (!streams || streams.length === 0) { %>
+            <tr>
+              <td colspan="10" class="text-center text-muted">
+                No live streams found
+              </td>
+            </tr>
+          <% } else { %>
+            <% streams.forEach(stream => { %>
+              <tr class="text-center">
+
+                <td><%= stream.id %></td>
+
+                <td>
+                  <strong><%= stream.host_name || '-' %></strong>
+                  <div class="text-muted small">Host</div>
+                </td>
+
+                <td><%= stream.channel_name %></td>
+
+                <td>
+                  <% if (stream.is_live == 1) { %>
+                    <span class="badge bg-success">Live</span>
+                  <% } else { %>
+                    <span class="badge bg-secondary">Ended</span>
+                  <% } %>
+                </td>
+
+                <td>👁 <%= stream.total_viewers || 0 %></td>
+
+                <td>👥 <%= stream.total_participants || 0 %></td>
+
+                <!-- 💰 TOTAL EARNING -->
+                <td class="<%= stream.total_earning > 1000 ? 'text-success fw-bold' : '' %>">
+                  ₹ <%= Number(stream.total_earning || 0).toLocaleString('en-IN') %>
+                  <div class="text-muted small">
+                    Platform: ₹ <%= Number(stream.platform_earning || 0).toLocaleString('en-IN') %>
+                  </div>
+                </td>
+
+                <!-- ⏱ DURATION -->
+                <td>
+                  <% 
+                    let sec = stream.total_live_seconds || 0;
+                    let hrs = Math.floor(sec / 3600);
+                    let mins = Math.floor((sec % 3600) / 60);
+                    let s = sec % 60;
+                  %>
+
+                  <% if (stream.is_live == 1) { %>
+                    <span class="text-success fw-bold">
+                      <%= hrs %>h <%= mins %>m <%= s %>s (Live)
+                    </span>
+                  <% } else { %>
+                    <%= hrs %>h <%= mins %>m <%= s %>s
+                  <% } %>
+                </td>
+
+                <td>
+                  <%= stream.started_at
+                    ? new Date(stream.started_at).toLocaleString('en-IN')
+                    : '-' %>
+                </td>
+
+                <td>
+                  <%= stream.ended_at
+                    ? new Date(stream.ended_at).toLocaleString('en-IN')
+                    : '-' %>
+                </td>
+
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <% if (pagination && pagination.total > pagination.limit) { %>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+
+      <div>Page <strong><%= pagination.page %></strong></div>
+
+      <div class="btn-group">
+
+        <% if (pagination.page > 1) { %>
+          <a class="btn btn-outline-primary"
+             href="?page=<%= pagination.page - 1 %>&search=<%= query.search || '' %>&limit=<%= query.limit || 10 %>">
+             ← Previous
+          </a>
+        <% } %>
+
+        <% if (pagination.page * pagination.limit < pagination.total) { %>
+          <a class="btn btn-outline-primary"
+             href="?page=<%= pagination.page + 1 %>&search=<%= query.search || '' %>&limit=<%= query.limit || 10 %>">
+             Next →
+          </a>
+        <% } %>
+
+      </div>
+
+    </div>
+  <% } %>
+
+</div>

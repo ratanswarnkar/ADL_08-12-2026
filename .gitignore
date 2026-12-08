@@ -1,0 +1,51 @@
+﻿# Archives and reports
+*.zip
+*.rar
+*.7z
+*.pdf
+
+# Environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+serviceAccountKey.json
+firebase-service-account.json
+TEST_CREDENTIALS.md
+
+# Database and backups
+*.sql
+*.dump
+*.bak
+*.backup
+*_bkup.*
+
+# Dependencies and build outputs
+node_modules/
+.dart_tool/
+.gradle/
+build/
+*.apk
+*.aab
+
+# Local configuration
+.vscode/
+.idea/
+.run/
+*.log
+.DS_Store
+Thumbs.db
+
+# Platform build modules
+/adlFlutter/android/
+/adlFlutter/ios/
+/adlFlutter/windows/
+/adlFlutter/linux/
+/adlFlutter/macos/
+/adlFlutter/web/

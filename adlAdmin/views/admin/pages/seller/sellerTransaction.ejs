@@ -1,0 +1,289 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="card">
+
+    <!-- Header -->
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Seller Transaction History</h5>
+      <a href="/admin/sellers" class="btn btn-light">
+        <i class="ri-arrow-left-line"></i> Back
+      </a>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card-body border-bottom">
+
+      <form method="GET" class="row g-3 align-items-end">
+
+        <input type="hidden" name="page" value="1">
+
+        <!-- Search -->
+        <div class="col-md-4">
+          <label class="form-label">Search Order</label>
+          <input type="text"
+                 name="search"
+                 value="<%= query?.search || '' %>"
+                 placeholder="Enter order number..."
+                 class="form-control">
+        </div>
+
+        <!-- Status Filter -->
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            <option value="">All</option>
+            <option value="pending"
+              <%= query?.status === "pending" ? "selected" : "" %>>
+              Pending
+            </option>
+            <option value="success"
+              <%= query?.status === "success" ? "selected" : "" %>>
+              Success
+            </option>
+            <option value="failed"
+              <%= query?.status === "failed" ? "selected" : "" %>>
+              Failed
+            </option>
+          </select>
+        </div>
+
+        <!-- Limit -->
+        <div class="col-md-2">
+          <label class="form-label">Limit</label>
+          <select name="limit" class="form-select">
+            <% [10,25,50,100].forEach(size => { %>
+              <option value="<%= size %>"
+                <%= pagination.limit == size ? "selected" : "" %>>
+                <%= size %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <button class="btn btn-primary">
+            <i class="ri-search-line"></i> Apply
+          </button>
+          <a href="" class="btn btn-light ms-1">Reset</a>
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped table-hover align-middle text-center mb-0">
+
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Order</th>
+            <th>Type</th>
+            <th>Gold</th>
+            <th>INR</th>
+           
+            <th>Rate</th>
+              <th>transaction Id</th>
+            <th>Remarks</th>
+            <th>Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% if (!transactions || transactions.length === 0) { %>
+            <tr>
+              <td colspan="8" class="text-muted py-4">
+                No transactions found
+              </td>
+            </tr>
+          <% } else { %>
+
+            <% transactions.forEach(tx => { %>
+              <tr>
+
+                <td><%= tx.id %></td>
+                <td><%= tx.order_number %></td>
+                <td><%= tx.type %></td>
+                <td><%= tx.gold_amount %></td>
+                <td><%= tx.inr_amount %></td>
+                <td><%= tx.exchange_rate %></td>
+                 <td><%= tx.txn_hash %></td>
+                   <td><%= tx.remark %></td>
+                <td>
+                  <%= new Date(tx.created_at)
+                        .toISOString()
+                        .slice(0,10) %>
+                </td>
+
+                <td>
+
+                  <% if (tx.status === "pending") { %>
+
+                    <select class="form-select form-select-sm tx-status"
+                            data-id="<%= tx.id %>">
+
+                      <option value="pending" selected>
+                        Pending
+                      </option>
+
+                      <option value="success">
+                        Success
+                      </option>
+
+                      <option value="failed">
+                        Failed
+                      </option>
+
+                    </select>
+
+                  <% } else { %>
+
+                    <% if (tx.status === "success") { %>
+                      <span class="badge bg-success">
+                        Success
+                      </span>
+
+                    <% } else if (tx.status === "failed") { %>
+                      <span class="badge bg-danger">
+                        Failed
+                      </span>
+
+                    <% } else { %>
+                      <span class="badge bg-warning text-dark">
+                        Pending
+                      </span>
+                    <% } %>
+
+                  <% } %>
+
+                </td>
+
+              </tr>
+            <% }) %>
+
+          <% } %>
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <% if (pagination && pagination.total > pagination.limit) { %>
+
+      <%
+        const prevQuery = new URLSearchParams({
+          page: pagination.page - 1,
+          limit: pagination.limit,
+          search: query?.search || "",
+          status: query?.status || ""
+        }).toString();
+
+        const nextQuery = new URLSearchParams({
+          page: pagination.page + 1,
+          limit: pagination.limit,
+          search: query?.search || "",
+          status: query?.status || ""
+        }).toString();
+      %>
+
+      <div class="d-flex justify-content-between align-items-center p-3 border-top">
+        <div class="text-muted">
+          Page <%= pagination.page %>
+        </div>
+
+        <nav>
+          <ul class="pagination mb-0">
+
+            <li class="page-item <%= pagination.page <= 1 ? "disabled" : "" %>">
+              <a class="page-link" href="?<%= prevQuery %>">
+                Previous
+              </a>
+            </li>
+
+            <li class="page-item active">
+              <span class="page-link">
+                <%= pagination.page %>
+              </span>
+            </li>
+
+            <li class="page-item 
+              <%= pagination.page * pagination.limit >= pagination.total ? "disabled" : "" %>">
+              <a class="page-link" href="?<%= nextQuery %>">
+                Next
+              </a>
+            </li>
+
+          </ul>
+        </nav>
+      </div>
+
+    <% } %>
+
+  </div>
+</div>
+
+
+<!-- SweetAlert -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener("change", function (e) {
+
+  if (!e.target.classList.contains("tx-status"))
+    return;
+
+  const select = e.target;
+  const txId = select.dataset.id;
+  const status = select.value;
+
+  Swal.fire({
+    title: "Confirm?",
+    text: `Mark transaction as "${status}"`,
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, Update",
+    cancelButtonText: "Cancel"
+  }).then(result => {
+
+    if (!result.isConfirmed) {
+      location.reload();
+      return;
+    }
+
+    fetch("/admin/sellers/transaction/update-status", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        transaction_id: txId,
+        status
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if (!data.success) {
+        Swal.fire("Error", data.message, "error");
+        location.reload();
+      } else {
+        Swal.fire("Updated",
+          "Transaction updated successfully",
+          "success")
+          .then(() => location.reload());
+      }
+
+    })
+    .catch(() => {
+      Swal.fire("Error",
+        "Something went wrong",
+        "error");
+      location.reload();
+    });
+
+  });
+
+});
+</script>

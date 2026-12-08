@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+  <title>Socket.IO PK + Emoji Test</title>
+
+  <style>
+
+    body{
+      font-family: Arial, sans-serif;
+      background:#f5f5f5;
+      padding:20px;
+    }
+
+    .container{
+      max-width:800px;
+      margin:auto;
+      background:#fff;
+      padding:20px;
+      border-radius:10px;
+      box-shadow:0 0 10px rgba(0,0,0,0.1);
+    }
+
+    button{
+      padding:12px 20px;
+      border:none;
+      background:#007bff;
+      color:#fff;
+      border-radius:5px;
+      cursor:pointer;
+      margin-right:10px;
+      margin-top:10px;
+    }
+
+    button:hover{
+      background:#0056b3;
+    }
+
+    #logs{
+      margin-top:20px;
+      border:1px solid #ddd;
+      padding:10px;
+      height:350px;
+      overflow:auto;
+      background:#000;
+      color:#00ff00;
+      border-radius:5px;
+      font-size:14px;
+    }
+
+    .emoji-box{
+      margin-top:20px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .emoji-item{
+      position:relative;
+      width:80px;
+      height:80px;
+      border-radius:10px;
+      overflow:hidden;
+      border:1px solid #ddd;
+      background:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .emoji-item img{
+      width:60px;
+      height:60px;
+      object-fit:contain;
+      animation:pop 0.3s ease;
+    }
+
+    @keyframes pop{
+      0%{
+        transform:scale(0.5);
+        opacity:0;
+      }
+      100%{
+        transform:scale(1);
+        opacity:1;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>Socket.IO PK + Emoji Test</h2>
+
+  <h3>User ID: 201</h3>
+
+  <button onclick="registerUser()">
+    Register User
+  </button>
+
+  <button onclick="sendInvite()">
+    Send PK Invite
+  </button>
+
+  <button onclick="sendEmoji()">
+    Send Emoji
+  </button>
+
+  <div class="emoji-box" id="emojiBox"></div>
+
+  <div id="logs"></div>
+
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+
+  // ============================
+  // CONFIG
+  // ============================
+
+  const userId = "201";
+
+  const gameId = "ROOM_1";
+
+  // ============================
+  // SOCKET
+  // ============================
+
+  const socket = io("https://staging-api.example.com", {
+
+    transports: ["websocket"],
+
+    reconnection: true,
+
+    reconnectionAttempts: 10,
+
+    reconnectionDelay: 1000
+  });
+
+  // ============================
+  // LOG FUNCTION
+  // ============================
+
+  const logs = document.getElementById("logs");
+
+  function addLog(message){
+
+    console.log(message);
+
+    const div = document.createElement("div");
+
+    div.innerHTML = message;
+
+    logs.appendChild(div);
+
+    logs.scrollTop = logs.scrollHeight;
+  }
+
+  // ============================
+  // CONNECT
+  // ============================
+
+  socket.on("connect", () => {
+
+    addLog("✅ Connected");
+
+    addLog("Socket ID: " + socket.id);
+
+    // register user
+    socket.emit("register_user", userId);
+
+    addLog("✅ Registered User: " + userId);
+
+    // join game room
+    socket.emit("join_room", {
+      roomCode: gameId,
+      userId: userId
+    });
+
+    addLog("✅ Joined Room: " + gameId);
+  });
+
+  // ============================
+  // REGISTER USER
+  // ============================
+
+  function registerUser(){
+
+    socket.emit("register_user", userId);
+
+    addLog("✅ Manual Register Sent");
+  }
+
+  // ============================
+  // SEND PK INVITE
+  // ============================
+
+  function sendInvite(){
+
+    socket.emit("invite_join_pk", {
+
+      liveId: "1",
+
+      invitedUserId: "201"
+    });
+
+    addLog("📨 PK Invite Sent");
+  }
+
+  // ============================
+  // RECEIVE PK INVITE
+  // ============================
+
+  socket.on("pk_join_invite", (data) => {
+
+    addLog("🎉 PK INVITE RECEIVED");
+
+    addLog(JSON.stringify(data));
+
+    alert(data.message || "PK Invite Received");
+  });
+
+  // ============================
+  // SEND EMOJI
+  // ============================
+
+  function sendEmoji(){
+
+    socket.emit("send_game_emoji", {
+
+      gameId: gameId,
+
+      senderId: userId,
+
+      receiverId: "202",
+
+      emojiUrl: "https://cdn-icons-png.flaticon.com/512/742/742751.png"
+    });
+
+    addLog("😍 Emoji Sent");
+  }
+
+  // ============================
+  // RECEIVE EMOJI
+  // ============================
+
+  socket.on("receive_game_emoji", (data) => {
+
+    addLog("🔥 Emoji Received");
+
+    addLog(JSON.stringify(data));
+
+    showEmoji(data);
+  });
+
+  // ============================
+  // SHOW EMOJI UI
+  // ============================
+
+  function showEmoji(data){
+
+    const emojiBox = document.getElementById("emojiBox");
+
+    const div = document.createElement("div");
+
+    div.className = "emoji-item";
+
+    div.innerHTML = `
+      <img src="${data.emojiUrl}" />
+    `;
+
+    emojiBox.appendChild(div);
+
+    // auto remove after 5 sec
+    setTimeout(() => {
+
+      div.remove();
+
+    }, 5000);
+  }
+
+  // ============================
+  // INVITE SENT
+  // ============================
+
+  socket.on("pk_invite_sent", (data) => {
+
+    addLog("📢 Invite Sent Event");
+
+    addLog(JSON.stringify(data));
+  });
+
+  // ============================
+  // ERROR
+  // ============================
+
+  socket.on("error", (msg) => {
+
+    addLog("❌ ERROR: " + msg);
+  });
+
+  // ============================
+  // DISCONNECT
+  // ============================
+
+  socket.on("disconnect", () => {
+
+    addLog("❌ Disconnected");
+  });
+
+  // ============================
+  // RECONNECT
+  // ============================
+
+  socket.on("reconnect", () => {
+
+    addLog("🔄 Reconnected");
+  });
+
+  // ============================
+  // LISTEN ALL EVENTS
+  // ============================
+
+  socket.onAny((event, data) => {
+
+    addLog("📡 EVENT => " + event);
+
+    console.log("EVENT:", event, data);
+  });
+
+</script>
+
+</body>
+</html>

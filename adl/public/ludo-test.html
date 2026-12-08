@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ludo Test (Turn Fixed)</title>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+  <style>
+    body { font-family: Arial; text-align: center; }
+    input, button { margin: 5px; padding: 8px; }
+    #board {
+      display: grid;
+      grid-template-columns: repeat(10, 40px);
+      gap: 3px;
+      margin: 20px auto;
+      width: max-content;
+    }
+    .cell {
+      width: 40px;
+      height: 40px;
+      background: #eee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .active {
+      background: #4caf50;
+      color: white;
+    }
+    .log {
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🎮 Ludo Socket Test</h2>
+
+<input id="userId" placeholder="User ID (e.g. 101)">
+<input id="name" placeholder="Name">
+<input id="room" placeholder="Room ID">
+
+<br>
+
+<button onclick="connectSocket()">🔌 Connect</button>
+<button onclick="joinRoom()">👥 Join Room</button>
+<button onclick="rollDice()" id="rollBtn">🎲 Roll Dice</button>
+
+<br>
+
+<input id="tokenIndex" placeholder="Token Index (0-3)">
+<button onclick="moveToken()" id="moveBtn">🚀 Move Token</button>
+
+<br>
+
+<input id="giftUser" placeholder="Gift To UserId">
+<input id="giftAmount" placeholder="Amount">
+<button onclick="sendGift()">🎁 Send Gift</button>
+
+<h3 id="turn">Turn: -</h3>
+<h3 id="dice">Dice: -</h3>
+
+<div id="board"></div>
+
+<h3>Logs</h3>
+<div class="log" id="logs"></div>
+
+<script>
+let socket = null;
+let gameState = null;
+
+// 📜 log helper
+function log(msg) {
+  const box = document.getElementById("logs");
+  box.innerHTML += "<div>" + msg + "</div>";
+  box.scrollTop = box.scrollHeight;
+}
+
+// 🔌 CONNECT
+function connectSocket() {
+  socket = io("https://staging-api.example.com", {
+    transports: ["websocket"]
+  });
+
+  socket.on("connect", () => {
+    log("✅ Connected: " + socket.id);
+  });
+
+  socket.on("gameState", (state) => {
+    gameState = state;
+
+    const current = state.players[state.turn];
+
+    document.getElementById("turn").innerText =
+      "Turn: " + current.name + " (UserId: " + current.id + ")";
+
+    updateControls();
+    renderBoard();
+  });
+
+  socket.on("diceRolled", (dice) => {
+    document.getElementById("dice").innerText = "Dice: " + dice;
+  });
+
+  socket.on("giftReceived", (data) => {
+    log("🎁 Gift from " + data.from + " amount: " + data.amount);
+  });
+}
+
+// 👥 JOIN ROOM
+function joinRoom() {
+  if (!socket || !socket.connected) return alert("Connect first!");
+      const userId = parseInt(document.getElementById("userId").value);
+      const name = document.getElementById("name").value;
+      const roomId = document.getElementById("room").value;
+      if (!userId || !roomId) return alert("Enter valid data");
+      socket.emit("joinRoom", { roomId, name, userId });
+    }
+
+// 🎯 CHECK TURN
+function isMyTurn() {
+  if (!gameState) return false;
+
+  const myId = parseInt(document.getElementById("userId").value);
+  const current = gameState.players[gameState.turn];
+
+  return current && current.id === myId;
+}
+
+// 🎲 ROLL
+function rollDice() {
+  if (!isMyTurn()) return alert("❌ Not your turn!");
+
+  socket.emit("rollDice", {
+    roomId: document.getElementById("room").value
+  });
+}
+
+// 🚀 MOVE
+function moveToken() {
+  if (!isMyTurn()) return alert("❌ Not your turn!");
+
+  const tokenIndex = parseInt(document.getElementById("tokenIndex").value);
+
+  if (isNaN(tokenIndex) || tokenIndex < 0 || tokenIndex > 3) {
+    return alert("Enter token index 0-3");
+  }
+
+  socket.emit("moveToken", {
+    roomId: document.getElementById("room").value,
+    tokenIndex
+  });
+}
+
+// 🎁 GIFT
+function sendGift() {
+  socket.emit("sendGift", {
+    toUserId: parseInt(document.getElementById("giftUser").value),
+    amount: parseInt(document.getElementById("giftAmount").value)
+  });
+}
+
+// 🔘 ENABLE/DISABLE CONTROLS
+function updateControls() {
+  const myTurn = isMyTurn();
+
+  document.getElementById("rollBtn").disabled = !myTurn;
+  document.getElementById("moveBtn").disabled = !myTurn;
+}
+
+// 🎮 BOARD
+function renderBoard() {
+  const board = document.getElementById("board");
+  board.innerHTML = "";
+
+  for (let i = 0; i < 60; i++) {
+    let cell = document.createElement("div");
+    cell.className = "cell";
+
+    if (gameState && gameState.players) {
+      gameState.players.forEach((p, pIndex) => {
+        p.tokens.forEach((pos, tIndex) => {
+          if (pos === i) {
+            cell.innerHTML += `<div onclick="quickMove(${tIndex})">${pIndex}</div>`;
+          }
+        });
+      });
+
+      if (i === gameState.players[gameState.turn]?.tokens[0]) {
+        cell.classList.add("active");
+      }
+    }
+
+    board.appendChild(cell);
+  }
+}
+
+// quick click
+function quickMove(index) {
+  document.getElementById("tokenIndex").value = index;
+  moveToken();
+}
+</script>
+
+</body>
+</html>

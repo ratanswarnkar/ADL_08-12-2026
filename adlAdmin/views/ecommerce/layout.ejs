@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  class="layout-menu-fixed layout-menu-expanded layout-compact"
+  data-assets-path="/admin/assets/"
+  data-template="vertical-menu-template-free"
+>
+
+<head>
+  <%- include("../admin/partials/head") %>
+</head>
+
+<body>
+
+<div class="layout-wrapper layout-content-navbar">
+  <div class="layout-container">
+
+    <%- include("partials/sidebar") %>
+
+    <div class="layout-page">
+      <%- include("partials/navbar") %>
+
+      <div class="content-wrapper">
+        <%- body %>
+        <%- include("../admin/partials/footer") %>
+        <div class="content-backdrop fade"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- REQUIRED FOR MOBILE -->
+  <div class="layout-overlay layout-menu-toggle"></div>
+</div>
+
+<%- include("../admin/partials/script") %>
+<%- typeof pageScript !== "undefined" ? pageScript : "" %>
+
+<% if (flash) { %>
+<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+  <div
+    class="toast align-items-center text-bg-<%= flash.type === 'error' ? 'danger' : flash.type %> border-0 show"
+    role="alert"
+    aria-live="assertive"
+    aria-atomic="true">
+
+    <div class="d-flex">
+      <div class="toast-body">
+        <%= flash.message %>
+      </div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
+<% } %>
+
+</body>
+</html>

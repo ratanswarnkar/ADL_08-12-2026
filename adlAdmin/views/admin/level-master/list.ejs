@@ -1,0 +1,356 @@
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0">Level Master Management</h5>
+            <small class="text-light-50">Manage levels, icons, animations and status</small>
+          </div>
+          <a href="/admin/level-master/add" class="btn btn-success btn-sm">
+            <i class="fas fa-plus"></i> Add Level
+          </a>
+        </div>
+
+        <div class="card-body">
+          <!-- Search & Filter Section -->
+          <div class="row mb-4">
+            <div class="col-12">
+              <form method="GET" id="filterForm" class="row g-2 align-items-center">
+                <div class="col-12 col-sm-6 col-md-5">
+                  <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                    <input
+                      type="text"
+                      name="search"
+                      class="form-control border-start-0"
+                      placeholder="Search title, type or description"
+                      value="<%= filters.search || '' %>"
+                    />
+                  </div>
+                </div>
+
+                <div class="col-6 col-sm-3 col-md-2">
+                  <select name="type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="exp_requirement" <%= filters.type === 'exp_requirement' ? 'selected' : '' %>>exp_requirement</option>
+                    <option value="privileged_function" <%= filters.type === 'privileged_function' ? 'selected' : '' %>>privileged_function</option>
+                    <option value="entrance_effect" <%= filters.type === 'entrance_effect' ? 'selected' : '' %>>entrance_effect</option>
+                    <option value="privileged_gift" <%= filters.type === 'privileged_gift' ? 'selected' : '' %>>privileged_gift</option>
+                    <option value="profile_frame" <%= filters.type === 'profile_frame' ? 'selected' : '' %>>profile_frame</option>
+                    <option value="car" <%= filters.type === 'car' ? 'selected' : '' %>>car</option>
+                    <option value="monthly_reward" <%= filters.type === 'monthly_reward' ? 'selected' : '' %>>monthly_reward</option>
+                  </select>
+                </div>
+                <div class="col-6 col-sm-3 col-md-2">
+                  <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="1" <%= filters.status === '1' ? 'selected' : '' %>>Active</option>
+                    <option value="0" <%= filters.status === '0' ? 'selected' : '' %>>Inactive</option>
+                  </select>
+                </div>
+
+                <div class="col-6 col-sm-3 col-md-2">
+                  <select name="limit" class="form-select">
+                    <option value="10" <%= (pagination && pagination.limit == 10) ? 'selected' : '' %>>10 / page</option>
+                    <option value="25" <%= (pagination && pagination.limit == 25) ? 'selected' : '' %>>25 / page</option>
+                    <option value="50" <%= (pagination && pagination.limit == 50) ? 'selected' : '' %>>50 / page</option>
+                  </select>
+                </div>
+
+                <div class="col-auto">
+                  <button type="submit" class="btn btn-primary">Apply</button>
+                  <a href="/admin/level-master" class="btn btn-outline-secondary ms-2">Reset</a>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Table Section -->
+          <div class="table-responsive">
+            <table class="table table-hover table-bordered table-striped table-sm align-middle">
+              <thead class="bg-light">
+                <tr>
+                  <th width="5%">#</th>
+                  <th width="8%">Level</th>
+                  <th width="16%">Title</th>
+                  <th width="12%">Type</th>
+                  <th width="20%">Exp Requirement</th>
+                  <th width="20%">Description</th>
+                  <th width="9%">Icon</th>
+                  <th width="9%">Animation</th>
+                  <th width="10%">Status</th>
+                  <th width="11%">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (levels && levels.length > 0) { %>
+                  <% levels.forEach((item, index) => { %>
+                    <tr>
+                      <td><%= (pagination.page - 1) * pagination.limit + index + 1 %></td>
+                      <td>
+                        <span class="badge badge-info"><%= item.level %></span>
+                      </td>
+                      <td>
+                        <strong><%= item.title %></strong>
+                      </td>
+                      <td>
+                        <span class="badge badge-secondary"><%= item.type %></span>
+                      </td>
+                       <td>
+                          <strong><%= item.value_bigint %></strong>  
+                        </td>
+                      <td style="max-width:300px;">
+                        <small title="<%= item.description || '' %>" class="text-truncate d-inline-block" style="max-width:100%;">
+                          <%= item.description ? item.description.substring(0, 120) + (item.description.length > 120 ? '...' : '') : '-' %>
+                        </small>
+                      </td>
+                      <td class="text-center">
+                        <% if (item.icon) { %>
+                          <img
+                            src="<%= item.icon %>"
+                            alt="Icon"
+                            class="rounded-circle"
+                            width="40"
+                            height="40"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Icon"
+                          />
+                        <% } else { %>
+                          <span class="text-muted">-</span>
+                        <% } %>
+                      </td>
+                      <td class="text-center">
+                        <% if (item.animation) { %>
+                          <% const isGif = /\.(gif)$/i.test(item.animation); %>
+                          <% if (isGif) { %>
+                            <img
+                              src="<%= item.animation %>"
+                              alt="Animation"
+                              class="img-fluid rounded"
+                              style="max-width:80px; max-height:80px;"
+                            />
+                          <% } else { %>
+                            <a href="<%= item.animation %>" target="_blank" rel="noopener noreferrer" class="text-decoration-none">
+                              <i class="fas fa-play-circle fa-lg text-primary"></i>
+                            </a>
+                          <% } %>
+                        <% } else { %>
+                          <span class="text-muted">-</span>
+                        <% } %>
+                      </td>
+                      <td>
+                        <div class="form-check form-switch">
+                          <input
+                            type="checkbox"
+                            class="form-check-input status-toggle"
+                            id="status_<%= item.id %>"
+                            data-id="<%= item.id %>"
+                            <%= item.status == 1 ? 'checked' : '' %>
+                            onchange="toggleStatus(this)"
+                          />
+                          <label class="form-check-label" for="status_<%= item.id %>">
+                            <span class="status-badge <%= item.status == 1 ? 'badge-success' : 'badge-danger' %>">
+                              <%= item.status == 1 ? 'Active' : 'Inactive' %>
+                            </span>
+                          </label>
+                        </div>
+                      </td>
+                      <td>
+                        <div class="btn-group" role="group">
+                          <a href="/admin/level-master/edit/<%= item.id %>" class="btn btn-sm btn-outline-warning" title="Edit">
+                            <i class="fas fa-edit"></i>
+                          </a>
+                          <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteItem(<%= item.id %>)" title="Delete">
+                            <i class="fas fa-trash"></i>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  <% }); %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="9" class="text-center text-muted py-4">
+                      <i class="fas fa-inbox fa-3x mb-3"></i>
+                      <p>No level masters found</p>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <% if (pagination.totalPages > 1) { %>
+            <nav aria-label="Page navigation" class="mt-4">
+              <ul class="pagination justify-content-center">
+                <% if (pagination.page > 1) { %>
+                  <li class="page-item">
+                    <a class="page-link" href="/admin/level-master?page=1<%= Object.keys(filters).map(key => filters[key] ? `&${key}=${filters[key]}` : '').join('') %>">First</a>
+                  </li>
+                  <li class="page-item">
+                    <a class="page-link" href="/admin/level-master?page=<%= pagination.page - 1 %><%= Object.keys(filters).map(key => filters[key] ? `&${key}=${filters[key]}` : '').join('') %>">Previous</a>
+                  </li>
+                <% } %>
+
+                <% pagination.pages.forEach(p => { %>
+                  <% if (p === pagination.page) { %>
+                    <li class="page-item active">
+                      <span class="page-link"><%= p %></span>
+                    </li>
+                  <% } else if (Math.abs(p - pagination.page) <= 2 || p === 1 || p === pagination.totalPages) { %>
+                    <li class="page-item">
+                      <a class="page-link" href="/admin/level-master?page=<%= p %><%= Object.keys(filters).map(key => filters[key] ? `&${key}=${filters[key]}` : '').join('') %>"><%= p %></a>
+                    </li>
+                  <% } else if (Math.abs(p - pagination.page) === 3) { %>
+                    <li class="page-item disabled">
+                      <span class="page-link">...</span>
+                    </li>
+                  <% } %>
+                <% }); %>
+
+                <% if (pagination.page < pagination.totalPages) { %>
+                  <li class="page-item">
+                    <a class="page-link" href="/admin/level-master?page=<%= pagination.page + 1 %><%= Object.keys(filters).map(key => filters[key] ? `&${key}=${filters[key]}` : '').join('') %>">Next</a>
+                  </li>
+                  <li class="page-item">
+                    <a class="page-link" href="/admin/level-master?page=<%= pagination.totalPages %><%= Object.keys(filters).map(key => filters[key] ? `&${key}=${filters[key]}` : '').join('') %>">Last</a>
+                  </li>
+                <% } %>
+              </ul>
+            </nav>
+            <div class="text-center text-muted mt-2">
+              <small>Showing <%= levels.length > 0 ? (pagination.page - 1) * pagination.limit + 1 : 0 %> to <%= Math.min(pagination.page * pagination.limit, pagination.total) %> of <%= pagination.total %> items</small>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .status-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+  }
+
+  .badge-success {
+    background-color: #28a745 !important;
+    color: white;
+  }
+
+  .badge-danger {
+    background-color: #dc3545 !important;
+    color: white;
+  }
+
+  .custom-control-label {
+    cursor: pointer;
+  }
+
+  img.img-thumbnail {
+    object-fit: contain;
+    padding: 3px;
+  }
+</style>
+
+<script>
+  function toggleStatus(checkbox) {
+    const id = checkbox.dataset.id;
+    const status = checkbox.checked ? 1 : 0;
+    fetch('/admin/level-master/status', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      body: JSON.stringify({ id, status })
+    })
+    .then(async response => {
+      if (!response.ok) {
+        const text = await response.text().catch(() => '');
+        Swal.fire({ icon: 'error', title: 'Error', text: text || 'Server error' });
+        checkbox.checked = !checkbox.checked;
+        return;
+      }
+      const data = await response.json().catch(() => null);
+      if (!data) {
+        Swal.fire({ icon: 'error', title: 'Error', text: 'Invalid server response' });
+        checkbox.checked = !checkbox.checked;
+        return;
+      }
+      if (data.status) {
+        const badge = checkbox.nextElementSibling.querySelector('.status-badge');
+        if (status === 1) {
+          badge.textContent = 'Active';
+          badge.classList.remove('badge-danger');
+          badge.classList.add('badge-success');
+        } else {
+          badge.textContent = 'Inactive';
+          badge.classList.remove('badge-success');
+          badge.classList.add('badge-danger');
+        }
+        Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: data.message, showConfirmButton: false, timer: 1500 });
+      } else {
+        Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error updating status' });
+        checkbox.checked = !checkbox.checked;
+      }
+    })
+    .catch(error => {
+      Swal.fire({ icon: 'error', title: 'Error', text: 'Network or server error' });
+      checkbox.checked = !checkbox.checked;
+    });
+  }
+
+  function deleteItem(id) {
+    if (confirm('Are you sure you want to delete this level master?')) {
+      fetch(`/admin/level-master/delete/${id}`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        }
+      })
+      .then(async response => {
+        if (!response.ok) {
+          const text = await response.text().catch(() => '');
+          Swal.fire({ icon: 'error', title: 'Error', text: text || 'Server error' });
+          return;
+        }
+        const data = await response.json().catch(() => null);
+        if (!data) {
+          Swal.fire({ icon: 'error', title: 'Error', text: 'Invalid server response' });
+          return;
+        }
+        if (data.status) {
+          Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: data.message || 'Deleted', showConfirmButton: false, timer: 1200 });
+          setTimeout(() => location.reload(), 900);
+        } else {
+          Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error deleting item' });
+        }
+      })
+      .catch(error => {
+        Swal.fire({ icon: 'error', title: 'Error', text: 'Network or server error' });
+      });
+    }
+  }
+
+  function showToast(type, message) {
+    // legacy; use SweetAlert2 instead
+    if (type === 'success') {
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: message, showConfirmButton: false, timer: 1500 });
+    } else {
+      Swal.fire({ icon: 'error', title: 'Error', text: message });
+    }
+  }
+
+  // Initialize tooltips
+  $(function() {
+    $('[data-toggle="tooltip"]').tooltip();
+  });
+</script>

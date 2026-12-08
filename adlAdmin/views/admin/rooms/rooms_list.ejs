@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Rooms</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    .table-warning {
+      opacity: 0.7;
+    }
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container-xxl flex-grow-1 container-p-y mt-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h4 class="fw-bold mb-0">Rooms</h4>
+    </div>
+
+
+  <!-- FILTER -->
+<form method="GET" action="/admin/rooms">
+
+  <input type="hidden" name="page" value="1">
+
+  <div class="row g-3">
+
+    <!-- ROOM CODE -->
+    <div class="col-md-3">
+      <label class="form-label">Room Code</label>
+      <input type="text" name="room_code" class="form-control"
+        value="<%= query?.room_code || '' %>">
+    </div>
+
+    <!-- ROOM TITLE -->
+    <div class="col-md-3">
+      <label class="form-label">Room Name</label>
+      <input type="text" name="title" class="form-control"
+        value="<%= query?.title || '' %>">
+    </div>
+
+    <!-- STATUS -->
+    <div class="col-md-3">
+      <label class="form-label">Status</label>
+
+      <select name="status" class="form-select">
+
+        <option value="">All</option>
+
+        <option value="live" <%= query?.status==="live" ? "selected" : "" %>>
+          Live
+        </option>
+
+        <option value="ended" <%= query?.status==="ended" ? "selected" : "" %>>
+          Ended
+        </option>
+
+      </select>
+    </div>
+
+    <!-- BUTTON -->
+    <div class="col-md-3 align-self-end">
+      <button class="btn btn-primary">Apply</button>
+      <a href="/admin/rooms" class="btn btn-light ms-1">Reset</a>
+    </div>
+
+  </div>
+
+</form>
+
+    <br>
+
+
+    <!-- TABLE -->
+
+    <div class="card">
+
+      <div class="table-responsive">
+
+        <table class="table table-hover align-middle" style="width:1500px;">
+
+          <thead class="table-light text-center">
+
+            <tr>
+
+              <th>#</th>
+              <th>Room Code</th>
+              <th>Room Profile</th>
+              <th>Room Name</th>
+              <th>Host ID</th>
+              <th>Host Name</th>
+              <th>Room Type</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Action</th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody>
+
+            <% if (!rooms || rooms.length===0) { %>
+
+              <tr>
+                <td colspan="10" class="text-center text-muted">
+                  No rooms found
+                </td>
+              </tr>
+
+              <% } else { %>
+
+                <% rooms.forEach((room,index)=>{ %>
+
+                  <tr class="<%= room.is_deleted == 1 ? 'table-warning text-center' : 'text-center' %>">
+
+                    <td>
+                      <%= (pagination.page - 1) * pagination.limit + index + 1 %>
+                    </td>
+
+                   <td class="d-flex justify-content-center align-items-center gap-2">
+                          <!-- Room Code Link -->
+                          <a href="/admin/rooms/<%= room.id %>">
+                            <%= room.room_code %>
+                          </a>
+                          <i
+                            class="ri-edit-2-line text-warning"
+                            style="cursor:pointer; font-size:18px;"
+                            title="Edit Room"
+                            onclick="openEditRoomModal(
+                              '<%= room.id %>',
+                              '<%= room.title %>',
+                              '<%= room.roomType %>',
+                              '<%= room.themeId %>',
+                              '<%= room.room_description %>',
+                              '<%= room.password || '' %>',
+                              '<%= room.status %>',
+                              '<%= room.room_avtar_img || '' %>',
+                              '<%= room.room_code || '' %>'
+                            )"
+                          ></i>
+                        
+                        </td>
+
+                    <td>
+                      <img src="<%= room.room_avtar_img %>" style="width:50px;height:50px;border-radius:50%;">
+                    </td>
+
+                    <td>
+                      <a href="/admin/rooms/<%= room.id %>"> <%= room.title %></a>
+                    </td>
+
+                    <td>
+                      <%= room.host_id %>
+                    </td>
+
+                    <td>
+                      <%= room.host_name %>
+                    </td>
+
+                    <td>
+                      <%= room.room_type || "-" %>
+                    </td>
+
+
+                    <td>
+
+                      <% if(room.is_deleted==1){ %>
+
+                        <span class="badge bg-warning">
+                          Temporarily Deleted
+                        </span>
+
+                        <% } else { %>
+
+                          <span class="badge <%= room.status === 'live' ? 'bg-success' : 'bg-secondary' %>">
+                            <%= room.status %>
+                          </span>
+
+                          <% } %>
+
+                    </td>
+
+
+                    <td>
+                      <%= new Date(room.created_at).toISOString().slice(0,10) %>
+                    </td>
+
+
+                    <td class="d-flex justify-content-center gap-1">
+
+                      <a href="/admin/rooms/<%= room.id %>" class="btn btn-sm btn-primary">
+                        View
+                      </a>
+
+
+                     <button class="btn btn-sm btn-warning"
+                        onclick="openEditRoomModal(
+                        '<%= room.id %>',
+                        '<%= room.title %>',
+                        '<%= room.roomType %>',
+                        '<%= room.themeId %>',
+                        '<%= room.room_description %>',
+                        '<%= room.password || '' %>',
+                        '<%= room.status %>',
+                        '<%= room.room_avtar_img || '' %>',
+                        '<%= room.room_code || '' %>'
+                        )">
+                        Edit
+                        </button>
+
+
+                      <button class="btn btn-sm <%= room.status === 'live' ? 'btn-danger' : 'btn-success' %>"
+                        onclick="changeRoomStatus(<%= room.id %>,'<%= room.status %>')">
+
+                        <%= room.status==='live' ? 'End' : 'Go Live' %>
+
+                      </button>
+
+
+                      <% if(room.is_deleted==1){ %>
+
+                        <button class="btn btn-sm btn-success" onclick="restoreRoom(<%= room.id %>)">
+                          Restore
+                        </button>
+
+                        <% } else { %>
+
+                          <button class="btn btn-sm btn-dark" onclick="deleteRoom(<%= room.id %>)">
+                            Delete
+                          </button>
+
+                          <% } %>
+
+                    </td>
+
+                  </tr>
+
+                  <% }) %>
+
+                    <% } %>
+
+          </tbody>
+
+        </table>
+
+
+        <!-- PAGINATION -->
+
+        <% if (pagination.total> pagination.limit) { %>
+
+          <% const totalPages=Math.ceil(pagination.total / pagination.limit); const current=pagination.page; const
+            startPage=Math.max(1,current - 2); const endPage=Math.min(totalPages,current + 2); %>
+
+
+            <div class="d-flex justify-content-between align-items-center mt-3">
+
+              <div class="text-muted">
+                Page <%= current %> of <%= totalPages %>
+                    (Total: <%= pagination.total %>)
+              </div>
+
+
+              <nav>
+
+                <ul class="pagination mb-0">
+
+                  <li class="page-item <%= current === 1 ? 'disabled' : '' %>">
+                    <a class="page-link" href="?<%= new URLSearchParams({...query,page:current-1}).toString() %>">
+                      Previous
+                    </a>
+                  </li>
+
+
+                  <% for(let i=startPage;i<=endPage;i++){ %>
+
+                    <li class="page-item <%= i === current ? 'active' : '' %>">
+
+                      <a class="page-link" href="?<%= new URLSearchParams({...query,page:i}).toString() %>">
+
+                        <%= i %>
+
+                      </a>
+
+                    </li>
+
+                    <% } %>
+
+
+                      <li class="page-item <%= current === totalPages ? 'disabled' : '' %>">
+                        <a class="page-link" href="?<%= new URLSearchParams({...query,page:current+1}).toString() %>">
+                          Next
+                        </a>
+                      </li>
+
+                </ul>
+
+              </nav>
+
+            </div>
+
+            <% } %>
+
+      </div>
+
+    </div>
+
+  </div>
+
+<!-- EDIT ROOM MODAL -->
+
+<div class="modal fade" id="editRoomModal" tabindex="-1">
+
+  <div class="modal-dialog modal-lg">
+
+    <div class="modal-content">
+
+      <!-- HEADER -->
+
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Room</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+
+      <!-- BODY -->
+
+      <div class="modal-body">
+
+        <input type="hidden" id="editRoomId">
+
+        <div class="row">
+
+          <!-- ROOM TITLE -->
+
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Room Name</label>
+
+            <input
+              type="text"
+              id="editRoomTitle"
+              class="form-control"
+              placeholder="Enter room title">
+          </div>
+          
+           <div class="col-md-6 mb-3">
+              <label class="form-label">Room Id</label>
+            
+              <input
+                type="text"
+                id="editRoomCode"
+                class="form-control"
+                placeholder="Enter room code">
+            
+              <small id="roomCodeError" style="color:red; display:none;"></small>
+            </div>
+
+
+
+          <!-- ROOM TYPE -->
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Room Type</label>
+
+            <select id="editRoomType" class="form-select">
+
+              <% roomTypes.forEach(type => { %>
+
+                <option value="<%= type.id %>">
+                  <%= type.name %>
+                </option>
+
+              <% }) %>
+
+            </select>
+
+          </div>
+
+
+
+          <!-- ROOM THEME -->
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Room Theme</label>
+
+            <select id="editRoomTheme" class="form-select">
+
+              <% roomThemes.forEach(theme => { %>
+
+                <option
+                  value="<%= theme.id %>"
+                  data-image="<%= theme.image %>">
+                  <%= theme.name %>
+                </option>
+
+              <% }) %>
+
+            </select>
+
+          </div>
+
+
+
+          <!-- THEME IMAGE PREVIEW -->
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Theme Preview</label>
+
+            <div>
+
+              <img
+                id="themePreview"
+                src="/assets/img/default-room.png"
+                style="
+                  width:120px;
+                  height:80px;
+                  object-fit:cover;
+                  border-radius:6px;
+                  border:1px solid #ddd;
+                ">
+            </div>
+
+          </div>
+
+
+
+          <!-- ROOM STATUS -->
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Room Status</label>
+
+            <select id="editRoomStatus" class="form-select">
+
+              <option value="live" selected>Active</option>
+              <option value="end">Inactive</option>
+ 
+            </select>
+
+          </div>
+
+
+
+          <!-- ROOM PASSWORD -->
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Room Password</label>
+
+            <input
+              type="text"
+              id="editRoomPassword"
+              class="form-control"
+              placeholder="Only for private rooms">
+
+          </div>
+
+
+
+          <!-- ROOM DESCRIPTION -->
+
+          <div class="col-md-12 mb-3">
+
+            <label class="form-label">Room Description</label>
+
+            <textarea
+              id="editRoomDescription"
+              class="form-control"
+              rows="3"
+              placeholder="Room description"></textarea>
+
+          </div>
+
+
+
+          <!-- ROOM COVER IMAGE -->
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Room Cover Image</label>
+
+            <div class="mb-2">
+
+              <img
+                id="editRoomCoverPreview"
+                src="/assets/img/default-room.png"
+                style="
+                  width:120px;
+                  height:80px;
+                  object-fit:cover;
+                  border-radius:6px;
+                  border:1px solid #ddd;
+                ">
+
+            </div>
+
+            <input
+              type="file"
+              id="editRoomCover"
+              class="form-control">
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+
+      <!-- FOOTER -->
+
+      <div class="modal-footer">
+
+        <button class="btn btn-light" data-bs-dismiss="modal">
+          Cancel
+        </button>
+
+        <button class="btn btn-primary" onclick="updateRoom()">
+          Update Room
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+
+/* =========================================
+   GLOBAL FLAG
+========================================= */
+let isRoomCodeValid = true;
+let debounceTimer = null;
+
+
+/* =========================================
+   OPEN EDIT ROOM MODAL
+========================================= */
+function openEditRoomModal(
+  id,
+  title,
+  type,
+  themeId,
+  description,
+  password,
+  status,
+  cover,
+  roomcode
+){
+
+  document.getElementById("editRoomId").value = id;
+  document.getElementById("editRoomTitle").value = title || "";
+  document.getElementById("editRoomType").value = type || "";
+  document.getElementById("editRoomTheme").value = themeId || "";
+  document.getElementById("editRoomDescription").value = description || "";
+  document.getElementById("editRoomPassword").value = password || "";
+  document.getElementById("editRoomStatus").value = status || "live";
+  document.getElementById("editRoomCode").value = roomcode || "";
+
+  document.getElementById("editRoomCoverPreview").src =
+    cover || "/assets/img/default-room.png";
+
+  /* RESET ERROR */
+  document.getElementById("roomCodeError").style.display = "none";
+  isRoomCodeValid = true;
+
+  /* THEME PREVIEW */
+  const selectedTheme = document.querySelector(
+    `#editRoomTheme option[value="${themeId}"]`
+  );
+
+  if (selectedTheme) {
+    const themeImage = selectedTheme.getAttribute("data-image");
+    document.getElementById("themePreview").src =
+      themeImage || "/assets/img/default-room.png";
+  }
+
+  /* OPEN MODAL */
+  const modal = new bootstrap.Modal(
+    document.getElementById("editRoomModal")
+  );
+  modal.show();
+}
+
+
+/* =========================================
+   REAL-TIME ROOM CODE CHECK (DEBOUNCE)
+========================================= */
+document.getElementById("editRoomCode").addEventListener("keyup", function () {
+
+  const roomcode = this.value.trim();
+  const roomId = document.getElementById("editRoomId").value;
+  const errorEl = document.getElementById("roomCodeError");
+
+  clearTimeout(debounceTimer);
+
+  if (!roomcode) {
+    errorEl.style.display = "none";
+    isRoomCodeValid = true;
+    return;
+  }
+
+  debounceTimer = setTimeout(() => {
+
+    fetch(`/admin/check-roomcode?roomcode=${roomcode}&room_id=${roomId}`)
+      .then(res => res.json())
+      .then(res => {
+
+        if (res.exists) {
+          isRoomCodeValid = false;
+          errorEl.style.display = "block";
+          errorEl.innerText = "Room ID already exists!";
+        } else {
+          isRoomCodeValid = true;
+          errorEl.style.display = "none";
+        }
+
+      })
+      .catch(err => {
+        console.error(err);
+        isRoomCodeValid = true; // fail-safe
+      });
+
+  }, 400); // 🔥 debounce delay
+
+});
+
+
+/* =========================================
+   CHANGE THEME IMAGE PREVIEW
+========================================= */
+document
+  .getElementById("editRoomTheme")
+  .addEventListener("change", function () {
+
+    const selectedOption = this.options[this.selectedIndex];
+    const image = selectedOption.getAttribute("data-image");
+
+    document.getElementById("themePreview").src =
+      image || "/assets/img/default-room.png";
+
+});
+
+
+/* =========================================
+   COVER IMAGE PREVIEW
+========================================= */
+document
+  .getElementById("editRoomCover")
+  .addEventListener("change", function (event) {
+
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = function () {
+      document.getElementById("editRoomCoverPreview").src =
+        reader.result;
+    };
+
+    reader.readAsDataURL(file);
+
+});
+
+
+/* =========================================
+   UPDATE ROOM
+========================================= */
+function updateRoom() {
+
+  if (!isRoomCodeValid) {
+    alert("Room ID already exists. Please choose another.");
+    return;
+  }
+
+  const formData = new FormData();
+
+  formData.append(
+    "room_id",
+    document.getElementById("editRoomId").value
+  );
+
+  formData.append(
+    "title",
+    document.getElementById("editRoomTitle").value
+  );
+
+  formData.append(
+    "description",
+    document.getElementById("editRoomDescription").value
+  );
+
+  formData.append(
+    "roomType",
+    document.getElementById("editRoomType").value
+  );
+
+  formData.append(
+    "themeId",
+    document.getElementById("editRoomTheme").value
+  );
+
+  formData.append(
+    "status",
+    document.getElementById("editRoomStatus").value
+  );
+
+  formData.append(
+    "password",
+    document.getElementById("editRoomPassword").value
+  );
+
+  formData.append(
+    "roomcode",
+    document.getElementById("editRoomCode").value
+  );
+
+  /* COVER IMAGE */
+  const coverFile = document.getElementById("editRoomCover").files[0];
+
+  if (coverFile) {
+    formData.append("cover", coverFile);
+  }
+
+  /* API CALL */
+  fetch("/admin/rooms/update", {
+    method: "POST",
+    body: formData
+  })
+  .then(res => res.json())
+  .then(res => {
+
+    if (res.success) {
+      alert("Room updated successfully");
+      location.reload();
+    } else {
+      alert(res.message || "Update failed");
+    }
+
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Server error");
+  });
+
+}
+
+</script>
+  <script>
+    /* STATUS CHANGE */
+
+    async function changeRoomStatus(roomId, currentStatus) {
+
+      const newStatus = currentStatus === "live" ? "ended" : "live";
+
+      const confirm = await Swal.fire({
+        title: "Change Room Status?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Yes"
+      });
+
+      if (!confirm.isConfirmed) return;
+
+      const res = await fetch(`/admin/rooms/status/${roomId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus })
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+
+        Swal.fire({ icon: "success", title: "Status Updated", timer: 1500, showConfirmButton: false });
+
+        setTimeout(() => location.reload(), 1500);
+
+      }
+
+    }
+
+
+
+    /* DELETE */
+
+    async function deleteRoom(roomId) {
+
+      const result = await Swal.fire({
+
+        title: "Delete Room",
+        text: "Choose delete type",
+        icon: "warning",
+
+        showDenyButton: true,
+        showCancelButton: true,
+
+        confirmButtonText: "Temporary Delete",
+        denyButtonText: "Permanent Delete"
+
+      });
+
+
+      if (result.isConfirmed) {
+
+        deleteRoomRequest(roomId, "temporary");
+
+      }
+
+      else if (result.isDenied) {
+
+        deleteRoomRequest(roomId, "permanent");
+
+      }
+
+    }
+
+
+
+    async function deleteRoomRequest(roomId, type) {
+
+      const res = await fetch(`/admin/rooms/delete/${roomId}`, {
+
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({ delete_type: type })
+
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+
+        Swal.fire({ icon: "success", title: "Room Deleted", timer: 1500, showConfirmButton: false });
+
+        setTimeout(() => location.reload(), 1500);
+
+      }
+
+    }
+
+
+
+    /* RESTORE */
+
+    async function restoreRoom(roomId) {
+
+      const confirm = await Swal.fire({
+
+        title: "Restore Room?",
+        text: "This room will become active again.",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes Restore"
+
+      });
+
+      if (!confirm.isConfirmed) return;
+
+      const res = await fetch(`/admin/rooms/restore/${roomId}`, {
+        method: "POST"
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+
+        Swal.fire({ icon: "success", title: "Room Restored", timer: 1500, showConfirmButton: false });
+
+        setTimeout(() => location.reload(), 1500);
+
+      }
+
+    }
+
+  </script>
+
+</body>
+
+</html>

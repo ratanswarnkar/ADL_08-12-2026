@@ -1,0 +1,210 @@
+<style>
+.table td, .table th {
+  vertical-align: middle;
+}
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Room Gift Subcategories</h4>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="card mb-3">
+    <div class="card-body">
+      <form method="GET">
+        <input type="hidden" name="page" value="1">
+
+        <div class="row g-2 align-items-end">
+
+          <!-- CATEGORY FILTER -->
+          <div class="col-md-3">
+            <label class="form-label">Category</label>
+            <select name="category_id" class="form-select">
+              <option value="">All</option>
+              <% categories.forEach(cat => { %>
+                <option value="<%= cat.id %>"
+                  <%= query?.category_id == cat.id ? "selected" : "" %>>
+                  <%= cat.name %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <!-- SEARCH -->
+          <div class="col-md-4">
+            <label class="form-label">Search Subcategory</label>
+            <input type="text"
+                   name="search"
+                   value="<%= query?.search || '' %>"
+                   class="form-control"
+                   placeholder="Search subcategory">
+          </div>
+
+          <div class="col-md-3">
+            <button class="btn btn-primary">Search</button>
+            <a href="/admin/room-gift-subcategory"
+               class="btn btn-light ms-1">Reset</a>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover text-center align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Category</th>
+            <th>Subcategory</th>
+            <th>Status</th>
+            <th width="220">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        <% if (!subcategories || subcategories.length === 0) { %>
+          <tr>
+            <td colspan="5" class="text-muted py-4">
+              No subcategories found
+            </td>
+          </tr>
+        <% } else { %>
+
+          <% subcategories.forEach((row, index) => { %>
+            <tr>
+
+              <td>
+                <%= (pagination.page - 1) * pagination.limit + index + 1 %>
+              </td>
+
+              <td><strong><%= row.category_name %></strong></td>
+
+              <td><%= row.name %></td>
+
+              <td>
+                <% if (row.status == 1) { %>
+                  <span class="badge bg-success">Active</span>
+                <% } else { %>
+                  <span class="badge bg-danger">Inactive</span>
+                <% } %>
+              </td>
+
+              <td>
+
+                <!-- STATUS TOGGLE -->
+                <label class="form-check form-switch d-inline-block me-2">
+                  <input
+                    type="checkbox"
+                    class="form-check-input sub-status-toggle"
+                    data-id="<%= row.id %>"
+                    <%= row.status == 1 ? "checked" : "" %>>
+                </label>
+
+                <!-- DELETE -->
+                <button
+                  class="btn btn-sm btn-outline-danger sub-delete-btn"
+                  data-id="<%= row.id %>">
+                  <i class="ri-delete-bin-line"></i> Delete
+                </button>
+
+              </td>
+
+            </tr>
+          <% }) %>
+
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+
+<script>
+
+/* STATUS TOGGLE */
+document.querySelectorAll(".sub-status-toggle").forEach(toggle => {
+
+  toggle.addEventListener("change", function () {
+
+    const checkbox = this;
+    const id = checkbox.dataset.id;
+    const status = checkbox.checked ? 1 : 0;
+
+    checkbox.disabled = true;
+
+    fetch("/admin/room-gift-subcategory-status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if (data.success) {
+        Swal.fire({
+          icon: "success",
+          title: "Updated!",
+          timer: 1000,
+          showConfirmButton: false
+        }).then(() => location.reload());
+      } else {
+        checkbox.checked = !checkbox.checked;
+        checkbox.disabled = false;
+        Swal.fire("Error", data.message || "Failed", "error");
+      }
+
+    });
+
+  });
+
+});
+
+
+/* DELETE */
+document.querySelectorAll(".sub-delete-btn").forEach(btn => {
+
+  btn.addEventListener("click", function() {
+
+    const id = this.dataset.id;
+
+    Swal.fire({
+      title: "Delete Subcategory?",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#d33"
+    }).then(result => {
+
+      if (!result.isConfirmed) return;
+
+      fetch("/admin/room-gift-subcategory-delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      })
+      .then(res => res.json())
+      .then(data => {
+
+        if (data.success) {
+          Swal.fire("Deleted!", "", "success")
+          .then(() => location.reload());
+        } else {
+          Swal.fire("Error", data.message || "Delete failed", "error");
+        }
+
+      });
+
+    });
+
+  });
+
+});
+
+</script>

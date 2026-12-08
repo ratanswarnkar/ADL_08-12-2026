@@ -1,0 +1,103 @@
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+  <div class="app-brand demo">
+    <a href="/ecommerce/dashboard" class="app-brand-link">
+      <span class="app-brand-logo demo">
+        <img src="/admin/assets/img/newadllogo.jpeg" alt="Logo" width="100">
+      </span>
+
+    </a>
+
+    <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+      <i class="bx bx-chevron-left bx-sm align-middle"></i>
+    </a>
+  </div>
+
+  <div class="menu-inner-shadow"></div>
+
+  <ul class="menu-inner py-1">
+    <!-- Dashboard -->
+    <li class="menu-item <%= activePage === 'dashboard' ? 'active' : '' %>">
+      <a href="/ecommerce/dashboard" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-home-circle"></i>
+        <div data-i18n="Analytics">Dashboard</div>
+      </a>
+    </li>
+
+    <!-- Categories -->
+    <li class="menu-item <%= activePage === 'categories' ? 'open active' : '' %>">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons bx bx-category"></i>
+        <div>Categories</div>
+      </a>
+      <ul class="menu-sub">
+        <li class="menu-item">
+          <a href="/ecommerce/categories" class="menu-link">All Categories</a>
+        </li>
+        <li class="menu-item">
+          <a href="/ecommerce/categories/create" class="menu-link">Add Category</a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Sub Categories -->
+    <li class="menu-item <%= activePage === 'sub-categories' ? 'open active' : '' %>">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons bx bx-list-ul"></i>
+        <div>Sub Categories</div>
+      </a>
+      <ul class="menu-sub">
+        <li class="menu-item">
+          <a href="/ecommerce/sub-categories" class="menu-link">All Sub Categories</a>
+        </li>
+        <li class="menu-item">
+          <a href="/ecommerce/sub-categories-create" class="menu-link">Add Sub Category</a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Products -->
+    <li class="menu-item <%= activePage === 'products' ? 'open active' : '' %>">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons bx bx-package"></i>
+        <div>Products</div>
+      </a>
+      <ul class="menu-sub">
+        <li class="menu-item">
+          <a href="/ecommerce/products-list" class="menu-link">All Products</a>
+        </li>
+        <li class="menu-item">
+          <a href="/ecommerce/products-create" class="menu-link">Add Product</a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Orders -->
+    <li class="menu-item <%= activePage === 'orders' ? 'open active' : '' %>">
+      <a href="javascript:void(0);" class="menu-link menu-toggle">
+        <i class="menu-icon tf-icons bx bx-shopping-bag"></i>
+        <div>Orders</div>
+      </a>
+      <ul class="menu-sub">
+        <li class="menu-item">
+          <a href="/ecommerce/orders" class="menu-link">All Orders</a>
+        </li>
+      </ul>
+    </li>
+
+    <!-- Reviews -->
+    <li class="menu-item <%= activePage === 'reviews' ? 'active' : '' %>">
+      <a href="/ecommerce/reviews" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-star"></i>
+        <div>Reviews</div>
+      </a>
+    </li>
+
+    <!-- Logout -->
+    <li class="menu-item">
+      <a href="/admin/logout" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-log-out"></i>
+        <div>Logout</div>
+      </a>
+    </li>
+  </ul>
+</aside>

@@ -1,0 +1,94 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold py-1 mb-1">🎲 BAISHUN Games Catalog</h4>
+      <p class="text-muted mb-0">Sync games from BAISHUN backend, toggle visibility, or put individual games under maintenance.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <form action="/admin/games/baishun/sync" method="POST" class="d-inline">
+        <input type="hidden" name="game_list_type" value="3">
+        <button type="submit" class="btn btn-success">
+          <i class="ri-refresh-line me-1"></i> Sync from BAISHUN
+        </button>
+      </form>
+      <a href="/admin/games/baishun/settings" class="btn btn-outline-secondary">
+        <i class="ri-settings-3-line me-1"></i> Provider Settings
+      </a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Game ID</th>
+            <th>Icon & Name</th>
+            <th>Version</th>
+            <th>Orientation</th>
+            <th>Default Mode</th>
+            <th>Scene Mode</th>
+            <th>Sort</th>
+            <th>Enabled</th>
+            <th>Maintenance</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (games && games.length > 0) { %>
+            <% games.forEach(g => { %>
+              <tr>
+                <form action="/admin/games/baishun/game/update" method="POST">
+                  <input type="hidden" name="game_id" value="<%= g.game_id %>">
+                  <td class="fw-bold">#<%= g.game_id %></td>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <% if (g.preview_url) { %>
+                        <img src="<%= g.preview_url %>" alt="<%= g.name %>" width="38" height="38" class="rounded">
+                      <% } %>
+                      <span class="fw-semibold"><%= g.name %></span>
+                    </div>
+                  </td>
+                  <td><span class="badge bg-label-info"><%= g.game_version || '-' %></span></td>
+                  <td><%= Number(g.game_orientation) === 2 ? 'Landscape' : 'Portrait' %></td>
+                  <td>
+                    <select name="default_game_mode" class="form-select form-select-sm" style="width:130px;">
+                      <option value="3" <%= g.default_game_mode === '3' ? 'selected' : '' %>>3: Full Screen</option>
+                      <option value="2" <%= g.default_game_mode === '2' ? 'selected' : '' %>>2: Half Screen</option>
+                    </select>
+                  </td>
+                  <td>
+                    <input type="number" name="default_scene_mode" value="<%= g.default_scene_mode %>" class="form-control form-control-sm" style="width:75px;">
+                  </td>
+                  <td>
+                    <input type="number" name="sort_order" value="<%= g.sort_order %>" class="form-control form-control-sm" style="width:75px;">
+                  </td>
+                  <td>
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" name="is_enabled" value="1" <%= g.is_enabled ? 'checked' : '' %>>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="form-check form-switch">
+                      <input class="form-check-input" type="checkbox" name="is_maintenance" value="1" <%= g.is_maintenance ? 'checked' : '' %>>
+                    </div>
+                  </td>
+                  <td>
+                    <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                  </td>
+                </form>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="10" class="text-center py-5 text-muted">
+                No BAISHUN games synced yet. Configure your credentials in <strong>BAISHUN Settings</strong> and click <strong>Sync from BAISHUN</strong>.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+

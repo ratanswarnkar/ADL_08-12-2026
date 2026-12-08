@@ -1,0 +1,41 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Create Notice Topic</h4>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form method="POST" action="/admin/topics/create">
+
+        <div class="mb-3">
+          <label class="form-label">Topic Name</label>
+          <input type="text" name="topic_name"
+                 class="form-control"
+                 required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">First Message</label>
+          <textarea name="message"
+                    class="form-control"
+                    rows="4"
+                    required></textarea>
+        </div>
+
+        <button class="btn btn-primary">
+          Create Topic
+        </button>
+
+        <a href="/admin/topics"
+           class="btn btn-light ms-2">
+          Cancel
+        </a>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

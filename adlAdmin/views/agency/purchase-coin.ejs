@@ -1,0 +1,273 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="row">
+
+    <!-- Purchase Coin Form -->
+    <div class="col-lg-5 mb-4">
+      <div class="card">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">
+            <i class="bx bx-plus-circle me-2"></i>Purchase Coin
+          </h5>
+        </div>
+
+        <div class="card-body">
+
+          <form action="/agency/purchase-coin" method="POST">
+
+            <!-- User ID -->
+            <div class="mb-3">
+              <label class="form-label">Select User</label>
+              <select name="user_id" class="form-select" required>
+                <option value="">Choose User</option>
+
+                <% if(users && users.length > 0){ %>
+                  <% users.forEach(user => { %>
+                    <option value="<%= user.id %>">
+                      <%= user.name %> (<%= user.email %>)
+                    </option>
+                  <% }) %>
+                <% } %>
+
+              </select>
+            </div>
+
+            <!-- Gold Amount -->
+            <div class="mb-3">
+              <label class="form-label">Gold Amount</label>
+
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bx bx-diamond"></i>
+                </span>
+
+                <input
+                  type="number"
+                  name="gold_amount"
+                  class="form-control"
+                  placeholder="Enter Gold Amount"
+                  required
+                >
+              </div>
+            </div>
+
+            <!-- USDT Amount -->
+            <div class="mb-3">
+              <label class="form-label">USDT Amount</label>
+
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bx bx-dollar"></i>
+                </span>
+
+                <input
+                  type="number"
+                  step="0.01"
+                  name="usdt_amount"
+                  class="form-control"
+                  placeholder="Enter USDT Amount"
+                  required
+                >
+              </div>
+            </div>
+
+            <!-- Exchange Rate -->
+            <div class="mb-3">
+              <label class="form-label">Exchange Rate</label>
+
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="bx bx-transfer"></i>
+                </span>
+
+                <input
+                  type="text"
+                  name="exchange_rate"
+                  class="form-control"
+                  placeholder="Example: 1 USDT = 100 Gold"
+                >
+              </div>
+            </div>
+
+            <!-- Remark -->
+            <div class="mb-3">
+              <label class="form-label">Remark</label>
+
+              <textarea
+                name="remark"
+                class="form-control"
+                rows="3"
+                placeholder="Optional note..."
+              ></textarea>
+            </div>
+
+            <!-- Submit -->
+            <div class="d-grid">
+              <button type="submit" class="btn btn-primary">
+                <i class="bx bx-wallet me-1"></i>
+                Purchase Coin
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Sales History Table -->
+    <div class="col-lg-7">
+      <div class="card">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Sales History (User Transfer)</h5>
+
+          <nav>
+            <ol class="breadcrumb breadcrumb-style1">
+              <li class="breadcrumb-item">
+                <a href="/agency/dashboard">Dashboard</a>
+              </li>
+              <li class="breadcrumb-item active">Sales</li>
+            </ol>
+          </nav>
+        </div>
+
+        <div class="card-body">
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+
+              <thead class="table-dark">
+                <tr>
+                  <th>Txn ID</th>
+                  <th>User</th>
+                  <th>Gold</th>
+                  <th>USDT</th>
+                  <th>Rate</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                <% if (sales && sales.length > 0) { %>
+
+                  <% sales.forEach(s => { %>
+
+                  <tr>
+
+                    <td>
+                      <strong>#<%= s.id %></strong>
+                    </td>
+
+                    <td>
+                      <div>
+                        <div class="fw-medium">
+                          <%= s.user_name %>
+                        </div>
+
+                        <small class="text-muted">
+                          <%= s.user_email %>
+                        </small>
+                      </div>
+                    </td>
+
+                    <td>
+                      <span class="badge bg-danger fs-6">
+                        <i class="bx bx-minus me-1"></i>
+                        <%= s.gold_amount %>
+                      </span>
+                    </td>
+
+                    <td>
+                      <span class="text-success fw-bold">
+                        <i class="bx bx-dollar me-1"></i>
+                        <%= s.usdt_amount %>
+                      </span>
+                    </td>
+
+                    <td>
+                      <%= s.exchange_rate || 'N/A' %>
+                    </td>
+
+                    <td>
+                      <span class="badge bg-<%= s.status === 'success' ? 'success' : 'warning' %>">
+                        <%= s.status %>
+                      </span>
+                    </td>
+
+                    <td>
+                      <%= new Date(s.created_at).toLocaleString() %>
+                    </td>
+
+                  </tr>
+
+                  <% }) %>
+
+                <% } else { %>
+
+                  <tr>
+                    <td colspan="7" class="text-center py-5">
+                      <i class="bx bx-transfer bx-lg text-muted mb-3"></i>
+
+                      <h5 class="text-muted">
+                        No Sales Records
+                      </h5>
+
+                      <p class="text-muted">
+                        Purchase history will appear here.
+                      </p>
+                    </td>
+                  </tr>
+
+                <% } %>
+
+              </tbody>
+
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          <% if (totalPages > 1) { %>
+
+          <nav>
+            <ul class="pagination justify-content-center">
+
+              <% if (currentPage > 1) { %>
+              <li class="page-item">
+                <a class="page-link" href="?page=<%= currentPage - 1 %>">
+                  Prev
+                </a>
+              </li>
+              <% } %>
+
+              <% for (let i = 1; i <= totalPages; i++) { %>
+
+              <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+                <a class="page-link" href="?page=<%= i %>">
+                  <%= i %>
+                </a>
+              </li>
+
+              <% } %>
+
+              <% if (currentPage < totalPages) { %>
+              <li class="page-item">
+                <a class="page-link" href="?page=<%= currentPage + 1 %>">
+                  Next
+                </a>
+              </li>
+              <% } %>
+
+            </ul>
+          </nav>
+
+          <% } %>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

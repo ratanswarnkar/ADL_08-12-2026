@@ -1,0 +1,159 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Edit Gift</h4>
+    <a href="/admin/gifts" class="btn btn-light">Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form method="POST"
+            action="/admin/gifts/edit/<%= gift.id %>"
+            enctype="multipart/form-data">
+
+        <div class="row g-3">
+
+          <!-- Gift Name -->
+          <div class="col-md-4">
+            <label class="form-label">Gift Name</label>
+            <input
+              type="text"
+              name="name"
+              class="form-control"
+              value="<%= gift.name %>"
+              required>
+          </div>
+
+          <!-- Icon -->
+          <div class="col-md-4">
+            <label class="form-label">Icon Name</label>
+            <input
+              type="text"
+              name="icon"
+              class="form-control"
+              value="<%= gift.icon %>"
+              required>
+          </div>
+
+          <!-- Category -->
+          <div class="col-md-4">
+            <label class="form-label">Category</label>
+            <select name="category_id" class="form-select" required>
+              <option value="">Select Category</option>
+              <% categories.forEach(c => { %>
+                <option value="<%= c.id %>" <%= gift.category_id == c.id ? "selected" : "" %>>
+                  <%= c.name %>
+                </option>
+              <% }) %>
+            </select>
+          </div>
+
+          <!-- Subcategory -->
+          <div class="col-md-4">
+            <label class="form-label">Subcategory</label>
+            <select name="subcategory_id" class="form-select">
+              <option value="">Select Subcategory</option>
+            </select>
+          </div>
+
+          <!-- Coin Value -->
+          <div class="col-md-4">
+            <label class="form-label">Coin Value</label>
+            <input
+              type="number"
+              name="coin_value"
+              class="form-control"
+              value="<%= gift.coin_value %>"
+              required>
+          </div>
+
+          <!-- Status -->
+          <div class="col-md-4">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              <option value="1" <%= gift.status == 1 ? "selected" : "" %>>Active</option>
+              <option value="0" <%= gift.status == 0 ? "selected" : "" %>>Inactive</option>
+            </select>
+          </div>
+
+          <!-- Thumbnail -->
+          <div class="col-md-6">
+            <label class="form-label">Change Thumbnail Image</label>
+            <input
+              type="file"
+              name="thumbnail_image"
+              class="form-control"
+              accept="image/*,.svga">
+
+            <% if (gift.thumbnail_image) { %>
+              <div class="mt-2 d-flex align-items-center gap-2">
+                <img src="<%= gift.thumbnail_image %>" class="rounded border" width="80">
+                <span class="text-muted small">Current thumbnail</span>
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Animation -->
+          <div class="col-md-6">
+            <label class="form-label">Change Animation (GIF / Image)</label>
+            <input
+              type="file"
+              name="animation"
+              class="form-control"
+              accept="image/*,.svga">
+
+            <% if (gift.animation) { %>
+              <div class="mt-2 d-flex align-items-center gap-2">
+                <img src="<%= gift.animation %>" class="rounded border" width="80">
+                <span class="text-muted small">Current animation</span>
+              </div>
+            <% } %>
+          </div>
+
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="mt-4 d-flex gap-2">
+          <button class="btn btn-primary">
+            <i class="ri-save-line"></i> Update Gift
+          </button>
+          <a href="/admin/gifts" class="btn btn-secondary">Cancel</a>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* LOAD SUBCATEGORIES (EDIT MODE) */
+const categorySelect = document.querySelector('[name="category_id"]');
+const subSelect = document.querySelector('[name="subcategory_id"]');
+
+async function loadSubcategories(categoryId, selectedId = null) {
+  if (!categoryId) return;
+
+  const res = await fetch(`/admin/gifts/subcategories/${categoryId}`);
+  const json = await res.json();
+
+  subSelect.innerHTML = '<option value="">Select Subcategory</option>';
+
+  json.data.forEach(row => {
+    const opt = document.createElement("option");
+    opt.value = row.id;
+    opt.textContent = row.name;
+    if (selectedId && selectedId == row.id) opt.selected = true;
+    subSelect.appendChild(opt);
+  });
+}
+
+loadSubcategories("<%= gift.category_id %>", "<%= gift.subcategory_id %>");
+
+categorySelect.addEventListener("change", e => {
+  loadSubcategories(e.target.value);
+});
+</script>

@@ -1,0 +1,75 @@
+/* ===============================
+   LOCA – GLOBAL THEME OVERRIDES
+   Brand Color: #FFEC29
+================================ */
+
+/* Root overrides */
+:root {
+  /* PRIMARY */
+  --bs-primary: #FFEC29;
+  --bs-primary-rgb: 255, 236, 41;
+
+  /* LINKS */
+  --bs-link-color: #FFEC29;
+  --bs-link-hover-color: #E6D300;
+
+  /* FOCUS / ACTIVE */
+  --bs-focus-ring-color: rgba(255, 236, 41, 0.35);
+
+  /* CUSTOM LOCA UTILS */
+  --loca-primary-soft: rgba(255, 236, 41, 0.48); /* ffec297b */
+  --loca-primary-dark: #E6D300;
+}
+
+/* ===============================
+   BUTTONS
+================================ */
+.btn-primary {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--loca-primary-dark);
+  border-color: var(--loca-primary-dark);
+  color: #0f172a;
+}
+
+/* ===============================
+   SIDEBAR ACTIVE STATE
+================================ */
+.menu-item.active > .menu-link {
+  background-color: var(--loca-primary-soft) !important;
+  color: var(--bs-primary) !important;
+}
+
+.menu-item.active > .menu-link i {
+  color: var(--bs-primary) !important;
+}
+
+/* ===============================
+   BADGES
+================================ */
+.badge.bg-primary {
+  background-color: var(--bs-primary) !important;
+  color: #0f172a;
+}
+
+/* ===============================
+   TABLE HOVER / ACTIVE ROW
+================================ */
+.table-hover tbody tr:hover {
+  background-color: rgba(255, 236, 41, 0.08);
+}
+
+/* ===============================
+   FORM FOCUS
+================================ */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.15rem var(--bs-focus-ring-color);
+}

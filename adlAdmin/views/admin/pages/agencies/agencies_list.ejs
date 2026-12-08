@@ -1,0 +1,730 @@
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Agencies</h4>
+
+    <a href="/admin/agencies/create" class="btn btn-success">
+      <i class="ri-add-line"></i> Add Agency
+    </a>
+  </div>
+
+
+  <!-- FILTER FORM -->
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <form method="GET" action="/admin/agencies">
+
+        <!-- Always reset to first page when applying filters -->
+        <input type="hidden" name="page" value="1">
+
+        <div class="row g-3">
+
+          <!-- Agency Name -->
+          <div class="col-md-2">
+            <label class="form-label">Agency Name</label>
+
+            <input
+              type="text"
+              name="agency_name"
+              class="form-control"
+              value="<%= query?.agency_name || '' %>"
+            >
+          </div>
+
+
+          <!-- Agency ID -->
+          <div class="col-md-2">
+            <label class="form-label">Agency ID</label>
+
+            <input
+              type="number"
+              name="agency_id"
+              class="form-control"
+              value="<%= query?.agency_id || '' %>"
+            >
+          </div>
+
+
+          <!-- Registration Start -->
+          <div class="col-md-2">
+            <label class="form-label">Reg. Start</label>
+
+            <input
+              type="date"
+              name="create_begin_date"
+              class="form-control"
+              value="<%= query?.create_begin_date || '' %>"
+            >
+          </div>
+
+
+          <!-- Registration End -->
+          <div class="col-md-2">
+            <label class="form-label">Reg. End</label>
+
+            <input
+              type="date"
+              name="create_end_date"
+              class="form-control"
+              value="<%= query?.create_end_date || '' %>"
+            >
+          </div>
+
+
+          <!-- Status -->
+          <div class="col-md-2">
+            <label class="form-label">Status</label>
+
+            <select name="status" class="form-select">
+
+              <option value="">All</option>
+
+              <option
+                value="pending"
+                <%= query?.status === "pending" ? "selected" : "" %>
+              >
+                Pending
+              </option>
+
+              <option
+                value="active"
+                <%= query?.status === "active" ? "selected" : "" %>
+              >
+                Approved
+              </option>
+
+              <option
+                value="rejected"
+                <%= query?.status === "rejected" ? "selected" : "" %>
+              >
+                Rejected
+              </option>
+
+            </select>
+          </div>
+
+
+          <!-- Buttons -->
+          <div class="col-md-4 align-self-end">
+
+            <button type="submit" class="btn btn-primary">
+              <i class="ri-filter-3-line"></i>
+              Apply
+            </button>
+
+            <a
+              href="/admin/agencies"
+              class="btn btn-light ms-1"
+            >
+              Reset
+            </a>
+
+          </div>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+
+  <!-- LIMIT + SEARCH -->
+  <form
+    method="GET"
+    action="/admin/agencies"
+    class="mb-3"
+  >
+
+    <!-- Reset page to 1 when changing limit/search -->
+    <input type="hidden" name="page" value="1">
+
+
+    <!-- Preserve existing filters -->
+    <% Object.keys(query || {}).forEach(k => { %>
+
+      <% if (!["limit", "search", "page"].includes(k)) { %>
+
+        <input
+          type="hidden"
+          name="<%= k %>"
+          value="<%= query[k] || '' %>"
+        >
+
+      <% } %>
+
+    <% }); %>
+
+
+    <div class="d-flex justify-content-between align-items-center">
+
+
+      <!-- LIMIT -->
+      <div style="width:120px;">
+
+        <select
+          name="limit"
+          class="form-select"
+          onchange="this.form.submit()"
+        >
+
+          <% [10, 25, 50, 100].forEach(size => { %>
+
+            <option
+              value="<%= size %>"
+              <%= Number(query?.limit || 10) === size ? "selected" : "" %>
+            >
+              <%= size %>
+            </option>
+
+          <% }); %>
+
+        </select>
+
+      </div>
+
+
+      <!-- SEARCH -->
+      <div style="width:320px;">
+
+        <input
+          type="search"
+          name="search"
+          class="form-control"
+          placeholder="Search agency..."
+          value="<%= query?.search || '' %>"
+        >
+
+      </div>
+
+    </div>
+
+  </form>
+
+
+  <!-- TABLE -->
+  <div class="card" style="width:1500px;">
+
+    <div
+      class="table-responsive"
+      style="width:1500px;"
+    >
+
+      <table class="table table-hover align-middle">
+
+        <thead class="table-light text-center">
+
+          <tr>
+            <th>ID</th>
+            <th>Agency Id</th>
+            <th>Name</th>
+             <th>Owner Name</th>
+  <th>Owner User ID</th>
+            <th>Registered</th>
+            <th>Total Users</th>
+            <th>Total Earning</th>
+            <th>Today</th>
+            <th>This Month</th>
+            <th>Current Target</th>
+            <th>Status</th>
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <% if (!agencies || agencies.length === 0) { %>
+
+            <tr>
+
+              <!-- 10 table columns -->
+              <td
+                colspan="10"
+                class="text-center text-muted py-4"
+              >
+                No agencies found
+              </td>
+
+            </tr>
+
+          <% } else { %>
+
+
+            <% agencies.forEach(agency => { %>
+
+              <tr class="text-center">
+
+                <!-- ID -->
+                <td>
+                  <%= agency.id %>
+                </td>
+
+
+                <!-- Agency Code -->
+                <td>
+                  <%= agency.agency_code %>
+                </td>
+
+
+                <!-- Name -->
+                <td>
+                  <%= agency.agency_name %>
+                </td>
+            <!-- Owner Name -->
+<td>
+  <%= agency.owner_name || "-" %>
+</td>
+
+<!-- Owner User ID -->
+<td>
+  <%= agency.owner_userid || "-" %>
+</td>
+
+                <!-- Registered -->
+                <td>
+                  <%= agency.created_at
+                    ? new Date(agency.created_at).toISOString().slice(0, 10)
+                    : "-"
+                  %>
+                </td>
+
+
+                <!-- Total Users -->
+                <td>
+
+                  <a
+                    href="/admin/agencies/<%= agency.id %>/users"
+                    class="badge bg-primary text-decoration-none"
+                    title="View Users"
+                  >
+                    👥 <%= agency.total_users || 0 %>
+                  </a>
+
+                </td>
+
+
+                <!-- Total Earning -->
+                <td>
+
+                  <span class="fw-bold text-success">
+                    $ <%= agency.total_earning || 0 %>
+                  </span>
+
+                </td>
+
+
+                <!-- Today -->
+                <td>
+
+                  <span class="text-info">
+                    $ <%= agency.today_earning || 0 %>
+                  </span>
+
+                </td>
+
+
+                <!-- This Month -->
+                <td>
+
+                  <span class="text-warning">
+                    $ <%= agency.monthly_earning || 0 %>
+                  </span>
+
+                </td>
+
+
+                <!-- Current Target -->
+                <td>
+
+                  <% if (
+                    agency.current_revenue_target ||
+                    agency.current_active_host_target ||
+                    agency.current_gift_target
+                  ) { %>
+
+                    <div class="small text-start">
+
+                      <div>
+                        <strong>Rev:</strong>
+                        $ <%= Number(
+                          agency.current_revenue_target || 0
+                        ) %>
+                      </div>
+
+                      <div>
+                        <strong>Hosts:</strong>
+                        <%= Number(
+                          agency.current_active_host_target || 0
+                        ) %>
+                        /
+                        <%= Number(
+                          agency.current_new_host_target || 0
+                        ) %>
+                      </div>
+
+                      <div>
+                        <strong>Gift:</strong>
+                        <%= Number(
+                          agency.current_gift_target || 0
+                        ) %>
+                      </div>
+
+                    </div>
+
+                  <% } else { %>
+
+                    <span class="text-muted">
+                      Not set
+                    </span>
+
+                  <% } %>
+
+                </td>
+
+
+                <!-- Status -->
+                <td>
+
+                  <select
+                    class="form-select form-select-sm agency-status"
+                    data-id="<%= agency.id %>"
+                  >
+
+                    <option
+                      value="pending"
+                      <%= agency.status === "pending"
+                        ? "selected"
+                        : ""
+                      %>
+                    >
+                      Pending
+                    </option>
+
+                    <option
+                      value="active"
+                      <%= agency.status === "active"
+                        ? "selected"
+                        : ""
+                      %>
+                    >
+                      Approved
+                    </option>
+
+                    <option
+                      value="rejected"
+                      <%= agency.status === "rejected"
+                        ? "selected"
+                        : ""
+                      %>
+                    >
+                      Rejected
+                    </option>
+
+                  </select>
+
+                </td>
+
+              </tr>
+
+            <% }); %>
+
+          <% } %>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+
+
+
+<!-- PAGINATION -->
+<%
+  const currentPage = Math.max(
+    Number(pagination?.page) || 1,
+    1
+  );
+
+  const currentLimit = Math.max(
+    Number(pagination?.limit) || 10,
+    1
+  );
+
+  const totalRecords = Math.max(
+    Number(pagination?.total) || 0,
+    0
+  );
+
+  const totalPages = Math.ceil(
+    totalRecords / currentLimit
+  );
+
+
+  // Build URL while keeping all existing filters
+  const getPageUrl = (pageNumber) => {
+
+    const params = new URLSearchParams();
+
+    Object.keys(query || {}).forEach(key => {
+
+      // Do not keep old page
+      if (key === "page") {
+        return;
+      }
+
+      const value = query[key];
+
+      if (
+        value !== undefined &&
+        value !== null &&
+        value !== ""
+      ) {
+        params.set(key, value);
+      }
+
+    });
+
+    params.set("page", pageNumber);
+
+    return `?${params.toString()}`;
+  };
+
+
+  const startRecord =
+    totalRecords > 0
+      ? ((currentPage - 1) * currentLimit) + 1
+      : 0;
+
+  const endRecord =
+    Math.min(
+      currentPage * currentLimit,
+      totalRecords
+    );
+%>
+
+
+<% if (totalPages > 1) { %>
+
+  <div class="d-flex justify-content-between align-items-center mt-3">
+
+    <!-- Showing records -->
+    <div class="text-muted">
+
+      Showing
+      <strong><%= startRecord %></strong>
+      -
+      <strong><%= endRecord %></strong>
+      of
+      <strong><%= totalRecords %></strong>
+
+    </div>
+
+
+    <!-- Pagination -->
+    <nav aria-label="Agency pagination">
+
+      <ul class="pagination mb-0">
+
+
+        <!-- Previous -->
+        <li
+          class="page-item <%= currentPage <= 1 ? 'disabled' : '' %>"
+        >
+
+          <% if (currentPage <= 1) { %>
+
+            <span class="page-link">
+              Previous
+            </span>
+
+          <% } else { %>
+
+            <a
+              class="page-link"
+              href="<%= getPageUrl(currentPage - 1) %>"
+            >
+              Previous
+            </a>
+
+          <% } %>
+
+        </li>
+
+
+        <!-- Page Numbers -->
+        <% for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) { %>
+
+          <li
+            class="page-item <%= pageNumber === currentPage ? 'active' : '' %>"
+          >
+
+            <% if (pageNumber === currentPage) { %>
+
+              <span class="page-link">
+                <%= pageNumber %>
+              </span>
+
+            <% } else { %>
+
+              <a
+                class="page-link"
+                href="<%= getPageUrl(pageNumber) %>"
+              >
+                <%= pageNumber %>
+              </a>
+
+            <% } %>
+
+          </li>
+
+        <% } %>
+
+
+        <!-- Next -->
+        <li
+          class="page-item
+            <%= currentPage >= totalPages ? 'disabled' : '' %>"
+        >
+
+          <% if (currentPage >= totalPages) { %>
+
+            <span class="page-link">
+              Next
+            </span>
+
+          <% } else { %>
+
+            <a
+              class="page-link"
+              href="<%= getPageUrl(currentPage + 1) %>"
+            >
+              Next
+            </a>
+
+          <% } %>
+
+        </li>
+
+      </ul>
+
+    </nav>
+
+  </div>
+
+<% } %>
+
+
+</div>
+
+
+<!-- SWEET ALERT -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<script>
+
+document.addEventListener("change", function (e) {
+
+  if (!e.target.classList.contains("agency-status")) {
+    return;
+  }
+
+
+  const select = e.target;
+  const agencyId = select.dataset.id;
+  const status = select.value;
+
+
+  Swal.fire({
+
+    title: "Confirm status change?",
+
+    text: `Agency will be marked as "${status}"`,
+
+    icon: "warning",
+
+    showCancelButton: true,
+
+    confirmButtonText: "Yes, update",
+
+    cancelButtonText: "Cancel"
+
+  }).then(result => {
+
+
+    // User cancelled
+    if (!result.isConfirmed) {
+
+      location.reload();
+
+      return;
+    }
+
+
+    // Update status
+    fetch("/admin/agencies/toggle-status", {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        agency_id: agencyId,
+        status: status
+      })
+
+    })
+
+    .then(res => res.json())
+
+    .then(data => {
+
+      if (!data.success) {
+
+        Swal.fire(
+          "Error",
+          data.message,
+          "error"
+        );
+
+        location.reload();
+
+      } else {
+
+        Swal.fire(
+          "Updated",
+          data.message,
+          "success"
+        );
+
+      }
+
+    })
+
+    .catch(() => {
+
+      Swal.fire(
+        "Error",
+        "Something went wrong",
+        "error"
+      );
+
+      location.reload();
+
+    });
+
+  });
+
+});
+
+</script>

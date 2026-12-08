@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🔥 Socket.IO Master Tester – FULL</title>
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<style>
+body { font-family: Arial; background:#f4f4f4; padding:15px }
+.section { background:#fff; padding:10px; margin-bottom:12px; border:1px solid #ccc }
+input, button { padding:6px; margin:4px }
+button { cursor:pointer }
+#log { background:#000; color:#0f0; height:350px; overflow:auto; padding:10px; font-size:12px }
+.lock { background:#e74c3c; color:#fff }
+.unlock { background:#27ae60; color:#fff }
+.block { background:#c0392b; color:#fff }
+.unblock { background:#16a085; color:#fff }
+</style>
+</head>
+
+<body>
+
+<h2>🔥 SOCKET.IO FULL EVENT TEST CLIENT</h2>
+
+<div class="section">
+Server:
+<input id="serverUrl" value="wss://api.example.com/" size="45">
+<button onclick="connect()">Connect</button>
+</div>
+
+<div class="section">
+My User ID:
+<input id="userId" value="10">
+Other User ID:
+<input id="otherUserId" value="12">
+</div>
+
+<div class="section">
+Room Code:
+<input id="roomCode">
+<button onclick="joinRoom()">Join</button>
+<button onclick="leaveRoom()">Leave</button>
+</div>
+
+<div class="section">
+<h4>🎤 Room Controls</h4>
+<button onclick="micOn()">Mic ON</button>
+<button onclick="micOff()">Mic OFF</button>
+</div>
+
+<div class="section">
+<h4>🔒 Room Lock Control</h4>
+<button class="lock" onclick="lockRoom()">Lock Room</button>
+<button class="unlock" onclick="unlockRoom()">Unlock Room</button>
+</div>
+
+<div class="section">
+<h4>🧾 Room Queue</h4>
+<button onclick="sendQueue()">Join Queue</button>
+</div>
+
+<div class="section">
+<h4>🚫 Block / Unblock User</h4>
+Target User ID:
+<input id="blockUserId" value="12">
+<button class="block" onclick="blockUser()">Block</button>
+<button class="unblock" onclick="unblockUser()">Unblock</button>
+</div>
+
+<div class="section">
+<h4>👥 Update Room Max Users</h4>
+Max Users:
+<input id="maxUsers" value="10">
+<button onclick="updateMaxUsers()">Update</button>
+</div>
+
+<div class="section">
+<h4>🎨 Update Room Theme</h4>
+Theme ID:
+<input id="themeId" value="1">
+Host ID:
+<input id="themeHostId" value="10">
+<button onclick="updateRoomTheme()">Update Theme</button>
+</div>
+
+<div class="section">
+<h4>💬 Group Chat</h4>
+<input id="groupMsg">
+<button onclick="sendGroupChat()">Send</button>
+</div>
+
+<div class="section">
+<h4>💌 Private Chat</h4>
+Conversation ID:
+<input id="conversationId" value="conv_10_12"><br>
+<input id="privateMsg">
+<button onclick="joinConversation()">Join</button>
+<button onclick="sendPrivate()">Send</button>
+<button onclick="typing()">Typing</button>
+<button onclick="stopTyping()">Stop</button>
+<button onclick="markRead()">Read</button>
+</div>
+
+<div class="section">
+<h4>🎬 Media</h4>
+Time:
+<input id="mediaTime" value="0">
+<button onclick="play()">▶</button>
+<button onclick="pause()">⏸</button>
+<button onclick="seek()">⏩</button>
+</div>
+
+<div class="section">
+<h4>🎁 Gift</h4>
+Gift ID:
+<input id="giftId" value="1">
+Host ID:
+<input id="hostId" value="12">
+<button onclick="sendGift()">Send Gift</button>
+</div>
+
+<!-- 🆚 PK CONTROLS -->
+<div class="section">
+<h4>🆚 PK Controls</h4>
+
+<b>1 vs 1 PK</b><br>
+User A:
+<input id="pkUserA" value="10">
+User B:
+<input id="pkUserB" value="12">
+Duration (sec):
+<input id="pkDuration" value="300"><br>
+
+<button onclick="requestPK1v1()">Request 1v1 PK</button>
+<button onclick="acceptPK()">Accept PK</button>
+
+<hr>
+
+<b>4 vs 4 PK</b><br>
+Duration (sec):
+<input id="pk4Duration" value="300"><br>
+<button onclick="startPK4v4()">Start 4v4 PK</button>
+</div>
+
+<div class="section">
+<h4>📜 LOG</h4>
+<div id="log"></div>
+</div>
+
+<script>
+let socket, roomId=null, currentPKUid=null;
+
+const log = m => {
+  const l=document.getElementById("log");
+  l.innerHTML+=m+"<br>";
+  l.scrollTop=l.scrollHeight;
+};
+
+function connect(){
+  socket=io(serverUrl.value,{transports:["websocket"]});
+
+  socket.on("connect",()=>log("🟢 Connected "+socket.id));
+  socket.on("disconnect",()=>log("🔴 Disconnected"));
+
+  socket.on("room:update",d=>log("⬅ room:update "+JSON.stringify(d)));
+  socket.on("room:update_new_room", d => 
+      log("🌍 GLOBAL room:update_new_room " + JSON.stringify(d))
+    );
+  socket.on("room:theme_updated",d=>log("🎨 room:theme_updated "+JSON.stringify(d)));
+  socket.on("groupchat:send",d=>log("⬅ groupchat "+JSON.stringify(d)));
+  socket.on("media:sync",d=>log("🔄 media:sync "+JSON.stringify(d)));
+  socket.on("typing",d=>log("✍ typing "+JSON.stringify(d)));
+  socket.on("stop_typing",d=>log("✋ stop typing "+JSON.stringify(d)));
+  socket.on("room:max_users_updated",d=>log("👥 room:max_users_updated "+JSON.stringify(d)));
+  socket.on("gift:received",d=>log("🎁 gift:received "+JSON.stringify(d)));
+  socket.on("gift:error",d=>log("❌ gift:error "+JSON.stringify(d)));
+  socket.on("room:lock_unlock",d=>log("🔒 room:lock_unlock "+JSON.stringify(d)));
+  socket.on("room:block_unblock_user",d=>log("🚫 room:block_unblock_user "+JSON.stringify(d)));
+
+  /* 🆚 PK LISTENERS */
+  socket.on("pk:invite", d => {
+    log("🆚 pk:invite " + JSON.stringify(d));
+    currentPKUid = d.pk_uid;
+  });
+  socket.on("pk:start", d => log("🔥 pk:start "+JSON.stringify(d)));
+  socket.on("pk:score_update", d => log("📊 pk:score_update "+JSON.stringify(d)));
+  socket.on("pk:end", d => log("🏁 pk:end "+JSON.stringify(d)));
+  socket.on("pk:force_stopped", d => log("⛔ pk:force_stopped "+JSON.stringify(d)));
+}
+
+/* ===== ROOM ===== */
+function joinRoom(){
+  socket.emit("room:join",{room_code:roomCode.value},res=>{
+    log("⬅ room:join "+JSON.stringify(res));
+    roomId=res?.room?.id;
+  });
+}
+function leaveRoom(){ socket.emit("room:leave",{room_id:roomId},res=>log("⬅ room:leave "+JSON.stringify(res))); }
+function micOn(){ socket.emit("room:mic",{room_id:roomId,status:1,position:1},res=>log("⬅ mic ON "+JSON.stringify(res))); }
+function micOff(){ socket.emit("room:mic",{room_id:roomId,status:0},res=>log("⬅ mic OFF "+JSON.stringify(res))); }
+function lockRoom(){ socket.emit("room:lock_unlock",{ room_id:roomId, locked:1 },res=>log("⬅ LOCK "+JSON.stringify(res))); }
+function unlockRoom(){ socket.emit("room:lock_unlock",{ room_id:roomId, locked:0 },res=>log("⬅ UNLOCK "+JSON.stringify(res))); }
+function sendQueue(){ socket.emit("room:queu",{ room_id:roomId, user_id:+userId.value },res=>log("⬅ queue "+JSON.stringify(res))); }
+function blockUser(){ socket.emit("room:block_unblock_user",{ room_id:roomId, user_id:+blockUserId.value, status:1 },res=>log("⬅ block "+JSON.stringify(res))); }
+function unblockUser(){ socket.emit("room:block_unblock_user",{ room_id:roomId, user_id:+blockUserId.value, status:0 },res=>log("⬅ unblock "+JSON.stringify(res))); }
+function updateMaxUsers(){ socket.emit("room:update_max_users",{ room_id:roomId, max_users:+maxUsers.value, host_id:+userId.value },res=>log("⬅ update_max_users "+JSON.stringify(res))); }
+function updateRoomTheme(){ socket.emit("room:update_theme",{ room_id:roomId, theme_id:+themeId.value, host_id:+themeHostId.value },res=>log("⬅ update_theme "+JSON.stringify(res))); }
+function sendGroupChat(){ socket.emit("groupchat:send",{room_id:roomId,message:groupMsg.value}); }
+function joinConversation(){ socket.emit("join_conversation",{conversationId:conversationId.value,userId:+userId.value},res=>log("⬅ join_conversation "+JSON.stringify(res))); }
+function sendPrivate(){ socket.emit("send_message",{conversationId:conversationId.value,sender_id:+userId.value,receiver_id:+otherUserId.value,message:privateMsg.value,messageId:Date.now()},res=>log("⬅ send_message "+JSON.stringify(res))); }
+function typing(){ socket.emit("typing",{conversationId:conversationId.value,userId:+userId.value}); }
+function stopTyping(){ socket.emit("stop_typing",{conversationId:conversationId.value,userId:+userId.value}); }
+function markRead(){ socket.emit("mark_messages_read",{conversationId:conversationId.value,userId:+userId.value}); }
+function play(){ socket.emit("media:play",{roomId,userId:+userId.value,time:+mediaTime.value}); }
+function pause(){ socket.emit("media:pause",{roomId,userId:+userId.value,time:+mediaTime.value}); }
+function seek(){ socket.emit("media:seek",{roomId,userId:+userId.value,time:+mediaTime.value}); }
+function sendGift(){ socket.emit("gift:send",{ room_id:roomId, gift_id:+giftId.value, host_id:+hostId.value }); }
+
+/* 🆚 PK FUNCTIONS */
+function requestPK1v1(){
+  socket.emit("pk:request_1v1",
+    { room_id:roomId, userA:+pkUserA.value, userB:+pkUserB.value, duration:+pkDuration.value },
+    res=>log("⬅ pk:request_1v1 "+JSON.stringify(res))
+  );
+}
+function acceptPK(){
+  socket.emit("pk:accept",{ pk_uid:currentPKUid },res=>log("⬅ pk:accept "+JSON.stringify(res)));
+}
+function startPK4v4(){
+  socket.emit("pk:start_4v4",{ room_id:roomId, duration:+pk4Duration.value },
+    res=>log("⬅ pk:start_4v4 "+JSON.stringify(res)));
+}
+</script>
+
+</body>
+</html>

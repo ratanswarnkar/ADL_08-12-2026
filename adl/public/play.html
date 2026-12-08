@@ -1,0 +1,143 @@
+<!--<!DOCTYPE html>-->
+<!--<html>-->
+<!--<head>-->
+<!--  <title>Play Video</title>-->
+<!--  <meta name="viewport" content="width=device-width, initial-scale=1">-->
+<!--</head>-->
+<!--<body style="margin:0; padding:0; background:black;">-->
+
+<!--<video id="player" width="100%" controls autoplay muted playsinline>-->
+<!--  <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4">-->
+<!--</video>-->
+
+<!--<script>-->
+<!--  const video = document.getElementById("player");-->
+
+  <!--// Try autoplay-->
+<!--  video.play().then(() => {-->
+    <!--// After 2 seconds, try unmute-->
+<!--    setTimeout(() => {-->
+<!--      video.muted = false;-->
+<!--      video.volume = 1;-->
+<!--    }, 2000);-->
+<!--  }).catch(err => {-->
+<!--    console.log("Autoplay blocked:", err);-->
+<!--  });-->
+<!--</script>-->
+
+<!--</body>-->
+<!--</html>-->
+
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>AR Video Page</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: black;
+  }
+
+  /* Camera background */
+  #cameraStream {
+    position: fixed;
+    inset: 0;
+     width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: 1;
+    background: black;
+  }
+
+  /* Center video */
+  #mainVideo {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(95vw, 750px);
+    z-index: 2;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  /* Tap overlay */
+  #tapOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    transition: opacity 0.3s ease;
+  }
+</style>
+</head>
+<body>
+
+<div style="height:10vh !important">
+<video id="cameraStream" autoplay playsinline muted></video>
+
+<!-- Center main video -->
+<video id="mainVideo" autoplay unmuted playsinline>
+  <!-- CHANGE THIS VIDEO URL -->
+  <source src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4" type="video/mp4" />
+</video>
+
+<!-- Required tap (browser policy) -->
+<div id="tapOverlay"></div>
+</div>
+
+<script>
+  const cameraVideo = document.getElementById("cameraStream");
+  const tapOverlay  = document.getElementById("tapOverlay");
+  const mainVideo   = document.getElementById("mainVideo");
+
+  // Autoplay video at page load
+  window.addEventListener("load", () => {
+    mainVideo.play().catch(() => {});
+
+    // AUTO CLICK AFTER 1 SECOND
+    setTimeout(() => {
+      tapOverlay.click();
+    }, 1000);
+  });
+
+  // Tap or auto-click → start camera + hide overlay
+  tapOverlay.addEventListener("click", async () => {
+    tapOverlay.style.pointerEvents = "none";
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+
+      cameraVideo.srcObject = stream;
+
+      // Fade away overlay
+      tapOverlay.style.opacity = "0";
+      setTimeout(() => tapOverlay.remove(), 300);
+
+      // Resume video if blocked
+      mainVideo.play().catch(() => {});
+
+    } catch (err) {
+      console.log("Camera Access Failed", err);
+      alert("Camera access denied. Please allow camera permission.");
+    }
+  });
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,81 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1">Agency Users</h4>
+      <% if (agency) { %>
+        <div class="text-muted">Agency: <strong><%= agency.agency_name %></strong> · Status: <span class="badge bg-info"><%= agency.status %></span></div>
+      <% } %>
+    </div>
+
+    <a href="/admin/agencies" class="btn btn-secondary">
+      ← Back
+    </a>
+  </div>
+
+  <% if (currentTarget) { %>
+    <div class="card mb-4">
+      <div class="card-body">
+        <h6 class="fw-bold mb-3">Current Target</h6>
+        <div class="row g-3">
+          <div class="col-md-2"><strong>Revenue:</strong> ₹ <%= Number(currentTarget.revenue_target || 0) %></div>
+          <div class="col-md-2"><strong>Active Hosts:</strong> <%= Number(currentTarget.active_host_target || 0) %></div>
+          <div class="col-md-2"><strong>New Hosts:</strong> <%= Number(currentTarget.new_host_target || 0) %></div>
+          <div class="col-md-2"><strong>Stream Hours:</strong> <%= Number(currentTarget.stream_hour_target || 0) %></div>
+          <div class="col-md-2"><strong>Gift:</strong> <%= Number(currentTarget.gift_target || 0) %></div>
+          <div class="col-md-2"><strong>Bonus:</strong> ₹ <%= Number(currentTarget.bonus || 0) %></div>
+        </div>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle text-center">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Mobile</th>
+            <th>Status</th>
+            <th>Joined Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% if (!users || users.length === 0) { %>
+            <tr>
+              <td colspan="4" class="text-muted">
+                No users found
+              </td>
+            </tr>
+          <% } else { %>
+
+            <% users.forEach(user => { %>
+              <tr>
+                <td><%= user.user_id || user.id %></td>
+                <td><%= user.name || 'N/A' %></td>
+                <td><%= user.phone || 'N/A' %></td>
+                <td>
+                  <span class="badge bg-light text-dark"><%= user.status || 'pending' %></span>
+                </td>
+                <td>
+                  <% if (user.joined_at) { %>
+                    <%= new Date(user.joined_at).toISOString().slice(0,10) %>
+                  <% } else { %>
+                    -
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+
+          <% } %>
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+
+</div>

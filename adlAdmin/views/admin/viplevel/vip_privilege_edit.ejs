@@ -1,0 +1,86 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="mb-4">
+    <h4 class="fw-bold">Edit VIP Privilege</h4>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form
+        method="POST"
+        action="/admin/vip-privilege-update/<%= privilege.id %>"
+        enctype="multipart/form-data">
+
+        <input type="hidden" name="level_id" value="<%= privilege.level_id %>">
+
+        <!-- NAME -->
+        <div class="mb-3">
+          <label class="form-label">Privilege Name</label>
+
+          <input
+            type="text"
+            name="name"
+            class="form-control"
+            value="<%= privilege.name %>"
+            required>
+        </div>
+
+
+        <!-- CURRENT ICON -->
+        <div class="mb-3">
+          <label class="form-label">Current Icon</label>
+
+          <div>
+            <% if (privilege.icon) { %>
+
+              <img
+                src="<%= privilege.icon %>"
+                width="60"
+                height="60"
+                class="rounded border">
+
+            <% } else { %>
+
+              <p class="text-muted">No icon uploaded</p>
+
+            <% } %>
+          </div>
+        </div>
+
+
+        <!-- CHANGE ICON -->
+        <div class="mb-3">
+          <label class="form-label">Change Icon</label>
+
+          <input
+            type="file"
+            name="icon"
+            class="form-control">
+        </div>
+
+
+        <!-- BUTTONS -->
+        <div class="mt-4">
+
+          <button type="submit" class="btn btn-primary">
+            <i class="ri-save-line"></i> Update Privilege
+          </button>
+
+          <a
+            href="/admin/vip-level-privileges/<%= privilege.level_id %>"
+            class="btn btn-light ms-2">
+
+            Cancel
+
+          </a>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

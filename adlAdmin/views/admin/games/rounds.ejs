@@ -1,0 +1,170 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold py-1 mb-1">📊 Live Game Rounds & Analytics</h4>
+      <p class="text-muted mb-0">Track real-time round outcomes, player pot participation, and platform profit performance.</p>
+    </div>
+    <div>
+      <a href="/admin/games/settings" class="btn btn-outline-secondary me-2">
+        <i class="ri-settings-4-line me-1"></i> Game Settings
+      </a>
+      <a href="/admin/games/bets" class="btn btn-primary">
+        <i class="ri-user-search-line me-1"></i> Inspect User Bets
+      </a>
+    </div>
+  </div>
+
+  <!-- Today's Metric Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-border-shadow-primary h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-2">
+            <div class="avatar me-2 bg-label-primary p-2 rounded">
+              <i class="ri-history-line ri-20px"></i>
+            </div>
+            <h5 class="mb-0 fw-bold"><%= Number(stats.total_rounds_today || 0).toLocaleString() %></h5>
+          </div>
+          <p class="mb-0 text-muted">Today's Closed Rounds</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-border-shadow-warning h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-2">
+            <div class="avatar me-2 bg-label-warning p-2 rounded">
+              <i class="ri-coins-line ri-20px"></i>
+            </div>
+            <h5 class="mb-0 fw-bold text-warning"><%= Number(stats.total_bets_today || 0).toLocaleString() %></h5>
+          </div>
+          <p class="mb-0 text-muted">Total Bets Placed</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-border-shadow-info h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-2">
+            <div class="avatar me-2 bg-label-info p-2 rounded">
+              <i class="ri-hand-coin-line ri-20px"></i>
+            </div>
+            <h5 class="mb-0 fw-bold text-info"><%= Number(stats.total_payout_today || 0).toLocaleString() %></h5>
+          </div>
+          <p class="mb-0 text-muted">Total Payouts Distributed</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card card-border-shadow-success h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center mb-2">
+            <div class="avatar me-2 bg-label-success p-2 rounded">
+              <i class="ri-funds-line ri-20px"></i>
+            </div>
+            <h5 class="mb-0 fw-bold text-success"><%= Number(stats.net_profit_today || 0).toLocaleString() %></h5>
+          </div>
+          <p class="mb-0 text-muted">Net Platform Profit</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rounds Table Card -->
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h5 class="mb-0">Rounds History</h5>
+      <div class="btn-group" role="group">
+        <a href="/admin/games/rounds?game_type=card_game" class="btn btn-sm <%= gameType === 'card_game' ? 'btn-primary' : 'btn-outline-primary' %>">
+          <i class="ri-spade-line me-1"></i> Card Game (Lucky 3)
+        </a>
+        <a href="/admin/games/rounds?game_type=greedy" class="btn btn-sm <%= gameType === 'greedy' ? 'btn-primary' : 'btn-outline-primary' %>">
+          <i class="ri-car-line me-1"></i> Greedy Roulette
+        </a>
+      </div>
+    </div>
+
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Round #</th>
+            <th>Status</th>
+            <th>Winner Target</th>
+            <th>RTP Level</th>
+            <th>Total Bets (Golds)</th>
+            <th>Total Payout (Golds)</th>
+            <th>Net Profit (Golds)</th>
+            <th>Start Time</th>
+          </tr>
+        </thead>
+        <tbody class="table-border-bottom-0">
+          <% if (rounds && rounds.length > 0) { %>
+            <% rounds.forEach(round => { %>
+              <tr>
+                <td>
+                  <span class="fw-bold font-monospace text-primary"><%= round.round_number %></span>
+                </td>
+                <td>
+                  <span class="badge <%= round.status === 'closed' ? 'bg-success' : (round.status === 'open' ? 'bg-warning' : 'bg-danger') %>">
+                    <%= round.status.toUpperCase() %>
+                  </span>
+                </td>
+                <td>
+                  <% if (round.winner_seat) { %>
+                    <span class="badge bg-label-dark fs-6 px-2">
+                      <% if (gameType === 'card_game') { %>
+                        Seat <%= round.winner_seat %>
+                      <% } else { %>
+                        Slot <%= round.winner_seat %>
+                      <% } %>
+                    </span>
+                  <% } else { %>
+                    <span class="text-muted">In Progress</span>
+                  <% } %>
+                </td>
+                <td>
+                  <span class="badge bg-label-<%= round.winner_level === 'low' ? 'success' : (round.winner_level === 'medium' ? 'warning' : 'danger') %>">
+                    <%= round.winner_level || 'N/A' %>
+                  </span>
+                </td>
+                <td class="fw-semibold text-warning"><%= Number(round.total_bets_amount || 0).toLocaleString() %></td>
+                <td class="fw-semibold text-info"><%= Number(round.total_payout_amount || 0).toLocaleString() %></td>
+                <td>
+                  <span class="fw-bold <%= round.coins_earning >= 0 ? 'text-success' : 'text-danger' %>">
+                    <%= round.coins_earning >= 0 ? '+' : '' %><%= Number(round.coins_earning || 0).toLocaleString() %>
+                  </span>
+                </td>
+                <td class="text-muted"><%= new Date(round.start_time).toLocaleString() %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="8" class="text-center py-4 text-muted">No rounds recorded yet for <%= gameType %>.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) { %>
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <small class="text-muted">Showing page <%= currentPage %> of <%= totalPages %> (Total <%= totalCount %> rounds)</small>
+        <ul class="pagination pagination-sm mb-0">
+          <% if (currentPage > 1) { %>
+            <li class="page-item"><a class="page-link" href="/admin/games/rounds?game_type=<%= gameType %>&page=<%= currentPage - 1 %>">Prev</a></li>
+          <% } %>
+          <% for (let p = Math.max(1, currentPage - 2); p <= Math.min(totalPages, currentPage + 2); p++) { %>
+            <li class="page-item <%= p === currentPage ? 'active' : '' %>">
+              <a class="page-link" href="/admin/games/rounds?game_type=<%= gameType %>&page=<%= p %>"><%= p %></a>
+            </li>
+          <% } %>
+          <% if (currentPage < totalPages) { %>
+            <li class="page-item"><a class="page-link" href="/admin/games/rounds?game_type=<%= gameType %>&page=<%= currentPage + 1 %>">Next</a></li>
+          <% } %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</div>

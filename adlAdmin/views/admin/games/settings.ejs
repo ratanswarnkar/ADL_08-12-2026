@@ -1,0 +1,101 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold py-1 mb-1">🎮 Live Gaming Settings & Controls</h4>
+      <p class="text-muted mb-0">Enable or disable live games, set minimum and maximum bet thresholds, and control house commission.</p>
+    </div>
+    <div>
+      <a href="/admin/games/rtp" class="btn btn-outline-primary me-2">
+        <i class="ri-sliders-line me-1"></i> RTP Tuning
+      </a>
+      <a href="/admin/games/rounds" class="btn btn-primary">
+        <i class="ri-line-chart-line me-1"></i> Analytics & Rounds
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <% configs.forEach(config => { %>
+      <div class="col-lg-6 col-md-12">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+            <div class="d-flex align-items-center">
+              <div class="avatar me-2 bg-label-primary p-2 rounded">
+                <% if (config.game_type === 'card_game') { %>
+                  <i class="ri-spade-line ri-24px text-primary"></i>
+                <% } else if (config.game_type === 'greedy') { %>
+                  <i class="ri-car-line ri-24px text-warning"></i>
+                <% } else if (config.game_type === 'spin') { %>
+                  <i class="ri-compass-3-line ri-24px text-info"></i>
+                <% } else if (config.game_type === 'dice') { %>
+                  <i class="ri-dice-line ri-24px text-danger"></i>
+                <% } else { %>
+                  <i class="ri-trophy-line ri-24px text-success"></i>
+                <% } %>
+              </div>
+              <div>
+                <h5 class="mb-0 fw-semibold"><%= config.title %></h5>
+                <small class="text-muted text-uppercase fw-bold"><%= config.game_type %></small>
+              </div>
+            </div>
+            <span class="badge <%= config.is_enabled ? 'bg-success' : 'bg-danger' %>">
+              <%= config.is_enabled ? 'ACTIVE' : 'DISABLED' %>
+            </span>
+          </div>
+
+          <div class="card-body pt-4">
+            <form action="/admin/games/settings/update" method="POST">
+              <input type="hidden" name="game_type" value="<%= config.game_type %>">
+
+              <!-- Game Switch -->
+              <div class="d-flex justify-content-between align-items-center mb-3 p-3 bg-lighter rounded">
+                <div>
+                  <h6 class="mb-0 fw-bold">Game Status</h6>
+                  <small class="text-muted">Turn this game ON or OFF across the mobile app</small>
+                </div>
+                <div class="form-check form-switch form-switch-lg">
+                  <input class="form-check-input" type="checkbox" name="is_enabled" value="1" <%= config.is_enabled ? 'checked' : '' %>>
+                </div>
+              </div>
+
+              <!-- Bet Limits -->
+              <div class="row g-3 mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-semibold">Min Bet (Golds)</label>
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="ri-coins-line"></i></span>
+                    <input type="number" class="form-control" name="min_bet" value="<%= config.min_bet %>" min="1" required>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-semibold">Max Bet (Golds)</label>
+                  <div class="input-group input-group-merge">
+                    <span class="input-group-text"><i class="ri-coins-line"></i></span>
+                    <input type="number" class="form-control" name="max_bet" value="<%= config.max_bet %>" min="100" required>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Commission Rate -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold">House Commission (%)</label>
+                <div class="input-group input-group-merge">
+                  <span class="input-group-text"><i class="ri-percent-line"></i></span>
+                  <input type="number" step="0.5" class="form-control" name="commission_rate" value="<%= config.commission_rate %>" min="0" max="50" required>
+                </div>
+                <small class="text-muted">Deducted from winning payouts (e.g. 10% commission keeps 10% for the platform).</small>
+              </div>
+
+              <!-- Submit -->
+              <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                  <i class="ri-save-line me-1"></i> Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>

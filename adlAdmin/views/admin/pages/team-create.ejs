@@ -1,0 +1,119 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Add Team Member</h4>
+
+    <a href="/admin/team" class="btn btn-light">
+      Back
+    </a>
+  </div>
+
+
+  <!-- FORM CARD -->
+  <div class="card">
+    <div class="card-body">
+
+      <form method="POST" action="/admin/team/create">
+
+        <div class="row g-3">
+
+          <!-- NAME -->
+          <div class="col-md-6">
+            <label class="form-label">Full Name</label>
+
+            <input
+              type="text"
+              name="name"
+              class="form-control"
+              placeholder="Enter full name"
+              required
+            >
+          </div>
+
+
+          <!-- EMAIL -->
+          <div class="col-md-6">
+            <label class="form-label">Email Address</label>
+
+            <input
+              type="email"
+              name="email"
+              class="form-control"
+              placeholder="Enter email"
+              required
+            >
+          </div>
+
+
+          <!-- PASSWORD -->
+          <div class="col-md-6">
+            <label class="form-label">Password</label>
+
+            <input
+              type="password"
+              name="password"
+              class="form-control"
+              placeholder="Enter password"
+              required
+            >
+          </div>
+
+
+          <!-- ROLE -->
+        <div class="col-md-6">
+          <label class="form-label">Role</label>
+        
+          <select name="role" class="form-select" required>
+        
+            <option value="">Select Role</option>
+        
+            <% if (roles && roles.length) { %>
+        
+              <% roles.forEach(role => { %>
+        
+                <option value="<%= role.role_name %>">
+                  <%= role.role_name %>
+                </option>
+        
+              <% }) %>
+        
+            <% } %>
+        
+          </select>
+        
+        </div>
+
+
+          <!-- STATUS -->
+          <div class="col-md-6">
+            <label class="form-label">Status</label>
+
+            <select name="status" class="form-select">
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+        <div class="mt-4">
+
+          <button type="submit" class="btn btn-primary">
+            Save Team Member
+          </button>
+
+          <a href="/admin/team" class="btn btn-secondary ms-2">
+            Cancel
+          </a>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

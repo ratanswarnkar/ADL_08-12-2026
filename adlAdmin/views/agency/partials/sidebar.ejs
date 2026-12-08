@@ -1,0 +1,46 @@
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+  <div class="app-brand demo">
+    <a href="/agency/dashboard" class="app-brand-link">
+      <span class="app-brand-logo demo">
+        <img src="/admin/assets/img/newadllogo.jpeg" alt="Logo" width="100">
+      </span>
+    </a>
+    <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto d-block d-xl-none">
+      <i class="bx bx-chevron-left bx-sm align-middle"></i>
+    </a>
+  </div>
+  <div class="menu-inner-shadow"></div>
+  <ul class="menu-inner py-1">
+    <!-- Dashboard -->
+    <li class="menu-item <%= activePage === 'dashboard' ? 'active' : '' %>">
+      <a href="/agency/dashboard" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-home-circle"></i>
+        <div>Dashboard</div>
+      </a>
+    </li>
+    <!-- Purchase History -->
+    <li class="menu-item <%= activePage === 'purchase' ? 'active' : '' %>">
+      <a href="/agency/coin-purchases" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-wallet"></i>
+        <div>Purchase History</div>
+      </a>
+    </li>
+
+    <!-- Sales History -->
+    <li class="menu-item <%= activePage === 'sales' ? 'active' : '' %>">
+      <a href="/agency/coin-sales" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-transfer-alt"></i>
+        <div>Sales History</div>
+      </a>
+    </li>
+
+    <!-- Logout -->
+    <li class="menu-item">
+      <a href="/admin/logout" class="menu-link">
+        <i class="menu-icon tf-icons bx bx-log-out"></i>
+        <div>Logout</div>
+      </a>
+    </li>
+
+  </ul>
+</aside>

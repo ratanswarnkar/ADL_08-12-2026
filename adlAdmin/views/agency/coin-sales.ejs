@@ -1,0 +1,473 @@
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet"/>
+
+<style>
+  .agency-sales-shell .hero-card {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: #fff;
+    border: 0;
+    border-radius: 1.1rem;
+    box-shadow: 0 18px 45px rgba(79, 70, 229, 0.18);
+  }
+
+  .agency-sales-shell .hero-card .breadcrumb a,
+  .agency-sales-shell .hero-card .breadcrumb-item.active {
+    color: rgba(255,255,255,0.92);
+  }
+
+  .agency-sales-shell .hero-card .btn {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #fff;
+  }
+
+  .agency-sales-shell .hero-card .btn:hover {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+  }
+
+  .agency-sales-shell .stat-card {
+    border: 0;
+    border-radius: 1rem;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    background: linear-gradient(135deg, #ffffff, #f8faff);
+  }
+
+  .agency-sales-shell .table {
+    border-collapse: separate;
+    border-spacing: 0 0.55rem;
+  }
+
+  .agency-sales-shell .table thead th {
+    background: #111827;
+    color: #fff;
+    border: 0;
+    font-size: 0.9rem;
+  }
+
+  .agency-sales-shell .table tbody tr {
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .agency-sales-shell .table tbody tr:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(79, 70, 229, 0.12);
+  }
+
+  .agency-sales-shell .table td {
+    border: 0;
+    vertical-align: middle;
+  }
+
+  .agency-sales-shell .soft-pill {
+    border-radius: 999px;
+    padding: 0.45rem 0.85rem;
+    background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+    color: #4f46e5;
+    font-weight: 600;
+  }
+
+  .agency-modal .modal-content {
+    border: 0;
+    border-radius: 1.2rem;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  }
+
+  .agency-modal .modal-header {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    color: #fff;
+    padding: 1.15rem 1.3rem;
+  }
+
+  .agency-modal .modal-body {
+    background: linear-gradient(180deg, #fafaff 0%, #ffffff 100%);
+  }
+
+  .agency-modal .step-card {
+    background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%);
+    border: 1px solid rgba(79, 70, 229, 0.12);
+    border-radius: 1rem;
+  }
+
+  .agency-modal .form-control,
+  .agency-modal .input-group-text {
+    border-radius: 0.8rem;
+  }
+
+  .agency-modal .form-control:focus {
+    box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, 0.15);
+    border-color: #7c3aed;
+  }
+
+  .agency-modal .info-box {
+    background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+    border: 1px solid rgba(124, 58, 237, 0.12);
+    border-radius: 1rem;
+  }
+
+  .agency-modal .detail-item {
+    background: #fff;
+    border: 1px solid rgba(79, 70, 229, 0.1);
+    border-radius: 0.8rem;
+    padding: 0.75rem 0.9rem;
+  }
+
+  .agency-modal .detail-item small {
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y agency-sales-shell">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card hero-card">
+        <div class="card-body p-4">
+          <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+            <div>
+              <div class="soft-pill d-inline-flex align-items-center gap-2 mb-3">
+                <i class="bx bx-trending-up"></i>
+                <span>Agency coin transfer</span>
+              </div>
+              <h4 class="fw-bold mb-1">Sales History</h4>
+              <p class="mb-0 opacity-75">Transfer coins securely to users with a refined, in-page experience.</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button type="button" class="btn btn-lg" data-bs-toggle="modal" data-bs-target="#sellCoinModal">
+                <i class="bx bx-transfer-alt me-1"></i>
+                Sell Coin
+              </button>
+              <nav>
+                <ol class="breadcrumb breadcrumb-style1 mb-0">
+                  <li class="breadcrumb-item">
+                    <a href="/agency/dashboard">Dashboard</a>
+                  </li>
+                  <li class="breadcrumb-item active">Sales</li>
+                </ol>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </div>
+
+   
+
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead class="table-dark">
+                <tr>
+                  <th><i class="bx bx-hash me-1"></i>Txn ID</th>
+                  <th><i class="bx bx-user me-1"></i>User Id</th>
+                  <th><i class="bx bx-user me-1"></i>User</th>
+                  <th><i class="bx bx-diamond me-1"></i>Diamonds</th>
+                  <th><i class="bx bx-rupee me-1"></i>INR</th>
+                   <th>Remarks</th>
+                  <th><i class="bx bx-check-circle me-1"></i>Status</th>
+                  <th><i class="bx bx-calendar me-1"></i>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (sales && sales.length > 0) { %>
+                  <% sales.forEach(s => { %>
+                    <tr>
+                      <td><strong>#<%= s.id %></strong></td>
+                      <td><strong>#<%= s.userid %></strong></td>
+                      <td>
+                        <div>
+                          <div class="fw-medium"><%= s.user_name %></div>
+                          <small class="text-muted"><%= s.user_email %></small>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="badge bg-danger fs-6">
+                          <i class="bx bx-minus me-1"></i>
+                          <%= s.gold_amount %>
+                        </span>
+                      </td>
+                      <td>
+                        <% if (s.inr_amount) { %>
+                          <span class="text-success fw-bold">₹ <%= s.inr_amount %></span>
+                        <% } else { %>
+                          <span class="text-muted">N/A</span>
+                        <% } %>
+                      </td>
+                      <td><%= s.remark || 'N/A' %></td>
+                      <td>
+                        <span class="badge bg-<%= s.status === 'success' ? 'success' : 'warning' %> fs-6">
+                          <i class="bx bx-<%= s.status === 'success' ? 'check' : 'time' %> me-1"></i>
+                          <%= s.status %>
+                        </span>
+                      </td>
+                      <td><%= new Date(s.created_at).toLocaleString() %></td>
+                    </tr>
+                  <% }) %>
+                <% } else { %>
+                  <tr>
+                    <td colspan="7" class="text-center py-5">
+                      <i class="bx bx-transfer bx-lg text-muted mb-3"></i>
+                      <h5 class="text-muted">No Sales Records</h5>
+                      <p class="text-muted">Your sales history will appear here once you make transactions.</p>
+                    </td>
+                  </tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade agency-modal" id="sellCoinModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+          <i class="bx bx-transfer-alt me-2"></i>
+          Sell Coin To User
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body p-4">
+        <div id="modalAlert" class="alert d-none" role="alert"></div>
+
+        <div id="lookupStep" class="card border-0 shadow-sm step-card">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <i class="bx bx-search-alt-2 fs-4 text-primary"></i>
+                <h6 class="mb-0">Step 1 · Find a user</h6>
+              </div>
+              <span class="badge bg-white text-primary border">Quick lookup</span>
+            </div>
+            <label class="form-label fw-semibold">User ID</label>
+            <div class="input-group input-group-lg">
+              <span class="input-group-text"><i class="bx bx-user"></i></span>
+              <input id="lookupUserId" type="number" class="form-control" placeholder="Enter User ID" required>
+              <button id="lookupUserBtn" type="button" class="btn btn-primary">Go</button>
+            </div>
+            <p id="lookupHint" class="text-muted small mt-2 mb-0">Enter a User ID to fetch the recipient profile instantly.</p>
+          </div>
+        </div>
+
+        <div id="userPreviewSection" class="d-none mt-4">
+          <div class="card border-0 shadow-sm info-box">
+            <div class="card-body p-4">
+              <div class="d-flex flex-column flex-md-row align-items-md-start gap-3">
+                <div class="position-relative flex-shrink-0">
+                  <img id="userAvatar" src="" alt="User avatar" class="rounded-circle border border-3 border-white shadow" style="width:92px;height:92px;object-fit:cover;">
+                  <span class="position-absolute bottom-0 end-0 badge rounded-pill bg-success">Verified</span>
+                </div>
+                <div class="flex-grow-1">
+                  <div class="d-flex align-items-center gap-2 mb-3">
+                    <h5 id="userName" class="mb-0"></h5>
+                    <span id="userStatusBadge" class="badge bg-success"></span>
+                  </div>
+                  <div class="row g-3">
+                    <div class="col-sm-6 col-lg-4">
+                      <div class="detail-item">
+                        <small class="text-muted">User ID</small>
+                        <span id="userIdText" class="fw-semibold"></span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                      <div class="detail-item">
+                        <small class="text-muted">Username</small>
+                        <span id="userUsernameText" class="fw-semibold"></span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                      <div class="detail-item">
+                        <small class="text-muted">Email</small>
+                        <span id="userEmailText" class="fw-semibold"></span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                      <div class="detail-item">
+                        <small class="text-muted">Phone</small>
+                        <span id="userPhoneText" class="fw-semibold"></span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                      <div class="detail-item">
+                        <small class="text-muted">Current Coin Balance</small>
+                        <span id="userBalanceText" class="fw-semibold"></span>
+                      </div>
+                    </div>
+                    <div class="col-sm-6 col-lg-4">
+                      <div class="detail-item">
+                        <small class="text-muted">Agency</small>
+                        <span id="userAgencyText" class="fw-semibold"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sellFormSection" class="d-none mt-4">
+          <div class="card border-0 shadow-sm step-card">
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+                 
+               </div>
+              <form id="sellCoinForm">
+                <input type="hidden" id="selectedUserId" name="selected_user_id">
+                <div class="row g-3">
+                  <div class="col-12">
+                    <label class="form-label fw-semibold">Enter Diamonds</label>
+                    <div class="input-group">
+                      <span class="input-group-text"><i class="bx bx-diamond"></i></span>
+                      <input type="number" name="gold_amount" class="form-control" placeholder="Enter Diamonds" required>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label fw-semibold">Remarks</label>
+                    <textarea name="remark" class="form-control" rows="3" placeholder="Enter remarks"></textarea>
+                  </div>
+                </div>
+                <p class="text-muted small mt-3 mb-0">Only the diamonds and remarks are required for this transfer.</p>
+
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                  <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bx bx-send me-1"></i>
+                    Submit Sale
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const modalAlert = document.getElementById('modalAlert');
+  const lookupStep = document.getElementById('lookupStep');
+  const userPreviewSection = document.getElementById('userPreviewSection');
+  const sellFormSection = document.getElementById('sellFormSection');
+  const lookupUserBtn = document.getElementById('lookupUserBtn');
+  const lookupUserId = document.getElementById('lookupUserId');
+  const selectedUserId = document.getElementById('selectedUserId');
+  const submitButton = document.querySelector('#sellCoinForm button[type="submit"]');
+
+  function showAlert(type, message) {
+    modalAlert.className = `alert alert-${type} d-block`;
+    modalAlert.textContent = message;
+  }
+
+  function resetModalState() {
+    userPreviewSection.classList.add('d-none');
+    sellFormSection.classList.add('d-none');
+    lookupStep.classList.remove('d-none');
+    selectedUserId.value = '';
+    document.getElementById('sellCoinForm').reset();
+  }
+
+  lookupUserBtn.addEventListener('click', async () => {
+    const userId = lookupUserId.value.trim();
+
+    if (!userId) {
+      showAlert('warning', 'Please enter a User ID.');
+      return;
+    }
+
+    showAlert('info', 'Looking up user details...');
+
+    try {
+      const response = await fetch('/agency/lookup-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        showAlert('danger', result.message || 'Unable to find the user.');
+        return;
+      }
+
+      const user = result.user;
+      document.getElementById('userAvatar').src = user.avatar_url || 'https://via.placeholder.com/84';
+      document.getElementById('userAvatar').alt = user.name;
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userStatusBadge').textContent = user.status_label;
+      document.getElementById('userStatusBadge').className = `badge ${user.status === 1 ? 'bg-success' : 'bg-warning text-dark'}`;
+      document.getElementById('userIdText').textContent = user.userid || user.id;
+      document.getElementById('userUsernameText').textContent = user.username;
+      document.getElementById('userEmailText').textContent = user.email;
+      document.getElementById('userPhoneText').textContent = user.phone;
+      document.getElementById('userBalanceText').textContent = `${user.current_balance} coins`;
+      document.getElementById('userAgencyText').textContent = user.agency_name;
+      selectedUserId.value = user.id;
+
+      userPreviewSection.classList.remove('d-none');
+      sellFormSection.classList.remove('d-none');
+      lookupStep.classList.add('d-none');
+      // showAlert('success', 'User loaded successfully. Fill in the sale details below.');
+    } catch (error) {
+      showAlert('danger', 'Something went wrong while loading the user details.');
+    }
+  });
+
+  document.getElementById('sellCoinForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    if (!selectedUserId.value) {
+      showAlert('warning', 'Please lookup a user before submitting.');
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.innerHTML = '<span class="me-2"><i class="bx bx-loader-alt bx-spin"></i></span>Processing...';
+
+    try {
+      const formData = new FormData(event.target);
+      const payload = Object.fromEntries(formData.entries());
+
+      const response = await fetch('/agency/sell-coin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        showAlert('danger', result.message || 'Unable to complete the sale.');
+        submitButton.disabled = false;
+        submitButton.innerHTML = '<i class="bx bx-send me-1"></i>Submit Sale';
+        return;
+      }
+
+      showAlert('success', result.message || 'Transfer completed successfully.');
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    } catch (error) {
+      showAlert('danger', 'Unable to submit the sale right now.');
+      submitButton.disabled = false;
+      submitButton.innerHTML = '<i class="bx bx-send me-1"></i>Submit Sale';
+    }
+  });
+
+  document.querySelector('#sellCoinModal .btn-close').addEventListener('click', () => {
+    resetModalState();
+    modalAlert.className = 'alert d-none';
+    modalAlert.textContent = '';
+  });
+</script>

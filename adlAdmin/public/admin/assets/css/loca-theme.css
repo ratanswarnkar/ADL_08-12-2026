@@ -1,0 +1,155 @@
+/* ===============================
+   LOCA – GLOBAL THEME OVERRIDES
+   Brand Color: #FFEC29
+   Alpha Variant: #FFEC297B (rgba 0.48)
+================================ */
+
+:root {
+  /* ===============================
+     PRIMARY COLORS
+  ============================== */
+  --bs-primary: #FFEC29;
+  --bs-primary-rgb: 255, 236, 41;
+
+/* Alpha-based variants (ffec297b compatible – LIGHTER) */
+--loca-primary-alpha: rgba(255, 236, 41, 0.36);      /* was 0.48 */
+--loca-primary-alpha-soft: rgba(255, 236, 41, 0.14); /* was 0.18 */
+--loca-primary-alpha-light: rgba(255, 236, 41, 0.06);/* was 0.08 */
+
+  /* Darken for hover/active */
+  --loca-primary-dark: #E6D300;
+
+  /* ===============================
+     LINKS
+  ============================== */
+  --bs-link-color: var(--bs-primary);
+  --bs-link-hover-color: var(--loca-primary-dark);
+
+  /* ===============================
+     FOCUS / RING
+  ============================== */
+  --bs-focus-ring-color: rgba(255, 236, 41, 0.35);
+}
+
+/* ===============================
+   BUTTONS
+================================ */
+.btn-primary {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--loca-primary-dark);
+  border-color: var(--loca-primary-dark);
+  color: #0f172a;
+}
+
+.btn-primary:active {
+  background-color: var(--loca-primary-dark);
+  border-color: var(--loca-primary-dark);
+  box-shadow: 0 0 0 0.15rem var(--bs-focus-ring-color);
+}
+
+/* ===============================
+   SIDEBAR ACTIVE / OPEN STATE
+================================ */
+.menu-item.active > .menu-link,
+.menu-item.open > .menu-link {
+  background-color: var(--loca-primary-alpha) !important;
+  color: var(--bs-primary) !important;
+}
+
+.menu-item.active > .menu-link i,
+.menu-item.open > .menu-link i {
+  color: var(--bs-primary) !important;
+}
+
+/* ===============================
+   SUBMENU ACTIVE ITEM
+================================ */
+.menu-sub .menu-item.active > .menu-link {
+  background-color: var(--loca-primary-alpha-soft) !important;
+  color: var(--bs-primary) !important;
+}
+
+/* ===============================
+   BADGES
+================================ */
+.badge.bg-primary {
+  background-color: var(--bs-primary) !important;
+  color: #0f172a;
+}
+
+/* ===============================
+   TABLE HOVER / ACTIVE ROW
+================================ */
+.table-hover tbody tr:hover {
+  background-color: var(--loca-primary-alpha-light);
+}
+
+/* ===============================
+   FORM INPUTS
+================================ */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--bs-primary);
+  box-shadow: 0 0 0 0.15rem var(--bs-focus-ring-color);
+}
+
+/* ===============================
+   DROPDOWN / LIST HOVER
+================================ */
+.dropdown-item.active,
+.dropdown-item:active {
+  background-color: var(--loca-primary-alpha);
+  color: #0f172a;
+}
+
+/* ===============================
+   PAGINATION
+================================ */
+.page-item.active .page-link {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: #0f172a;
+}
+
+.page-link:hover {
+  background-color: var(--loca-primary-alpha-soft);
+  color: var(--bs-primary);
+}
+
+/* ===============================
+   SIDEBAR ACTIVE TEXT VISIBILITY FIX
+   (ffec297b compatible)
+================================ */
+
+/* Parent active / open item */
+.menu-item.active > .menu-link,
+.menu-item.open > .menu-link {
+  background-color: var(--loca-primary-alpha) !important;
+  color: #0f172a !important; /* FORCE readable text */
+  font-weight: 600;
+}
+
+/* Icons inside active item */
+.menu-item.active > .menu-link i,
+.menu-item.open > .menu-link i {
+  color: #0f172a !important;
+}
+
+/* Submenu active item */
+.menu-sub .menu-item.active > .menu-link {
+  background-color: var(--loca-primary-alpha-soft) !important;
+  color: #0f172a !important;
+  font-weight: 600;
+}
+
+/* Hover state (keep readable) */
+.menu-link:hover {
+  color: #0f172a !important;
+}

@@ -1,0 +1,97 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+<!-- HEADER -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+<h4 class="fw-bold mb-0">Family EXP Logs</h4>
+
+</div>
+
+
+<!-- TABLE -->
+
+<div class="card">
+
+<div class="table-responsive">
+
+<table class="table table-hover align-middle text-center">
+
+<thead class="table-light">
+
+<tr>
+
+<th>#</th>
+<th>Family</th>
+<th>Sender</th>
+<th>Receiver</th>
+<th>Gift Coin</th>
+<th>EXP</th>
+<th>Date</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+<% if(!logs || logs.length === 0){ %>
+
+<tr>
+<td colspan="7">No logs found</td>
+</tr>
+
+<% } else { %>
+
+<% logs.forEach((log,index)=>{ %>
+
+<tr>
+
+<td>
+<%= (pagination.page - 1) * pagination.limit + index + 1 %>
+</td>
+
+<td>
+<strong><%= log.family_name %></strong>
+</td>
+
+<td>
+<%= log.sender_name || '-' %>
+</td>
+
+<td>
+<%= log.receiver_name || '-' %>
+</td>
+
+<td>
+<span class="badge bg-warning">
+<%= log.gift_coin %>
+</span>
+</td>
+
+<td>
+<span class="badge bg-success">
++<%= log.exp_points %>
+</span>
+</td>
+
+<td>
+<%= log.created_at.toISOString().slice(0,10) %>
+</td>
+
+</tr>
+
+<% }) %>
+
+<% } %>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>

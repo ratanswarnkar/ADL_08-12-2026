@@ -1,0 +1,114 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold py-1 mb-1">🔍 User Bets Inspection & Audit</h4>
+      <p class="text-muted mb-0">Inspect individual user bets across live games with transaction audit data.</p>
+    </div>
+    <div>
+      <a href="/admin/games/rounds" class="btn btn-outline-secondary">
+        <i class="ri-arrow-left-line me-1"></i> Back to Rounds
+      </a>
+    </div>
+  </div>
+
+  <!-- Search Filter Card -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form action="/admin/games/bets" method="GET" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Filter by User ID</label>
+          <input type="number" class="form-control" name="user_id" value="<%= searchUserId || '' %>" placeholder="e.g. 1024">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label fw-semibold">Filter by Round Number</label>
+          <input type="text" class="form-control" name="round_number" value="<%= searchRound || '' %>" placeholder="e.g. CG_179273...">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button type="submit" class="btn btn-primary flex-grow-1">
+            <i class="ri-search-line me-1"></i> Search
+          </button>
+          <a href="/admin/games/bets" class="btn btn-outline-secondary">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bets Table Card -->
+  <div class="card">
+    <div class="table-responsive text-nowrap">
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Bet ID</th>
+            <th>User</th>
+            <th>Game</th>
+            <th>Round #</th>
+            <th>Target</th>
+            <th>Bet (Golds)</th>
+            <th>Payout (Golds)</th>
+            <th>Status</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody class="table-border-bottom-0">
+          <% if (bets && bets.length > 0) { %>
+            <% bets.forEach(b => { %>
+              <tr>
+                <td class="font-monospace text-muted">#<%= b.id %></td>
+                <td>
+                  <div class="d-flex flex-column">
+                    <span class="fw-bold"><%= b.user_name || 'User #' + b.user_id %></span>
+                    <small class="text-muted">ID: <%= b.user_id %></small>
+                  </div>
+                </td>
+                <td>
+                  <span class="badge bg-label-info text-uppercase"><%= b.game_type %></span>
+                </td>
+                <td>
+                  <span class="font-monospace text-primary"><%= b.round_number %></span>
+                </td>
+                <td>
+                  <span class="badge bg-label-dark">
+                    <%= b.game_type === 'card_game' ? 'Seat ' + b.bet_target : 'Slot ' + b.bet_target %>
+                  </span>
+                </td>
+                <td class="fw-semibold text-warning"><%= Number(b.bet_amount).toLocaleString() %></td>
+                <td class="fw-semibold text-info"><%= Number(b.payout_amount || 0).toLocaleString() %></td>
+                <td>
+                  <span class="badge <%= b.status === 'won' ? 'bg-success' : (b.status === 'lost' ? 'bg-danger' : (b.status === 'pending' ? 'bg-warning' : 'bg-secondary')) %>">
+                    <%= b.status.toUpperCase() %>
+                  </span>
+                </td>
+                <td class="text-muted"><%= new Date(b.created_at).toLocaleString() %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="9" class="text-center py-4 text-muted">No bets found matching criteria.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <% if (totalPages > 1) { %>
+      <div class="card-footer d-flex justify-content-between align-items-center">
+        <small class="text-muted">Showing page <%= currentPage %> of <%= totalPages %> (Total <%= totalCount %> bets)</small>
+        <ul class="pagination pagination-sm mb-0">
+          <% if (currentPage > 1) { %>
+            <li class="page-item"><a class="page-link" href="/admin/games/bets?page=<%= currentPage - 1 %><%= searchUserId ? '&user_id=' + searchUserId : '' %><%= searchRound ? '&round_number=' + searchRound : '' %>">Prev</a></li>
+          <% } %>
+          <% for (let p = Math.max(1, currentPage - 2); p <= Math.min(totalPages, currentPage + 2); p++) { %>
+            <li class="page-item <%= p === currentPage ? 'active' : '' %>">
+              <a class="page-link" href="/admin/games/bets?page=<%= p %><%= searchUserId ? '&user_id=' + searchUserId : '' %><%= searchRound ? '&round_number=' + searchRound : '' %>"><%= p %></a>
+            </li>
+          <% } %>
+          <% if (currentPage < totalPages) { %>
+            <li class="page-item"><a class="page-link" href="/admin/games/bets?page=<%= currentPage + 1 %><%= searchUserId ? '&user_id=' + searchUserId : '' %><%= searchRound ? '&round_number=' + searchRound : '' %>">Next</a></li>
+          <% } %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+</div>

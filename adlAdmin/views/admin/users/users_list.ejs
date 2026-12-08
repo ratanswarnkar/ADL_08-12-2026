@@ -1,0 +1,985 @@
+
+<style>
+.table td {
+  vertical-align: middle;
+}
+
+.table-warning {
+  opacity: 0.7;
+}
+
+.nav-tabs .nav-link {
+  cursor: pointer;
+}
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Users</h4>
+  </div>
+
+
+  <!-- USER TABS -->
+  <div class="mb-4">
+    <ul class="nav nav-tabs">
+
+      <!-- ALL USERS -->
+      <li class="nav-item">
+        <a
+          class="nav-link <%= !query?.blocked ? 'active' : '' %>"
+          href="/admin/users">
+          All Users
+        </a>
+      </li>
+
+      <!-- BLOCKED USERS -->
+      <li class="nav-item">
+        <a
+          class="nav-link <%= query?.blocked == '1' ? 'active' : '' %>"
+          href="/admin/users?blocked=1">
+          Blocked Users
+        </a>
+      </li>
+       <li class="nav-item">
+        <a
+          class="nav-link <%= query?.is_deleted == '1' ? 'active' : '' %>"
+          href="/admin/users?is_deleted=1">
+          Deleted Users
+        </a>
+      </li>
+
+    </ul>
+  </div>
+
+
+  <!-- FILTER -->
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <form method="GET" action="/admin/users">
+
+        <!-- Keep blocked tab active after applying filters -->
+        <input
+          type="hidden"
+          name="blocked"
+          value="<%= query?.blocked || '' %>"
+        >
+
+        <div class="row g-3">
+
+          <!-- USER ID -->
+          <div class="col-md-2">
+            <label class="form-label">User ID</label>
+
+            <input
+              type="number"
+              name="id"
+              class="form-control"
+              value="<%= query?.id || '' %>"
+            >
+          </div>
+
+
+          <!-- NAME -->
+          <div class="col-md-2">
+            <label class="form-label">Name</label>
+
+            <input
+              type="text"
+              name="name"
+              class="form-control"
+              value="<%= query?.name || '' %>"
+            >
+          </div>
+
+
+          <!-- EMAIL -->
+          <div class="col-md-2">
+            <label class="form-label">Email</label>
+
+            <input
+              type="text"
+              name="email"
+              class="form-control"
+              value="<%= query?.email || '' %>"
+            >
+          </div>
+
+
+          <!-- PHONE -->
+          <div class="col-md-2">
+            <label class="form-label">Phone</label>
+
+            <input
+              type="text"
+              name="phone"
+              class="form-control"
+              value="<%= query?.phone || '' %>"
+            >
+          </div>
+
+
+          <!-- BUTTONS -->
+          <div class="col-md-12">
+
+            <button
+              type="submit"
+              class="btn btn-primary">
+              Apply
+            </button>
+
+            <a
+              href="<%= query?.blocked == '1'
+                ? '/admin/users?blocked=1'
+                : '/admin/users'
+              %>"
+              class="btn btn-light ms-1">
+              Reset
+            </a>
+
+          </div>
+
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+
+  <!-- LIMIT + SEARCH -->
+
+  <form
+    method="GET"
+    action="/admin/users"
+    class="mb-3">
+
+    <!-- Reset page when limit/search changes -->
+    <input
+      type="hidden"
+      name="page"
+      value="1"
+    >
+
+
+    <!-- Preserve existing filters -->
+    <% Object.keys(query || {}).forEach(k => {
+
+      if (!["limit", "search", "page"].includes(k)) { %>
+
+        <input
+          type="hidden"
+          name="<%= k %>"
+          value="<%= query[k] %>"
+        >
+
+    <% }}); %>
+
+
+    <div class="d-flex justify-content-between align-items-center">
+
+      <!-- LIMIT -->
+
+      <div style="width:120px;">
+
+        <select
+          name="limit"
+          class="form-select"
+          onchange="this.form.submit()">
+
+          <% [10,25,50,100].forEach(size => { %>
+
+            <option
+              value="<%= size %>"
+              <%= Number(query?.limit || pagination.limit) === size
+                ? "selected"
+                : ""
+              %>>
+
+              <%= size %>
+
+            </option>
+
+          <% }) %>
+
+        </select>
+
+      </div>
+
+
+      <!-- SEARCH -->
+
+      <div style="width:320px;">
+
+        <input
+          type="search"
+          name="search"
+          class="form-control"
+          placeholder="Search name / email / phone"
+          value="<%= query?.search || '' %>"
+        >
+
+      </div>
+
+    </div>
+
+  </form>
+
+
+  <!-- TABLE -->
+
+  <div class="card">
+
+    <div class="table-responsive">
+
+      <table
+        class="table table-hover align-middle"
+        style="width:1500px;">
+
+        <thead class="table-light text-center">
+
+          <tr>
+
+            <th>#</th>
+            <th>Image</th>
+            <th>UserId</th>
+             <th>Name</th>
+            <th>Email</th>
+            <th>Mobile</th>
+            <th>Gender</th>
+            <th>DOB</th>
+            <th>Age</th>
+            <th>Registered</th>
+            <th>Coin Seller</th>
+            <th>Status</th>
+            <th>Action</th>
+
+          </tr>
+
+        </thead>
+
+
+        <tbody>
+
+          <% if (!users || users.length === 0) { %>
+
+            <tr>
+
+              <td
+                colspan="14"
+                class="text-center text-muted py-4">
+
+                No users found
+
+              </td>
+
+            </tr>
+
+          <% } else { %>
+
+
+            <% users.forEach((user,index) => {
+
+              let age = "-";
+
+              if (user.dob) {
+
+                const birth = new Date(user.dob);
+                const today = new Date();
+
+                age =
+                  today.getFullYear() -
+                  birth.getFullYear();
+
+                const m =
+                  today.getMonth() -
+                  birth.getMonth();
+
+                if (
+                  m < 0 ||
+                  (
+                    m === 0 &&
+                    today.getDate() < birth.getDate()
+                  )
+                ) {
+                  age--;
+                }
+
+              }
+
+            %>
+
+
+            <!-- USER ROW -->
+
+            <tr
+              class="<%= user.is_deleted == 1
+                ? 'table-warning text-center'
+                : 'text-center'
+              %>">
+
+
+              <!-- SERIAL NUMBER -->
+
+              <td>
+
+                <%= (pagination.page - 1) *
+                    pagination.limit +
+                    index +
+                    1 %>
+
+              </td>
+
+
+              <!-- IMAGE -->
+
+              <td>
+
+                <img
+                  src="<%= user.avatar_url ||
+                    '/assets/img/default-user.png'
+                  %>"
+                  width="40"
+                  height="40"
+                  class="rounded-circle border"
+                >
+
+              </td>
+
+
+              <!-- USER ID -->
+
+              <td>
+
+                <a
+                  href="/admin/users/<%= user.id %>">
+
+                  <strong>
+                    <%= user.userid || "-" %>
+                  </strong>
+
+                </a>
+
+              </td>
+
+
+              <!-- PASSWORD -->
+
+               
+
+
+              <!-- NAME -->
+
+              <td>
+
+                <a
+                  href="/admin/users/<%= user.id %>">
+
+                  <strong>
+                    <%= user.name || "-" %>
+                  </strong>
+
+                </a>
+
+              </td>
+
+
+              <!-- EMAIL -->
+
+              <td>
+                <%= user.email || "-" %>
+              </td>
+
+
+              <!-- MOBILE -->
+
+              <td>
+                <%= user.phone || "-" %>
+              </td>
+
+
+              <!-- GENDER -->
+
+              <td>
+
+                <% if (user.gender === "male") { %>
+
+                  <span class="badge bg-primary">
+                    Male
+                  </span>
+
+                <% } else if (user.gender === "female") { %>
+
+                  <span class="badge bg-danger">
+                    Female
+                  </span>
+
+                <% } else { %>
+
+                  <span class="badge bg-secondary">
+                    Other
+                  </span>
+
+                <% } %>
+
+              </td>
+
+
+              <!-- DOB -->
+
+              <td>
+
+                <%= user.dob
+                  ? new Date(user.dob)
+                      .toISOString()
+                      .slice(0,10)
+                  : "-"
+                %>
+
+              </td>
+
+
+              <!-- AGE -->
+
+              <td>
+                <%= age %>
+              </td>
+
+
+              <!-- REGISTERED -->
+
+              <td>
+
+                <%= user.created_at
+                  ? new Date(user.created_at)
+                      .toISOString()
+                      .slice(0,10)
+                  : "-"
+                %>
+
+              </td>
+
+
+              <!-- COIN SELLER -->
+
+              <td>
+
+                <div
+                  class="form-check form-switch d-flex justify-content-center">
+
+                  <input
+                    class="form-check-input coin-seller-toggle"
+                    type="checkbox"
+                    data-id="<%= user.id %>"
+                    <%= user.is_allow_coin_seller == 1
+                      ? "checked"
+                      : ""
+                    %>
+                  >
+
+                </div>
+
+              </td>
+
+
+              <!-- STATUS -->
+
+              <td>
+
+                <% if (user.is_deleted == 1) { %>
+
+                  <span class="badge bg-warning">
+                    Deleted
+                  </span>
+
+                <% } else if (user.status == 1) { %>
+
+                  <span class="badge bg-success">
+                    Active
+                  </span>
+
+                <% } else { %>
+
+                  <span class="badge bg-danger">
+                    Blocked
+                  </span>
+
+                <% } %>
+
+              </td>
+
+
+              <!-- ACTION -->
+
+              <td>
+
+                <a
+                  href="/admin/users/<%= user.id %>"
+                  class="btn btn-sm btn-primary">
+
+                  View
+
+                </a>
+
+
+                <% if (user.is_deleted == 1) { %>
+
+                  <button
+                    class="btn btn-sm btn-success"
+                    onclick="restoreUser(<%= user.id %>)">
+
+                    Restore
+
+                  </button>
+
+                <% } else { %>
+
+                  <button
+                    class="btn btn-sm btn-danger"
+                    onclick="deleteUser(<%= user.id %>)">
+
+                    Delete
+
+                  </button>
+
+                <% } %>
+
+              </td>
+
+            </tr>
+
+            <% }) %>
+
+          <% } %>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </div>
+
+
+  <!-- PAGINATION -->
+
+  <% if (pagination.total > pagination.limit) { %>
+
+    <%
+      const totalPages =
+        Math.ceil(
+          pagination.total /
+          pagination.limit
+        );
+
+      const current = pagination.page;
+
+      const startPage =
+        Math.max(1, current - 2);
+
+      const endPage =
+        Math.min(
+          totalPages,
+          current + 2
+        );
+    %>
+
+
+    <div
+      class="d-flex justify-content-between align-items-center mt-3">
+
+
+      <!-- PAGINATION INFO -->
+
+      <div class="text-muted">
+
+        Page
+        <%= current %>
+        of
+        <%= totalPages %>
+
+        (Total:
+        <%= pagination.total %>)
+
+      </div>
+
+
+      <!-- PAGINATION -->
+
+      <nav>
+
+        <ul class="pagination mb-0">
+
+
+          <!-- PREVIOUS -->
+
+          <li
+            class="page-item
+              <%= current === 1 ? 'disabled' : '' %>">
+
+            <a
+              class="page-link"
+              href="?<%= new URLSearchParams({
+                ...query,
+                page: current - 1
+              }).toString() %>">
+
+              Previous
+
+            </a>
+
+          </li>
+
+
+          <!-- PAGE NUMBERS -->
+
+          <% for (
+            let i = startPage;
+            i <= endPage;
+            i++
+          ) { %>
+
+            <li
+              class="page-item
+                <%= i === current ? 'active' : '' %>">
+
+              <a
+                class="page-link"
+                href="?<%= new URLSearchParams({
+                  ...query,
+                  page: i
+                }).toString() %>">
+
+                <%= i %>
+
+              </a>
+
+            </li>
+
+          <% } %>
+
+
+          <!-- NEXT -->
+
+          <li
+            class="page-item
+              <%= current === totalPages
+                ? 'disabled'
+                : ''
+              %>">
+
+            <a
+              class="page-link"
+              href="?<%= new URLSearchParams({
+                ...query,
+                page: current + 1
+              }).toString() %>">
+
+              Next
+
+            </a>
+
+          </li>
+
+        </ul>
+
+      </nav>
+
+    </div>
+
+  <% } %>
+
+</div>
+
+
+<!-- SWEET ALERT -->
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+<script>
+
+async function deleteUser(userId) {
+
+  const result = await Swal.fire({
+
+    title: "Delete User",
+
+    text: "Choose delete type",
+
+    icon: "warning",
+
+    showDenyButton: true,
+
+    showCancelButton: true,
+
+    confirmButtonText: "Temporary Delete",
+
+    denyButtonText: "Permanent Delete"
+
+  });
+
+
+  if (result.isConfirmed) {
+
+    deleteUserRequest(
+      userId,
+      "temporary"
+    );
+
+  }
+  else if (result.isDenied) {
+
+    deleteUserRequest(
+      userId,
+      "permanent"
+    );
+
+  }
+
+}
+
+
+async function deleteUserRequest(
+  userId,
+  type
+) {
+
+  try {
+
+    const res = await fetch(
+      `/admin/users/delete/${userId}`,
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+          delete_type: type
+        })
+      }
+    );
+
+
+    const data = await res.json();
+
+
+    if (data.success) {
+
+      Swal.fire(
+        "Success",
+        "User Deleted",
+        "success"
+      );
+
+
+      setTimeout(
+        () => location.reload(),
+        1500
+      );
+
+    }
+    else {
+
+      Swal.fire(
+        "Error",
+        data.message || "Delete failed",
+        "error"
+      );
+
+    }
+
+  }
+  catch (err) {
+
+    Swal.fire(
+      "Error",
+      "Something went wrong",
+      "error"
+    );
+
+  }
+
+}
+
+
+async function restoreUser(userId) {
+
+  const confirm = await Swal.fire({
+
+    title: "Restore User?",
+
+    icon: "question",
+
+    showCancelButton: true,
+
+    confirmButtonText: "Yes Restore"
+
+  });
+
+
+  if (!confirm.isConfirmed) {
+    return;
+  }
+
+
+  try {
+
+    const res = await fetch(
+      `/admin/users/restore/${userId}`,
+      {
+        method: "POST"
+      }
+    );
+
+
+    const data = await res.json();
+
+
+    if (data.success) {
+
+      Swal.fire(
+        "Restored",
+        "User Restored",
+        "success"
+      );
+
+
+      setTimeout(
+        () => location.reload(),
+        1500
+      );
+
+    }
+    else {
+
+      Swal.fire(
+        "Error",
+        data.message || "Restore failed",
+        "error"
+      );
+
+    }
+
+  }
+  catch (err) {
+
+    Swal.fire(
+      "Error",
+      "Something went wrong",
+      "error"
+    );
+
+  }
+
+}
+
+</script>
+
+
+<!-- COIN SELLER TOGGLE -->
+
+<script>
+
+document
+  .querySelectorAll(".coin-seller-toggle")
+  .forEach(toggle => {
+
+    toggle.addEventListener(
+      "change",
+      async function () {
+
+        const userId =
+          this.getAttribute("data-id");
+
+        const status =
+          this.checked ? 1 : 0;
+
+
+        try {
+
+          const res = await fetch(
+            "/admin/users/toggle-coin-seller",
+            {
+
+              method: "POST",
+
+              headers: {
+                "Content-Type":
+                  "application/json"
+              },
+
+              body: JSON.stringify({
+                user_id: userId,
+                status: status
+              })
+
+            }
+          );
+
+
+          const data =
+            await res.json();
+
+
+          if (data.status) {
+
+            Swal.fire({
+
+              toast: true,
+
+              position: "top-end",
+
+              icon: "success",
+
+              title: data.message,
+
+              showConfirmButton: false,
+
+              timer: 1500
+
+            });
+
+          }
+          else {
+
+            Swal.fire(
+              "Error",
+              data.message ||
+                "Update failed",
+              "error"
+            );
+
+
+            // Revert toggle
+            this.checked =
+              !this.checked;
+
+          }
+
+        }
+        catch (err) {
+
+          Swal.fire(
+            "Error",
+            "Something went wrong",
+            "error"
+          );
+
+
+          // Revert toggle
+          this.checked =
+            !this.checked;
+
+        }
+
+      }
+    );
+
+  });
+
+</script>

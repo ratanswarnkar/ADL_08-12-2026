@@ -1,0 +1,149 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Diamond Transactions</h4>
+  </div>
+<form method="GET" action="/admin/diamonds/transactions">
+  <input type="hidden" name="page" value="1">
+
+  <div class="row g-3">
+
+    <div class="col-md-3">
+      <label class="form-label">User Name</label>
+      <input type="text" name="search" class="form-control"
+        value="<%= query?.search || '' %>">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Type</label>
+      <select name="type" class="form-select">
+        <option value="">All</option>
+        <option value="credit" <%= query?.type === "credit" ? "selected" : "" %>>Credit</option>
+        <option value="debit"  <%= query?.type === "debit" ? "selected" : "" %>>Debit</option>
+      </select>
+    </div>
+
+    <div class="col-md-4 align-self-end">
+      <button class="btn btn-primary">Apply</button>
+      <a href="/admin/diamonds/transactions" class="btn btn-light ms-1">Reset</a>
+    </div>
+
+  </div>
+</form><br>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light text-center">
+          <tr>
+            <th>ID</th>
+            <th>User Name</th>
+            <th>Type</th>
+            <th>Diamonds</th>
+            <th>Reason</th>
+            <th>Reference</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+<tbody>
+<% if (!transactions || transactions.length === 0) { %>
+  <tr>
+    <td colspan="7" class="text-center text-muted">
+      No transactions found
+    </td>
+  </tr>
+<% } else { %>
+  <% transactions.forEach((row, index) => { %>
+    <tr class="text-center">
+
+      <td>
+        <%= (pagination.page - 1) * pagination.limit + index + 1 %>
+      </td>
+
+      <td>
+        <%= row.user_name || "Deleted User" %>
+      </td>
+
+      <td>
+        <span class="badge <%= row.type === 'credit' ? 'bg-success' : 'bg-danger' %>">
+          <%= row.type %>
+        </span>
+      </td>
+
+      <td><%= row.diamonds %></td>
+
+      <td><%= row.reason || "-" %></td>
+
+      <td>
+        <%= row.reference_type ? `${row.reference_type} #${row.reference_id}` : "-" %>
+      </td>
+
+      <td>
+        <%= new Date(row.created_at).toISOString().slice(0,10) %>
+      </td>
+
+    </tr>
+  <% }) %>
+<% } %>
+</tbody>
+
+      </table>
+      <% if (pagination.total > pagination.limit) { %>
+
+  <%
+    const totalPages = Math.ceil(pagination.total / pagination.limit);
+    const current = pagination.page;
+
+    // show 5 pages max
+    const startPage = Math.max(1, current - 2);
+    const endPage   = Math.min(totalPages, current + 2);
+  %>
+
+  <div class="d-flex justify-content-between align-items-center mt-3">
+
+    <div class="text-muted">
+      Page <%= current %> of <%= totalPages %> (Total: <%= pagination.total %>)
+    </div>
+
+    <nav>
+      <ul class="pagination mb-0">
+
+        <!-- PREVIOUS -->
+        <li class="page-item <%= current === 1 ? 'disabled' : '' %>">
+          <a class="page-link"
+             href="?<%= new URLSearchParams({ ...query, page: current - 1 }).toString() %>">
+            Previous
+          </a>
+        </li>
+
+        <!-- PAGE NUMBERS -->
+        <% for (let i = startPage; i <= endPage; i++) { %>
+          <li class="page-item <%= i === current ? 'active' : '' %>">
+            <a class="page-link"
+               href="?<%= new URLSearchParams({ ...query, page: i }).toString() %>">
+              <%= i %>
+            </a>
+          </li>
+        <% } %>
+
+        <!-- NEXT -->
+        <li class="page-item <%= current === totalPages ? 'disabled' : '' %>">
+          <a class="page-link"
+             href="?<%= new URLSearchParams({ ...query, page: current + 1 }).toString() %>">
+            Next
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+  </div>
+
+<% } %>
+
+    </div>
+  </div>
+
+</div>

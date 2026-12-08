@@ -1,0 +1,113 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Update VIP Level</h4>
+    <a href="/admin/vip-levels" class="btn btn-light">Back</a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form method="POST"
+            action="/admin/vip-level-update/<%= vip.id %>"
+            enctype="multipart/form-data">
+
+        <div class="row g-3">
+
+          <!-- Level Name -->
+          <div class="col-md-4">
+            <label class="form-label">Level Name</label>
+            <input type="text"
+                   name="level_name"
+                   class="form-control"
+                   value="<%= vip.level_name %>"
+                   required>
+          </div>
+
+          <!-- Validity -->
+          <div class="col-md-4">
+            <label class="form-label">Validity</label>
+            <input type="number"
+                   name="validity"
+                   class="form-control"
+                   value="<%= vip.validity %>"
+                   required>
+          </div>
+
+          <!-- Validity Type -->
+          <div class="col-md-4">
+            <label class="form-label">Validity Type</label>
+            <select name="validity_type"
+                    class="form-select"
+                    required>
+              <option value="">Select</option>
+              <option value="days" 
+              <%= vip.validity_type == 'days' ? 'selected' : '' %>>Days</option>
+              <option value="months"
+              <%= vip.validity_type == 'months' ? 'selected' : '' %>>Months</option>
+              <option value="years"
+              <%= vip.validity_type == 'years' ? 'selected' : '' %>>Years</option>
+            </select>
+          </div>
+          <!-- Amount -->
+          <div class="col-md-4">
+            <label class="form-label">Amount</label>
+            <input type="number"
+                   name="amount"
+                   class="form-control"
+                   value="<%= vip.amount %>"
+                   required>
+          </div>
+          <!-- Level Image -->
+          <div class="col-md-4">
+            <label class="form-label">Level Image</label>
+            <input type="file"
+                   name="level_image"
+                   class="form-control"
+                   accept="image/*,.svga">
+            <% if(vip.level_image){ %>
+              <div class="mt-2">
+                <img src="<%= vip.level_image %>" width="60">
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Level Background -->
+          <div class="col-md-4">
+            <label class="form-label">Level Background</label>
+            <input type="file"
+                   name="level_bg"
+                   class="form-control"
+                   accept="image/*">
+
+            <% if(vip.level_bg){ %>
+              <div class="mt-2">
+                <img src="<%= vip.level_bg %>" width="60">
+              </div>
+            <% } %>
+          </div>
+
+          <!-- Privileges -->
+          <div class="col-md-12">
+            <label class="form-label">Available Privileges (JSON)</label>
+
+            <textarea name="availble_privillages"
+                      class="form-control"
+                      rows="4"
+                      required><%= vip.availble_privillages %></textarea>
+          </div>
+
+        </div>
+
+        <div class="mt-4">
+          <button class="btn btn-primary">Update VIP Level</button>
+          <a href="/admin/vip-levels"
+             class="btn btn-secondary ms-2">Cancel</a>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

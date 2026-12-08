@@ -1,0 +1,215 @@
+<% if (!room) { %>
+  <div class="alert alert-danger m-4">
+    Room data not found.
+  </div>
+  <% return; %>
+<% } %>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- PAGE HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">
+      <span class="text-muted fw-light">Rooms /</span> Room Details
+    </h4>
+    <a href="/admin/rooms" class="btn btn-outline-secondary btn-sm">
+      ← Back to Rooms
+    </a>
+  </div>
+
+  <!-- ROOM OVERVIEW -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row g-4">
+
+        <div class="col-md-8">
+          <h5 class="mb-1"><%= room.title %></h5>
+          <small class="text-muted">Room Code: <%= room.room_code %></small>
+        </div>
+
+        <div class="col-md-4 text-end">
+          <span class="badge bg-<%= room.status === 'live' ? 'success' : 'secondary' %>">
+            <%= room.status.toUpperCase() %>
+          </span>
+        </div>
+
+        <div class="col-md-3">
+          <small class="text-muted">Host ID</small>
+          <div class="fw-semibold"><%= room.host_id %></div>
+        </div>
+
+        <div class="col-md-3">
+          <small class="text-muted">Room Type</small>
+          <div class="fw-semibold"><%= room.room_type %></div>
+        </div>
+
+        <div class="col-md-3">
+          <small class="text-muted">Theme</small>
+          <div class="fw-semibold"><%= room.theme_name %></div>
+        </div>
+
+        <div class="col-md-3">
+          <small class="text-muted">Topic</small>
+          <div class="fw-semibold text-capitalize"><%= room.roomTopicId %></div>
+        </div>
+
+        <div class="col-md-3">
+          <small class="text-muted">Language</small>
+          <div class="fw-semibold"><%= room.language %></div>
+        </div>
+
+        <div class="col-md-3">
+          <small class="text-muted">Max Users</small>
+          <div class="fw-semibold"><%= room.max_users %></div>
+        </div>
+
+        <div class="col-md-3">
+          <small class="text-muted">Queue Mode</small>
+          <div class="fw-semibold"><%= room.is_queue_mode ? 'Enabled' : 'Disabled' %></div>
+        </div>
+
+        <div class="col-md-3">
+          <small class="text-muted">Group Chat</small>
+          <div class="fw-semibold"><%= room.is_grp_chat_allowed ? 'Allowed' : 'Disabled' %></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link active" data-tab="members" href="#">Members</a></li>
+    <li class="nav-item"><a class="nav-link" data-tab="messages" href="#">Messages</a></li>
+    <li class="nav-item"><a class="nav-link" data-tab="media" href="#">Media</a></li>
+    <li class="nav-item"><a class="nav-link" data-tab="music" href="#">Music</a></li>
+    <li class="nav-item"><a class="nav-link" data-tab="actions" href="#">Actions</a></li>
+    <li class="nav-item"><a class="nav-link" data-tab="reports" href="#">Reports</a></li>
+  </ul>
+
+  <!-- SEARCH + TABLE + PAGINATION -->
+  <div class="card">
+    <div class="card-body">
+
+      <!-- SEARCH -->
+      <div class="row g-2 mb-3">
+        <div class="col-md-4">
+          <input id="searchInput" class="form-control" placeholder="Search...">
+        </div>
+        <div class="col-md-3">
+          <select id="searchType" class="form-select">
+            <option value="contains">Contains</option>
+            <option value="starts">Starts With</option>
+            <option value="equals">Exact Match</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button id="searchBtn" class="btn btn-primary w-100">Search</button>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div id="tableContainer" class="table-responsive">
+        <div class="text-muted">Loading...</div>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="d-flex justify-content-between align-items-center mt-3">
+        <div id="pageInfo" class="text-muted"></div>
+        <div>
+          <button id="prevBtn" class="btn btn-sm btn-outline-secondary">Prev</button>
+          <button id="nextBtn" class="btn btn-sm btn-outline-secondary">Next</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+const roomId = "<%= room.id %>";
+let activeTab = "members";
+let currentPage = 1;
+
+const qs = id => document.getElementById(id);
+
+function loadTab(tab, page = 1) {
+  activeTab = tab;
+  currentPage = page;
+
+  const search = qs("searchInput").value || "";
+  const searchType = qs("searchType").value || "contains";
+
+  qs("tableContainer").innerHTML =
+    `<div class="text-muted">Loading ${tab}...</div>`;
+
+  fetch(`/admin/rooms/${roomId}/${tab}?page=${page}&limit=20&search=${encodeURIComponent(search)}&searchType=${searchType}`)
+    .then(res => res.json())
+    .then(res => {
+      renderTable(res.data || []);
+      renderPagination(res.meta || null);
+    })
+    .catch(() => {
+      qs("tableContainer").innerHTML =
+        `<div class="text-danger">Failed to load data</div>`;
+    });
+}
+
+function renderTable(rows) {
+  if (!rows.length) {
+    qs("tableContainer").innerHTML =
+      `<div class="text-muted">No data found</div>`;
+    return;
+  }
+
+  const keys = Object.keys(rows[0]);
+  let html = `<table class="table table-sm table-hover"><thead><tr>`;
+
+  keys.forEach(k => html += `<th>${k.replaceAll("_", " ")}</th>`);
+  html += `</tr></thead><tbody>`;
+
+  rows.forEach(row => {
+    html += "<tr>";
+    keys.forEach(k => html += `<td>${row[k] ?? "-"}</td>`);
+    html += "</tr>";
+  });
+
+  html += "</tbody></table>";
+  qs("tableContainer").innerHTML = html;
+}
+
+function renderPagination(meta) {
+  if (!meta) return;
+
+  qs("pageInfo").innerText =
+    `Page ${meta.page} of ${meta.totalPages} | Total ${meta.totalRecords}`;
+
+  qs("prevBtn").disabled = meta.page <= 1;
+  qs("nextBtn").disabled = meta.page >= meta.totalPages;
+}
+
+qs("prevBtn").onclick = () => {
+  if (currentPage > 1) loadTab(activeTab, currentPage - 1);
+};
+
+qs("nextBtn").onclick = () => {
+  loadTab(activeTab, currentPage + 1);
+};
+
+qs("searchBtn").onclick = () => {
+  loadTab(activeTab, 1);
+};
+
+document.querySelectorAll(".nav-link[data-tab]").forEach(tab => {
+  tab.addEventListener("click", e => {
+    e.preventDefault();
+    document.querySelectorAll(".nav-link").forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    loadTab(tab.dataset.tab, 1);
+  });
+});
+
+// initial load
+loadTab("members", 1);
+</script>

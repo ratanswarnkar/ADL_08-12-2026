@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html
+  lang="en"
+  class="light-style"
+  data-theme="theme-default"
+  data-assets-path="/admin/assets/">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title><%= pageTitle %> | ADL</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="/admin/assets/img/newadllogo.jpeg" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <!-- Icons -->
+  <link rel="stylesheet" href="/admin/assets/vendor/fonts/iconify-icons.css" />
+
+  <!-- Core CSS -->
+  <link rel="stylesheet" href="/admin/assets/vendor/css/core.css" />
+  <link rel="stylesheet" href="/admin/assets/vendor/css/theme-default.css" />
+  <link rel="stylesheet" href="/admin/assets/css/demo.css" />
+  <link rel="stylesheet" href="/admin/assets/css/loca-theme.css" />
+
+  <!-- Vendors -->
+  <link rel="stylesheet" href="/admin/assets/vendor/libs/node-waves/node-waves.css" />
+
+  <!-- Helpers -->
+  <script src="/admin/assets/vendor/js/helpers.js"></script>
+
+  <style>
+    body {
+      background: linear-gradient(
+        135deg,
+        rgba(255, 236, 41, 0.08),
+        rgba(255, 236, 41, 0.02)
+      );
+    }
+
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .glass-card {
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 1rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(255, 236, 41, 0.25);
+    }
+
+    .form-control:focus {
+      border-color: var(--bs-primary);
+      box-shadow: 0 0 0 0.15rem rgba(255, 236, 41, 0.35);
+    }
+
+    /* Modal fix */
+    body.modal-open .glass-card {
+      backdrop-filter: none !important;
+    }
+
+    .modal {
+      z-index: 1055 !important;
+    }
+
+    .modal-backdrop {
+      z-index: 1050 !important;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container auth-wrapper">
+  <div class="row justify-content-center w-100">
+
+    <div class="col-md-6 col-lg-5">
+      <div class="glass-card p-5">
+
+        <div class="text-center mb-4">
+          <img
+            src="/admin/assets/img/newadllogo.jpeg"
+            alt="GrandMastii"
+            height="56"
+            class="mb-3"
+          />
+          <h4 class="fw-semibold">Welcome Back</h4>
+          <p class="text-muted">Sign in to your admin account</p>
+        </div>
+
+        <form method="POST" action="/admin/login">
+
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input
+              type="email"
+              name="email"
+              class="form-control"
+              required />
+          </div>
+
+          <div class="mb-3 form-password-toggle">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <input
+                type="password"
+                name="password"
+                id="password"
+                class="form-control"
+                placeholder="••••••••"
+                required />
+
+              <button
+                type="button"
+                class="btn btn-outline-secondary"
+                id="togglePassword"
+                aria-label="Toggle password visibility">
+
+                <span
+                  class="iconify"
+                  id="passwordIcon"
+                  data-icon="mdi:eye-off-outline">
+                </span>
+
+              </button>
+            </div>
+          </div>
+
+          <button class="btn btn-primary w-100 mb-3">
+            Sign In
+          </button>
+
+        </form>
+
+        <p class="text-center text-muted small mt-4 mb-0">
+          © <%= new Date().getFullYear() %> ADL. All rights reserved.
+        </p>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<% if (flash && flash.type === "error") { %>
+<div
+  class="modal fade"
+  id="loginErrorModal"
+  tabindex="-1"
+  aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+
+      <div class="modal-header border-0">
+        <h5 class="modal-title text-danger">Login Failed</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <span
+          class="iconify text-danger mb-3"
+          data-icon="mdi:alert-circle-outline"
+          style="font-size:48px;">
+        </span>
+        <p class="fw-medium mb-0"><%= flash.message %></p>
+      </div>
+
+      <div class="modal-footer border-0 justify-content-center">
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal">
+          Try Again
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<% } %>
+
+<!-- Core JS -->
+<script src="/admin/assets/vendor/libs/jquery/jquery.js"></script>
+<script src="/admin/assets/vendor/js/bootstrap.js"></script>
+<script src="/admin/assets/vendor/libs/node-waves/node-waves.js"></script>
+
+<!-- Iconify -->
+<script src="https://code.iconify.design/3/3.1.1/iconify.min.js"></script>
+
+<!-- Main JS -->
+<script src="/admin/assets/js/main.js"></script>
+
+<!-- Password Toggle -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const passwordInput = document.getElementById("password");
+    const toggleBtn = document.getElementById("togglePassword");
+    const icon = document.getElementById("passwordIcon");
+
+    let isVisible = false;
+
+    toggleBtn.addEventListener("click", function () {
+      isVisible = !isVisible;
+      passwordInput.type = isVisible ? "text" : "password";
+      icon.setAttribute(
+        "data-icon",
+        isVisible ? "mdi:eye-outline" : "mdi:eye-off-outline"
+      );
+    });
+  });
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const errorModalEl = document.getElementById("loginErrorModal");
+    if (!errorModalEl) return;
+
+    const modal = new bootstrap.Modal(errorModalEl, {
+      backdrop: "static",
+      keyboard: false
+    });
+
+    modal.show();
+  });
+</script>
+
+</body>
+</html>

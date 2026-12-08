@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>One-to-One Chat</title>
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+  <style>
+    body{font-family:Arial,sans-serif;background:#f2f2f2;display:flex;flex-direction:column;height:100vh;margin:0}
+    #chat-box{flex:1;overflow-y:auto;padding:20px;background:#fff;border:1px solid #ccc;margin:10px;border-radius:10px;display:flex;flex-direction:column}
+    .message{padding:10px;margin:5px 0;border-radius:6px;max-width:70%}
+    .sent{background:#dcf8c6;align-self:flex-end}
+    .received{background:#ececec;align-self:flex-start}
+    #message-form{display:flex;padding:10px;border-top:1px solid #ccc;background:#fff;gap:10px}
+    #message-input{flex:1;padding:10px;border-radius:5px;border:1px solid #ccc}
+    #send-btn{padding:10px 20px;border:none;background:#007bff;color:#fff;border-radius:5px;cursor:pointer}
+    #send-btn:hover{background:#0056b3}
+    img.chat-image{max-width:200px;border-radius:8px;margin-top:6px}
+    #typing-indicator{min-height:18px;font-size:13px;color:#666;margin:0 12px 6px 12px}
+  </style>
+</head>
+
+<body>
+
+<h2 style="text-align:center;">💬 One-to-One Chat</h2>
+
+<div id="typing-indicator"></div>
+<div id="chat-box"></div>
+
+<form id="message-form">
+  <input type="text" id="message-input" placeholder="Type your message..." autocomplete="off"/>
+  <input type="file" id="image-input" accept="image/*" />
+  <button type="submit" id="send-btn">Send</button>
+</form>
+
+<script>
+  // ============================================
+  // Connect socket
+  // ============================================
+  const socket = io("https://achat.ezykaart.com", {
+    transports: ["websocket"],
+    path: "/socket.io/",
+    reconnection: true,
+    withCredentials: true
+  });
+
+  socket.on("connect", () => console.log("✔ Connected:", socket.id));
+  socket.on("connect_error", err => console.log("❌ Socket error:", err.message));
+
+  // ============================================
+  // Test dynamic values
+  // ============================================
+  const conversationId = "123";
+  const sender_id = "2";
+  const receiver_id = "1";
+
+  const chatBox = document.getElementById("chat-box");
+  const messageInput = document.getElementById("message-input");
+  const imageInput = document.getElementById("image-input");
+  const typingEl = document.getElementById("typing-indicator");
+
+  let mediaBase64 = null;
+
+  // ============================================
+  // JOIN ROOM (Correct payload: userId)
+  // ============================================
+  socket.emit(
+    "join_conversation",
+    { conversationId, userId: sender_id },
+    (res) => console.log("JOIN RESPONSE:", res)
+  );
+ 
+  socket.on(`receive_message_${conversationId}`, (data) => {
+    appendMessage(
+      data.user_id == sender_id ? "sent" : "received",
+      data.message,
+      data.media
+    );
+    typingEl.innerHTML = "";
+  });
+
+ 
+  imageInput.addEventListener("change", () => {
+    const file = imageInput.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onloadend = () => mediaBase64 = reader.result;
+    reader.readAsDataURL(file);
+  });
+
+  // ============================================
+  // SEND MESSAGE
+  // ============================================
+  document.getElementById("message-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const message = messageInput.value.trim();
+    if (!message && !mediaBase64) return;
+
+    socket.emit(
+      "send_message",
+      {
+        conversationId,
+        sender_id,
+        receiver_id,
+        message,
+        media: mediaBase64
+      },
+      (res) => {
+        if (!res.success) console.error("Send error:", res.error);
+      }
+    );
+
+    messageInput.value = "";
+    imageInput.value = "";
+    mediaBase64 = null;
+  });
+
+  // ============================================
+  // TYPING INDICATOR
+  // ============================================
+  let typing = false;
+  let lastTypingTime = 0;
+
+  messageInput.addEventListener("input", () => {
+    if (!typing) {
+      typing = true;
+      socket.emit("typing", { conversationId, userId: sender_id });
+    }
+
+    lastTypingTime = Date.now();
+
+    setTimeout(() => {
+      if (Date.now() - lastTypingTime >= 1000 && typing) {
+        typing = false;
+        socket.emit("stop_typing", { conversationId, userId: sender_id });
+      }
+    }, 1100);
+  });
+
+  // Show typing indicator
+  socket.on(`typing_${conversationId}`, ({ userId }) => {
+    if (userId != sender_id) typingEl.innerHTML = "Typing...";
+  });
+
+  // Hide typing indicator
+  socket.on(`stop_typing_${conversationId}`, ({ userId }) => {
+    if (userId != sender_id) typingEl.innerHTML = "";
+  });
+
+  // ============================================
+  // RENDER MESSAGE
+  // ============================================
+  function appendMessage(type, text, media = null) {
+    const div = document.createElement("div");
+    div.classList.add("message", type);
+
+    if (text) {
+      const p = document.createElement("p");
+      p.textContent = text;
+      div.appendChild(p);
+    }
+
+    if (media) {
+      const img = document.createElement("img");
+      img.src = media;
+      img.classList.add("chat-image");
+      div.appendChild(img);
+    }
+
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+</script>
+
+</body>
+</html>

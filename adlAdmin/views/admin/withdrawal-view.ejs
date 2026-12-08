@@ -1,0 +1,87 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Withdrawal #<%= withdrawal.id %></h5>
+      <a href="/admin/withdrawals" class="btn btn-sm btn-secondary">Back</a>
+    </div>
+    <div class="card-body">
+
+      <div class="row mb-3">
+        <div class="col-md-4">
+          <div class="card p-3">
+            <div class="d-flex gap-3 align-items-center">
+              <img src="<%= userers?.avatar_url || '/assets/img/default-profileUser.png' %>" style="width:80px;height:80px;object-fit:cover;border-radius:50%;" />
+              <div>
+                <h5 class="mb-0"><%= user?.name || ('User #' + withdrawal.user_id) %></h5>
+                <div class="text-muted">UID: <%= userers?.userid || 'N/A' %></div>
+                <div class="text-muted">Phone: <%= userers?.phone || 'N/A' %></div>
+                <div class="text-muted">Email: <%= userers?.email || 'N/A' %></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-8">
+          <dl class="row">
+            <dt class="col-sm-4">Amount ($)</dt><dd class="col-sm-8"><%= withdrawal.dollar_amount %></dd>
+            <dt class="col-sm-4">SuperBeans</dt><dd class="col-sm-8"><%= withdrawal.superbeans %></dd>
+            <dt class="col-sm-4">Payment Method</dt><dd class="col-sm-8"><%= withdrawal.payment_method %></dd>
+            <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><%= withdrawal.status %></dd>
+            <dt class="col-sm-4">Requested At</dt><dd class="col-sm-8"><%= withdrawal.requested_at %></dd>
+            <dt class="col-sm-4">Processed At</dt><dd class="col-sm-8"><%= withdrawal.processed_at %></dd>
+            <dt class="col-sm-4">Transaction ID</dt><dd class="col-sm-8"><%= withdrawal.transaction_id %></dd>
+            <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8"><%= withdrawal.remarks %></dd>
+          </dl>
+          <hr />
+          <h6>Bank / UPI Details</h6>
+          <% if (bankAccount) { %>
+            <% if (bankAccount.account_type === 'upi') { %>
+              <dl class="row">
+                <dt class="col-sm-4">Type</dt><dd class="col-sm-8">UPI</dd>
+                <dt class="col-sm-4">UPI ID</dt><dd class="col-sm-8"><%= bankAccount.upi_id || 'N/A' %></dd>
+                <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><%= bankAccount.status %></dd>
+              </dl>
+            <% } else { %>
+              <dl class="row">
+                <dt class="col-sm-4">Type</dt><dd class="col-sm-8">Bank</dd>
+                <dt class="col-sm-4">Bank Name</dt><dd class="col-sm-8"><%= bankAccount.bank_name || 'N/A' %></dd>
+                <dt class="col-sm-4">Account Holder</dt><dd class="col-sm-8"><%= bankAccount.account_holder_name || 'N/A' %></dd>
+                <dt class="col-sm-4">Account Number</dt><dd class="col-sm-8"><%= bankAccount.account_number || 'N/A' %></dd>
+                <dt class="col-sm-4">IFSC</dt><dd class="col-sm-8"><%= bankAccount.ifsc_code || 'N/A' %></dd>
+                <dt class="col-sm-4">Branch</dt><dd class="col-sm-8"><%= bankAccount.branch_name || 'N/A' %></dd>
+                <dt class="col-sm-4">Status</dt><dd class="col-sm-8"><%= bankAccount.status %></dd>
+              </dl>
+            <% } %>
+          <% } else { %>
+            <p class="text-muted">No bank/UPI details found for this user.</p>
+          <% } %>
+
+        </div>
+      </div>
+
+      <form method="POST" action="/admin/withdrawals/<%= withdrawal.id %>/status">
+        <div class="mb-3">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            <option value="pending" <%= withdrawal.status==='pending' ? 'selected' : '' %>>pending</option>
+            <option value="approved" <%= withdrawal.status==='approved' ? 'selected' : '' %>>approved</option>
+            <option value="rejected" <%= withdrawal.status==='rejected' ? 'selected' : '' %>>rejected</option>
+            <option value="paid" <%= withdrawal.status==='paid' ? 'selected' : '' %>>paid</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Transaction ID</label>
+          <input name="transaction_id" class="form-control" value="<%= withdrawal.transaction_id %>" />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Remarks</label>
+          <textarea name="remarks" class="form-control"><%= withdrawal.remarks %></textarea>
+        </div>
+
+        <button class="btn btn-primary">Save</button>
+      </form>
+    </div>
+  </div>
+</div>

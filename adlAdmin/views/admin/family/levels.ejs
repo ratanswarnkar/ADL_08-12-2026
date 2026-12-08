@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Family Levels</title>
+
+<!-- BOOTSTRAP CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- REMIX ICON -->
+<link href="https://cdn.jsdelivr.net/npm/remixicon/fonts/remixicon.css" rel="stylesheet">
+
+<!-- SWEET ALERT -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body>
+
+<div class="container-xxl flex-grow-1 container-p-y mt-4">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Family Levels</h4>
+
+    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addLevelModal">
+      <i class="ri-add-line"></i> Add Level
+    </button>
+  </div>
+
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+
+      <table class="table table-hover text-center align-middle">
+
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Level</th>
+            <th>Required EXP</th>
+            <th>Max Members</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+        <% if(!levels || levels.length === 0){ %>
+
+          <tr>
+            <td colspan="5">No levels found</td>
+          </tr>
+
+        <% }else{ %>
+
+        <% levels.forEach((level,index)=>{ %>
+
+        <tr>
+
+          <td><%= index+1 %></td>
+
+          <td>
+            <span class="badge bg-info">Lv.<%= level.level %></span>
+          </td>
+
+          <td><%= level.required_exp %></td>
+
+          <td><%= level.max_members %></td>
+
+          <td>
+
+            <button
+              class="btn btn-warning btn-sm edit-btn"
+              data-id="<%= level.id %>"
+              data-level="<%= level.level %>"
+              data-exp="<%= level.required_exp %>"
+              data-members="<%= level.max_members %>"
+            >
+              Edit
+            </button>
+
+            <button
+              class="btn btn-danger btn-sm delete-btn"
+              data-id="<%= level.id %>"
+            >
+              Delete
+            </button>
+
+          </td>
+
+        </tr>
+
+        <% }) %>
+
+        <% } %>
+
+        </tbody>
+
+      </table>
+
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ADD LEVEL MODAL -->
+
+<div class="modal fade" id="addLevelModal">
+<div class="modal-dialog">
+<div class="modal-content">
+
+<div class="modal-header">
+<h5 class="modal-title">Add Family Level</h5>
+<button class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+
+<div class="mb-3">
+<label>Level</label>
+<input type="number" id="level" class="form-control">
+</div>
+
+<div class="mb-3">
+<label>Required EXP</label>
+<input type="number" id="required_exp" class="form-control">
+</div>
+
+<div class="mb-3">
+<label>Max Members</label>
+<input type="number" id="max_members" class="form-control">
+</div>
+
+</div>
+
+<div class="modal-footer">
+<button class="btn btn-primary" id="saveLevelBtn">Save</button>
+</div>
+
+</div>
+</div>
+</div>
+
+
+
+<!-- EDIT MODAL -->
+
+<div class="modal fade" id="editLevelModal">
+<div class="modal-dialog">
+<div class="modal-content">
+
+<div class="modal-header">
+<h5 class="modal-title">Edit Level</h5>
+<button class="btn-close" data-bs-dismiss="modal"></button>
+</div>
+
+<div class="modal-body">
+
+<input type="hidden" id="edit_id">
+
+<div class="mb-3">
+<label>Level</label>
+<input type="number" id="edit_level" class="form-control">
+</div>
+
+<div class="mb-3">
+<label>Required EXP</label>
+<input type="number" id="edit_exp" class="form-control">
+</div>
+
+<div class="mb-3">
+<label>Max Members</label>
+<input type="number" id="edit_members" class="form-control">
+</div>
+
+</div>
+
+<div class="modal-footer">
+<button class="btn btn-primary" id="updateLevelBtn">Update</button>
+</div>
+
+</div>
+</div>
+</div>
+
+
+
+<!-- BOOTSTRAP JS (IMPORTANT) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script>
+
+/* ADD LEVEL */
+
+document.getElementById("saveLevelBtn").addEventListener("click",()=>{
+
+const level=document.getElementById("level").value;
+const exp=document.getElementById("required_exp").value;
+const members=document.getElementById("max_members").value;
+
+fetch("/admin/family-levels-create",{
+
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+level,
+required_exp:exp,
+max_members:members
+})
+
+})
+.then(res=>res.json())
+.then(data=>{
+
+if(data.success){
+
+Swal.fire({
+icon:"success",
+title:"Level Added",
+timer:1000,
+showConfirmButton:false
+}).then(()=>location.reload())
+
+}
+
+});
+
+});
+
+
+
+/* EDIT BUTTON */
+
+document.querySelectorAll(".edit-btn").forEach(btn=>{
+
+btn.addEventListener("click",function(){
+
+document.getElementById("edit_id").value=this.dataset.id;
+document.getElementById("edit_level").value=this.dataset.level;
+document.getElementById("edit_exp").value=this.dataset.exp;
+document.getElementById("edit_members").value=this.dataset.members;
+
+const modal=new bootstrap.Modal(document.getElementById("editLevelModal"));
+modal.show();
+
+});
+
+});
+
+
+
+/* UPDATE */
+
+document.getElementById("updateLevelBtn").addEventListener("click",()=>{
+
+const id=document.getElementById("edit_id").value;
+const level=document.getElementById("edit_level").value;
+const exp=document.getElementById("edit_exp").value;
+const members=document.getElementById("edit_members").value;
+
+fetch("/admin/family-levels-update",{
+
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+id,
+level,
+required_exp:exp,
+max_members:members
+})
+
+})
+.then(res=>res.json())
+.then(data=>{
+
+if(data.success){
+
+Swal.fire({
+icon:"success",
+title:"Updated",
+timer:1000,
+showConfirmButton:false
+}).then(()=>location.reload())
+
+}
+
+});
+
+});
+
+
+
+/* DELETE */
+
+document.querySelectorAll(".delete-btn").forEach(btn=>{
+
+btn.addEventListener("click",function(){
+
+const id=this.dataset.id;
+
+Swal.fire({
+title:"Delete Level?",
+icon:"warning",
+showCancelButton:true
+}).then(result=>{
+
+if(!result.isConfirmed) return;
+
+fetch("/admin/family-levels-delete",{
+
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({id})
+
+})
+.then(res=>res.json())
+.then(data=>{
+
+if(data.success){
+
+Swal.fire({
+icon:"success",
+title:"Deleted",
+timer:1000,
+showConfirmButton:false
+}).then(()=>location.reload())
+
+}
+
+});
+
+});
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

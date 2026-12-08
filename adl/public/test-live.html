@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live + PK Test (Fixed)</title>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    input, button { margin: 5px; padding: 8px; }
+    .box { border:1px solid #ccc; padding:10px; margin:10px 0; }
+    pre { background:#000; color:#0f0; padding:10px; }
+  </style>
+</head>
+<body>
+
+<h2>🎤 Live + PK Test Panel (FIXED)</h2>
+
+<div class="box">
+  <input id="liveId" placeholder="Live ID" />
+  <input id="userId" placeholder="User ID" />
+</div>
+
+<div class="box">
+  <button onclick="joinLive()">Join Live</button>
+</div>
+
+<div class="box">
+  <h3>⚔️ PK</h3>
+  <input id="pkUserA" placeholder="User A" />
+  <input id="pkUserB" placeholder="User B" />
+  <input id="pkDuration" placeholder="Duration" />
+
+  <br>
+  <button onclick="requestPK()">Request</button>
+  <button onclick="acceptPK()">Accept</button>
+
+  <br><br>
+
+  <input id="pkTeam" placeholder="Team red/blue" />
+  <input id="pkGiftValue" placeholder="Gift Value" />
+  <button onclick="sendGift()">Send Gift</button>
+</div>
+
+<div class="box">
+  <h3>Logs</h3>
+  <pre id="log"></pre>
+</div>
+
+<script>
+
+const socket = io("https://staging-api.example.com/");
+let currentPK = null;
+
+// =======================
+// HELPERS
+// =======================
+function val(id){ return document.getElementById(id).value; }
+
+function log(msg){
+  console.log(msg);
+  document.getElementById("log").innerText += msg + "\n";
+}
+
+// =======================
+// JOIN LIVE
+// =======================
+function joinLive(){
+  socket.emit("join_live", {
+    liveId: val("liveId"),
+    userId: val("userId")
+  });
+  log("Joined Live");
+}
+
+// =======================
+// REQUEST PK
+// =======================
+function requestPK(){
+
+  const data = {
+    live_id: val("liveId"),
+    userA: val("pkUserA"),
+    userB: val("pkUserB"),
+    duration: Number(val("pkDuration") || 60)
+  };
+
+  log("Sending PK Request: " + JSON.stringify(data));
+
+  socket.emit("pk:request_live", data, (res)=>{
+    log("PK Request Response: " + JSON.stringify(res));
+  });
+}
+
+// =======================
+// ACCEPT PK
+// =======================
+function acceptPK(){
+
+  if(!currentPK){
+    return alert("No PK invite received yet");
+  }
+
+  log("Accepting PK: " + currentPK);
+
+  socket.emit("pk:accept_live", {
+    pk_uid: currentPK
+  }, (res)=>{
+    log("Accept Response: " + JSON.stringify(res));
+  });
+}
+
+// =======================
+// SEND GIFT
+// =======================
+function sendGift(){
+
+  if(!currentPK){
+    return alert("PK not started yet");
+  }
+
+  const data = {
+    live_id: val("liveId"),
+    team: val("pkTeam"),
+    gift_value: Number(val("pkGiftValue") || 0)
+  };
+
+  log("Sending Gift: " + JSON.stringify(data));
+
+  socket.emit("pk:gift_live", data, (res)=>{
+    log("Gift Response: " + JSON.stringify(res));
+  });
+}
+
+// =======================
+// SOCKET LISTENERS
+// =======================
+
+// 🔥 INVITE
+socket.on("pk:invite", (data)=>{
+  log("📨 PK Invite: " + JSON.stringify(data));
+  currentPK = data.pk_uid;
+});
+
+// ⏳ WAIT
+socket.on("pk:wait_tick", (d)=>{
+  log("⏳ Wait: " + d.seconds_left);
+});
+
+// 🚀 START
+socket.on("pk:start", (d)=>{
+  log("🚀 PK STARTED");
+});
+
+// ⏱ RUNNING
+socket.on("pk:running_tick", (d)=>{
+  log("⏱ " + d.seconds_left);
+});
+
+// 📊 SCORE
+socket.on("pk:score_update", (d)=>{
+  log("📊 SCORE: " + JSON.stringify(d));
+});
+
+// 🏁 END
+socket.on("pk:end", (d)=>{
+  log("🏁 END: " + JSON.stringify(d));
+  currentPK = null;
+});
+
+// ❌ ERROR
+socket.on("error", (msg)=>{
+  log("❌ ERROR: " + msg);
+});
+
+</script>
+
+</body>
+</html>

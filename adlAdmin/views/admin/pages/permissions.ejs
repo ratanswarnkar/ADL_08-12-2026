@@ -1,0 +1,111 @@
+<div class="container-fluid">
+
+  <h4 class="mb-3">Role Permission Management</h4>
+
+  <p class="text-muted">
+    Manage module access for each role
+  </p>
+
+  <form method="POST" action="/admin/permissions/update">
+
+    <table class="table table-bordered align-middle">
+
+      <thead>
+        <tr>
+          <th rowspan="2">Module</th>
+
+          <% roles.forEach(role => { %>
+            <th colspan="4" class="text-center">
+              <%= role %>
+            </th>
+          <% }) %>
+
+        </tr>
+
+        <tr>
+          <% roles.forEach(role => { %>
+            <th>View</th>
+            <th>Create</th>
+            <th>Update</th>
+            <th>Delete</th>
+          <% }) %>
+        </tr>
+      </thead>
+
+      <tbody>
+
+      <% Object.keys(permissions || {}).forEach(key => { 
+
+        const permission = permissions[key] || {};
+
+      %>
+
+        <tr>
+
+          <td>
+            <strong><%= key %></strong><br>
+            <small class="text-muted">
+              <%= permission.description || "" %>
+            </small>
+          </td>
+
+          <% roles.forEach(role => {
+
+            const perm = permission.roles?.[role] || {};
+            const disabled = role === "ADMIN";
+
+          %>
+
+          <td class="text-center">
+            <input
+              type="checkbox"
+              name="permissions[<%= key %>][<%= role %>][view]"
+              <%= perm.view ? "checked" : "" %>
+              <%= disabled ? "disabled" : "" %>
+            >
+          </td>
+
+          <td class="text-center">
+            <input
+              type="checkbox"
+              name="permissions[<%= key %>][<%= role %>][create]"
+              <%= perm.create ? "checked" : "" %>
+              <%= disabled ? "disabled" : "" %>
+            >
+          </td>
+
+          <td class="text-center">
+            <input
+              type="checkbox"
+              name="permissions[<%= key %>][<%= role %>][update]"
+              <%= perm.update ? "checked" : "" %>
+              <%= disabled ? "disabled" : "" %>
+            >
+          </td>
+
+          <td class="text-center">
+            <input
+              type="checkbox"
+              name="permissions[<%= key %>][<%= role %>][delete]"
+              <%= perm.delete ? "checked" : "" %>
+              <%= disabled ? "disabled" : "" %>
+            >
+          </td>
+
+          <% }) %>
+
+        </tr>
+
+      <% }) %>
+
+      </tbody>
+
+    </table>
+
+    <button class="btn btn-primary">
+      Save Permissions
+    </button>
+
+  </form>
+
+</div>

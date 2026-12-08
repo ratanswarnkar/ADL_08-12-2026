@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chess Socket Test (FINAL)</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #111;
+      color: #fff;
+      text-align: center;
+    }
+
+    button {
+      padding: 10px;
+      margin: 5px;
+      cursor: pointer;
+    }
+
+    input {
+      padding: 8px;
+      margin: 10px;
+    }
+
+    #log {
+      text-align: left;
+      background: #000;
+      padding: 10px;
+      height: 250px;
+      overflow: auto;
+      border: 1px solid #333;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🔥 Chess Socket Debug Panel (Final)</h2>
+
+<button onclick="createGame()">Create Game</button>
+<button onclick="joinRoom()">Join Room</button>
+<button onclick="sendMove()">Make Move</button>
+<button onclick="endGame()">Game Over</button>
+
+<br>
+
+<input id="roomInput" placeholder="Enter Room Code">
+
+<p>User ID: <span id="user"></span></p>
+<p>Room ID: <span id="room"></span></p>
+<p>Turn: <span id="turn"></span></p>
+
+<pre id="log"></pre>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+
+<script>
+
+// ================= SOCKET =================
+const socket = io("https://staging-api.example.com");
+
+// ================= USER =================
+const userId = "user_" + Math.floor(Math.random() * 100000);
+const name = "Player_" + userId;
+
+document.getElementById("user").innerText = userId;
+
+let roomId = null;
+let isMyTurn = false;
+let board = [];
+
+// ================= LOGGER =================
+function log(msg, data = "") {
+  console.log(msg, data);
+  document.getElementById("log").textContent += msg + " " + JSON.stringify(data) + "\n";
+}
+
+// ================= EMIT =================
+
+// CREATE GAME
+function createGame() {
+  log("➡️ findOrCreateGame");
+  socket.emit("findOrCreateGame", { userId, name });
+}
+
+// JOIN ROOM
+function joinRoom() {
+  const roomCode = document.getElementById("roomInput").value;
+
+  if (!roomCode) return log("❌ Enter room code");
+
+  log("➡️ joinByRoomId", roomCode);
+
+  socket.emit("joinByRoomId", {
+    userId,
+    name,
+    roomId: roomCode
+  });
+}
+
+// MAKE MOVE (ROW/COL BASED)
+function sendMove() {
+
+  if (!roomId) return log("❌ No room");
+  if (!isMyTurn) return log("❌ Not your turn");
+
+  // 🔥 Example move (pawn e2 → e4)
+  const move = {
+    fromRow: 6,
+    fromCol: 4,
+    toRow: 4,
+    toCol: 4
+  };
+
+  log("➡️ makeMove", move);
+
+  socket.emit("makeMove", {
+    roomId,
+    userId,
+    move
+  });
+}
+
+// GAME OVER
+function endGame() {
+
+  if (!roomId) return;
+
+  log("➡️ gameOver");
+
+  socket.emit("gameOver", {
+    roomId,
+    winnerId: userId,
+    loserId: "opponent"
+  });
+}
+
+// ================= RECEIVE =================
+
+// CONNECT
+socket.on("connect", () => {
+  log("✅ Connected", socket.id);
+});
+
+// ROOM JOINED
+socket.on("roomJoined", (data) => {
+
+  log("📥 roomJoined", data);
+
+  roomId = data.roomId;
+  document.getElementById("room").innerText = roomId;
+
+  // 🔥 TURN FROM BACKEND
+  isMyTurn = data.turnPlayerId === userId;
+
+  updateUI();
+});
+
+// MOVE UPDATE (MAIN EVENT)
+socket.on("moveUpdate", (data) => {
+
+  log("📥 moveUpdate", data);
+
+  // 🔥 UPDATE BOARD
+  board = data.board || board;
+
+  // 🔥 TURN SWITCH
+  isMyTurn = data.turnPlayerId === userId;
+
+  updateUI();
+});
+
+// GAME OVER
+socket.on("gameOver", (data) => {
+  log("🏁 gameOver", data);
+});
+
+// ERROR
+socket.on("error", (err) => {
+  log("❌ error", err);
+});
+
+// ================= DEBUG ALL EVENTS =================
+const originalOn = socket.on.bind(socket);
+
+socket.on = (event, callback) => {
+  originalOn(event, (data) => {
+    log("📡 EVENT: " + event, data);
+    if (callback) callback(data);
+  });
+};
+
+// ================= UI =================
+function updateUI() {
+  document.getElementById("turn").innerText =
+    isMyTurn ? "Your Turn ✅" : "Opponent Turn ❌";
+}
+
+</script>
+
+</body>
+</html>

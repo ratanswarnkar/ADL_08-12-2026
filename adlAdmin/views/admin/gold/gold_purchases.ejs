@@ -1,0 +1,198 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Diamonds Purchases</h4>
+  </div>
+
+  <!-- FILTER FORM -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" action="/admin/golds/purchases">
+        <input type="hidden" name="page" value="1">
+
+        <div class="row g-3">
+
+          <!-- USER SEARCH -->
+          <div class="col-md-3">
+            <label class="form-label">User Name</label>
+            <input
+              type="text"
+              name="user_name"
+              class="form-control"
+              placeholder="Search by user name"
+              value="<%= query?.user_name || '' %>"
+            >
+          </div>
+
+          <!-- PAYMENT STATUS -->
+          <div class="col-md-3">
+            <label class="form-label">Payment Status</label>
+            <select name="payment_status" class="form-select">
+              <option value="">All</option>
+              <option value="pending" <%= query?.payment_status === "pending" ? "selected" : "" %>>Pending</option>
+              <option value="success" <%= query?.payment_status === "success" ? "selected" : "" %>>Success</option>
+              <option value="failed"  <%= query?.payment_status === "failed"  ? "selected" : "" %>>Failed</option>
+            </select>
+          </div>
+
+          <!-- FILTER BUTTONS -->
+          <div class="col-md-4 align-self-end">
+            <button class="btn btn-primary">
+              <i class="ri-filter-3-line"></i> Apply
+            </button>
+            <a href="/admin/golds/purchases" class="btn btn-light ms-1">
+              Reset
+            </a>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LIMIT -->
+  <form method="GET" action="/admin/golds/purchases" class="mb-3">
+    <input type="hidden" name="page" value="1">
+
+    <% Object.keys(query || {}).forEach(k => {
+      if (!["limit","page"].includes(k)) { %>
+        <input type="hidden" name="<%= k %>" value="<%= query[k] %>">
+    <% }}); %>
+
+    <div class="d-flex justify-content-between align-items-center">
+      <div style="width:120px;">
+        <select name="limit" class="form-select" onchange="this.form.submit()">
+          <% [10,25,50,100].forEach(size => { %>
+            <option value="<%= size %>"
+              <%= Number(query?.limit || 10) === size ? "selected" : "" %>>
+              <%= size %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="text-muted">
+        Total: <%= pagination.total %>
+      </div>
+    </div>
+  </form>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light text-center">
+          <tr>
+            <th>S No</th>
+            <th>User Name</th>
+            <th>Package</th>
+            <th>Diamonds</th>
+            <th>Bonus</th>
+            <th>Amount</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        <% if (!purchases || purchases.length === 0) { %>
+          <tr>
+            <td colspan="9" class="text-center text-muted">
+              No purchases found
+            </td>
+          </tr>
+        <% } else { %>
+
+          <% purchases.forEach((row, index) => { %>
+            <tr class="text-center">
+
+              <td>
+                <%= (pagination.page - 1) * pagination.limit + index + 1 %>
+              </td>
+
+              <td>
+                <%= row.user_name || "Deleted User" %>
+              </td>
+
+              <td>
+                <%= row.package_name || "-" %>
+              </td>
+
+              <td>
+                <%= row.golds %>
+              </td>
+
+              <td>
+                <%= row.bonus_golds || "-" %>
+              </td>
+
+              <td>
+                <%= row.amount %>
+              </td>
+
+              <td>
+                <%= row.payment_method || "-" %>
+              </td>
+
+              <td>
+                <span class="badge 
+                  <%= row.payment_status === 'success' ? 'bg-success'
+                    : row.payment_status === 'failed' ? 'bg-danger'
+                    : 'bg-warning' %>">
+                  <%= row.payment_status %>
+                </span>
+              </td>
+
+              <td>
+                <%= new Date(row.created_at).toISOString().slice(0,10) %>
+              </td>
+
+            </tr>
+          <% }) %>
+
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <% if (pagination.total > pagination.limit) { %>
+
+    <%
+      const prevQuery = new URLSearchParams({ ...query, page: pagination.page - 1 }).toString();
+      const nextQuery = new URLSearchParams({ ...query, page: pagination.page + 1 }).toString();
+    %>
+
+    <div class="d-flex justify-content-between align-items-center mt-3">
+
+      <div class="text-muted">
+        Page <%= pagination.page %>
+      </div>
+
+      <nav>
+        <ul class="pagination mb-0">
+
+          <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+            <a class="page-link" href="?<%= prevQuery %>">Previous</a>
+          </li>
+
+          <li class="page-item active">
+            <span class="page-link"><%= pagination.page %></span>
+          </li>
+
+          <li class="page-item 
+            <%= pagination.page * pagination.limit >= pagination.total ? 'disabled' : '' %>">
+            <a class="page-link" href="?<%= nextQuery %>">Next</a>
+          </li>
+
+        </ul>
+      </nav>
+
+    </div>
+
+  <% } %>
+
+</div>

@@ -1,0 +1,238 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Interests</h4>
+
+  <% if (permissions.interests?.create) { %>
+    <a href="/admin/interests/add" class="btn btn-primary">
+      <i class="ri-add-line"></i> Add Interest
+    </a>
+  <% } %>
+</div>
+
+<!-- FILTER FORM -->
+<div class="card mb-4">
+  <div class="card-body">
+    <form method="GET" action="/admin/interests">
+      <input type="hidden" name="page" value="1">
+
+      <div class="row g-3">
+
+        <div class="col-md-4">
+          <label class="form-label">Interest Name</label>
+          <input
+            type="text"
+            name="search"
+            class="form-control"
+            placeholder="Search interest"
+            value="<%= query?.search || '' %>">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            <option value="">All</option>
+            <option value="1" <%= query?.status == 1 ? "selected" : "" %>>Active</option>
+            <option value="0" <%= query?.status == 0 ? "selected" : "" %>>Inactive</option>
+          </select>
+        </div>
+
+        <div class="col-md-4 align-self-end">
+          <button class="btn btn-primary">
+            <i class="ri-filter-3-line"></i> Apply
+          </button>
+          <a href="/admin/interests" class="btn btn-light ms-1">Reset</a>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+<form method="GET" action="/admin/interests" class="mb-3">
+  <input type="hidden" name="page" value="1">
+
+  <% Object.keys(query || {}).forEach(k => {
+    if (!["limit","page"].includes(k)) { %>
+      <input type="hidden" name="<%= k %>" value="<%= query[k] %>">
+  <% }}); %>
+
+  <div class="d-flex justify-content-between align-items-center">
+    <div style="width:120px;">
+      <select name="limit" class="form-select" onchange="this.form.submit()">
+        <% [10,25,50,100].forEach(size => { %>
+          <option value="<%= size %>"
+            <%= Number(query?.limit || pagination.limit) === size ? "selected" : "" %>>
+            <%= size %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="text-muted">
+      Total: <%= pagination.total %>
+    </div>
+  </div>
+</form>
+
+  <!-- TABLE CARD -->
+  <div class="card">
+    <div class="card-body">
+
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th width="5%">#</th>
+              <th>Interest Name</th>
+              <th>Status</th>
+              <th width="20%">Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+<% if (interests && interests.length > 0) { %>
+  <% interests.forEach((item, index) => { %>
+    <tr>
+
+      <!-- pagination-safe index -->
+      <td>
+        <%= (pagination.page - 1) * pagination.limit + index + 1 %>
+      </td>
+
+      <td><strong><%= item.interest_name %></strong></td>
+
+      <td>
+        <% if (item.status === 1) { %>
+          <span class="badge bg-success">Active</span>
+        <% } else { %>
+          <span class="badge bg-secondary">Inactive</span>
+        <% } %>
+      </td>
+
+      <td>
+        <% if (permissions.interests?.update) { %>
+          <a
+            href="/admin/interests/edit/<%= item.id %>"
+            class="btn btn-sm btn-warning me-1">
+            <i class="ri-edit-line"></i>
+          </a>
+        <% } %>
+
+        <% if (permissions.interests?.delete) { %>
+          <button
+            class="btn btn-sm btn-danger delete-btn"
+            data-id="<%= item.id %>">
+            <i class="ri-delete-bin-line"></i>
+          </button>
+        <% } %>
+      </td>
+
+    </tr>
+  <% }) %>
+<% } else { %>
+  <tr>
+    <td colspan="4" class="text-center text-muted py-4">
+      No interests found
+    </td>
+  </tr>
+<% } %>
+</tbody>
+
+
+        </table>
+      </div>
+<% if (pagination.total > pagination.limit) { %>
+
+<%
+  const totalPages = Math.ceil(pagination.total / pagination.limit);
+  const currentPage = pagination.page;
+  const startPage = Math.max(1, currentPage - 2);
+  const endPage   = Math.min(totalPages, currentPage + 2);
+%>
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+
+  <div class="text-muted">
+    Page <%= currentPage %> of <%= totalPages %> (Total: <%= pagination.total %>)
+  </div>
+
+  <nav>
+    <ul class="pagination mb-0">
+
+      <li class="page-item <%= currentPage === 1 ? 'disabled' : '' %>">
+        <a class="page-link"
+           href="?<%= new URLSearchParams({ ...query, page: currentPage - 1 }).toString() %>">
+          Previous
+        </a>
+      </li>
+
+      <% for (let i = startPage; i <= endPage; i++) { %>
+        <li class="page-item <%= i === currentPage ? 'active' : '' %>">
+          <a class="page-link"
+             href="?<%= new URLSearchParams({ ...query, page: i }).toString() %>">
+            <%= i %>
+          </a>
+        </li>
+      <% } %>
+
+      <li class="page-item <%= currentPage === totalPages ? 'disabled' : '' %>">
+        <a class="page-link"
+           href="?<%= new URLSearchParams({ ...query, page: currentPage + 1 }).toString() %>">
+          Next
+        </a>
+      </li>
+
+    </ul>
+  </nav>
+
+</div>
+<% } %>
+
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("click", function (e) {
+
+  const btn = e.target.closest(".delete-btn");
+  if (!btn) return;
+
+  const id = btn.dataset.id;
+
+  Swal.fire({
+    title: "Delete Interest?",
+    text: "This action cannot be undone.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonColor: "#d33",
+    cancelButtonText: "Cancel",
+    confirmButtonText: "Yes, Delete"
+  }).then(result => {
+
+    if (!result.isConfirmed) return;
+
+    fetch("/admin/interests/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.status === 200) {
+        Swal.fire("Deleted", data.message, "success")
+          .then(() => location.reload());
+      } else {
+        Swal.fire("Error", data.message || "Delete failed", "error");
+      }
+    })
+    .catch(() => {
+      Swal.fire("Error", "Something went wrong", "error");
+    });
+
+  });
+
+});
+</script>
+

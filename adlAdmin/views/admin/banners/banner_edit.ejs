@@ -1,0 +1,96 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Edit Banner</h4>
+    <a href="/admin/banners" class="btn btn-light">
+      ← Back
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+
+<form
+  method="POST"
+  action="/admin/banners/edit/<%= banner.id %>"
+  enctype="multipart/form-data"
+>
+
+  <!-- TITLE -->
+  <div class="mb-3">
+    <label class="form-label">Banner Title</label>
+    <input
+      type="text"
+      name="title"
+      class="form-control"
+      value="<%= banner.title %>"
+      required>
+  </div>
+  <div class="mb-3">
+  <label class="form-label">
+    Banner Type <span class="text-danger">*</span>
+  </label>
+
+  <select name="type" class="form-select" required>
+    <option value="home" <%= banner.type === 'home' ? 'selected' : '' %>>Home</option>
+    <option value="room_section" <%= banner.type === 'room_section' ? 'selected' : '' %>>Room Section</option>
+    <option value="wallet" <%= banner.type === 'wallet' ? 'selected' : '' %>>Wallet</option>
+    <option value="profile" <%= banner.type === 'profile' ? 'selected' : '' %>>Profile</option>
+  </select>
+</div>
+    <div class="mb-3">
+    <label class="form-label">Room Id</label>
+    <input
+      type="text"
+      name="roomid"
+      class="form-control"
+      value="<%= banner.redirect_id %>">
+  </div>
+  <!-- DESCRIPTION -->
+  <div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea
+      name="description"
+      rows="3"
+      class="form-control"><%= banner.description || "" %></textarea>
+  </div>
+
+  <!-- IMAGE UPLOAD -->
+  <div class="mb-3">
+    <label class="form-label">
+      Change Banner Image
+      <small class="text-muted">(leave empty to keep current)</small>
+    </label>
+
+    <input
+      type="file"
+      name="image"
+      class="form-control"
+      accept="image/*">
+  </div>
+
+  <!-- CURRENT IMAGE PREVIEW -->
+  <div class="mb-4 text-center">
+    <p class="text-muted mb-1">Current Image</p>
+    <img
+      src="<%= banner.image %>"
+      class="rounded border"
+      style="max-height:200px;">
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="d-flex justify-content-end gap-2">
+    <a href="/admin/banners" class="btn btn-light">Cancel</a>
+    <button class="btn btn-primary">
+      <i class="ri-save-line"></i> Update Banner
+    </button>
+  </div>
+
+</form>
+
+
+    </div>
+  </div>
+
+</div>

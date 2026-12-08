@@ -1,0 +1,286 @@
+<div class="container-xxl container-p-y">
+
+  <h3 class="mb-4 fw-bold">
+    🛒 <%= product ? 'Edit Product' : 'Add New Product' %>
+  </h3>
+
+  <form id="productForm">
+
+    <input type="hidden" id="productId" value="<%= product?.id || '' %>">
+
+    <!-- BASIC -->
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Product Name</label>
+            <input type="text" id="name" class="form-control">
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>Description</label>
+            <input type="text" id="description" class="form-control">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-3">
+            <label>Category</label>
+            <select id="categoryId" class="form-select" onchange="filterSubcategory()">
+              <option value="">Select</option>
+              <% categories.forEach(cat => { %>
+                <option value="<%= cat.id %>"><%= cat.name %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="col-md-6 mb-3">
+            <label>Subcategory</label>
+            <select id="subcategoryId" class="form-select"></select>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- VARIANTS -->
+    <div class="card shadow-sm">
+      <div class="card-header d-flex justify-content-between">
+        <h5>Variants</h5>
+        <button type="button" class="btn btn-success btn-sm" onclick="addVariant()">+ Add Variant</button>
+      </div>
+
+      <div class="card-body" id="variantContainer"></div>
+    </div>
+
+    <button type="button" class="btn btn-primary mt-4" onclick="submitForm()">Save</button>
+
+  </form>
+</div>
+
+<script>
+
+const product = <%- JSON.stringify(product || null) %>;
+const subcategories = <%- JSON.stringify(subcategories) %>;
+const attributes = <%- JSON.stringify(attributes) %>;
+const attributeValues = <%- JSON.stringify(attributeValues) %>;
+
+// 🔥 FILTER SUBCATEGORY
+function filterSubcategory(){
+  const catId = categoryId.value;
+  subcategoryId.innerHTML = '<option value="">Select</option>';
+
+  subcategories.forEach(s=>{
+    if(s.category_id == catId){
+      subcategoryId.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    }
+  });
+}
+
+// 🔥 ADD VARIANT
+function addVariant(){
+  const html = `
+  <div class="variant-block border p-3 mb-3">
+
+    <div class="row mb-3">
+
+      <div class="col-md-2">
+        <input type="number" class="form-control price" placeholder="Price" oninput="calculateDiscount(this)">
+      </div>
+
+      <div class="col-md-2">
+        <input type="number" class="form-control discount" placeholder="Discount %" oninput="calculateDiscount(this)">
+      </div>
+
+      <div class="col-md-2">
+        <input type="number" class="form-control discountedPrice" readonly>
+      </div>
+
+      <div class="col-md-2">
+        <input type="number" class="form-control stock" placeholder="Stock">
+      </div>
+
+      <div class="col-md-2">
+        <input type="text" class="form-control sku" placeholder="SKU">
+      </div>
+
+      <div class="col-md-2">
+        <button type="button" class="btn btn-danger" onclick="this.closest('.variant-block').remove()">X</button>
+      </div>
+
+    </div>
+
+    <!-- ATTRIBUTES -->
+    <div class="attributes mb-2"></div>
+    <button type="button" class="btn btn-info btn-sm mb-2" onclick="addAttribute(this)">+ Attribute</button>
+
+    <!-- IMAGES -->
+    <div class="images mt-2"></div>
+    <button type="button" class="btn btn-warning btn-sm" onclick="addImage(this)">+ Image</button>
+
+  </div>`;
+
+  variantContainer.insertAdjacentHTML('beforeend', html);
+}
+
+// 🔥 ADD ATTRIBUTE
+function addAttribute(btn){
+
+  let opt = '<option value="">Select Attribute</option>';
+  attributes.forEach(a=>{
+    opt += `<option value="${a.id}">${a.name}</option>`;
+  });
+
+  btn.previousElementSibling.insertAdjacentHTML('beforeend', `
+    <div class="row attribute-row mb-2">
+      <div class="col-md-5">
+        <select class="form-select attributeId" onchange="loadValues(this)">
+          ${opt}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <select class="form-select valueId"></select>
+      </div>
+      <div class="col-md-2">
+        <button type="button" class="btn btn-danger" onclick="this.closest('.attribute-row').remove()">X</button>
+      </div>
+    </div>
+  `);
+}
+
+// 🔥 LOAD VALUES
+function loadValues(select){
+  const val = select.closest('.attribute-row').querySelector('.valueId');
+  val.innerHTML = '<option value="">Select Value</option>';
+
+  attributeValues.forEach(v=>{
+    if(v.attribute_id == select.value){
+      val.innerHTML += `<option value="${v.id}">${v.value}</option>`;
+    }
+  });
+}
+
+// 🔥 ADD IMAGE INPUT
+function addImage(btn){
+  btn.previousElementSibling.insertAdjacentHTML('beforeend', `
+    <input type="file" class="form-control imageFiles mb-2" multiple>
+  `);
+}
+
+// 🔥 PREFILL (ONLY FIX HERE)
+window.onload = function(){
+
+  if(!product) return;
+
+  // ✅ FIXED (ONLY THIS CHANGE)
+  document.getElementById('name').value = product.name || '';
+  document.getElementById('description').value = product.description || '';
+  document.getElementById('categoryId').value = product.category_id || '';
+
+  filterSubcategory();
+
+  setTimeout(()=> {
+    document.getElementById('subcategoryId').value = product.subcategory_id || '';
+  },200);
+
+  product.variants.forEach(v=>{
+
+    addVariant();
+    const last = document.querySelector('.variant-block:last-child');
+
+    last.querySelector('.price').value = v.price;
+    last.querySelector('.discount').value = v.discount || 0;
+    last.querySelector('.discountedPrice').value = v.discounted_price || v.price;
+    last.querySelector('.stock').value = v.stock;
+    last.querySelector('.sku').value = v.sku;
+
+    v.attributes.forEach(attr=>{
+
+      addAttribute(last.querySelector('.btn-info'));
+
+      const row = last.querySelector('.attribute-row:last-child');
+      const attrSelect = row.querySelector('.attributeId');
+
+      attrSelect.value = attr.attribute_id;
+
+      loadValues(attrSelect);
+
+      setTimeout(()=>{
+        row.querySelector('.valueId').value = attr.value_id;
+      },200);
+
+    });
+
+    const imgDiv = last.querySelector('.images');
+
+    v.images.forEach(img=>{
+      imgDiv.insertAdjacentHTML('beforeend', `
+        <img src="${img}" width="60" class="me-2 mb-2">
+      `);
+    });
+
+  });
+
+};
+
+// 🔥 SUBMIT (UNCHANGED)
+async function submitForm(){
+
+  const variants = [];
+
+  document.querySelectorAll('.variant-block').forEach(b=>{
+
+    const attrs = [];
+
+    b.querySelectorAll('.attribute-row').forEach(r=>{
+      attrs.push({
+        attributeId: r.querySelector('.attributeId').value,
+        valueId: r.querySelector('.valueId').value
+      });
+    });
+
+    variants.push({
+      price: b.querySelector('.price').value,
+      discount: b.querySelector('.discount').value,
+      discounted_price: b.querySelector('.discountedPrice').value,
+      stock: b.querySelector('.stock').value,
+      sku: b.querySelector('.sku').value,
+      attributes: attrs
+    });
+
+  });
+
+  const fd = new FormData();
+
+  fd.append("id", productId.value);
+  fd.append("name", document.getElementById('name').value);
+  fd.append("description", document.getElementById('description').value);
+  fd.append("category_id", document.getElementById('categoryId').value);
+  fd.append("subcategory_id", document.getElementById('subcategoryId').value);
+  fd.append("variants", JSON.stringify(variants));
+
+  document.querySelectorAll('.imageFiles').forEach(i=>{
+    Array.from(i.files).forEach(f=> fd.append("images", f));
+  });
+
+  await fetch('/admin/ecommerce/products-save',{
+    method:'POST',
+    body:fd
+  });
+
+  alert("Saved ✅");
+  location.href="/admin/ecommerce/products-list";
+}
+
+// 🔥 DISCOUNT CALCULATION
+function calculateDiscount(input){
+  const b = input.closest('.variant-block');
+
+  const p = parseFloat(b.querySelector('.price').value)||0;
+  const d = parseFloat(b.querySelector('.discount').value)||0;
+
+  b.querySelector('.discountedPrice').value = (p - (p*d/100)).toFixed(2);
+}
+
+</script>

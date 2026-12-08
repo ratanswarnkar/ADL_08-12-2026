@@ -1,0 +1,99 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Add Banner</h4>
+    <a href="/admin/banners" class="btn btn-light">
+      ← Back
+    </a>
+  </div>
+
+  <!-- CARD -->
+  <div class="card">
+    <div class="card-body">
+
+      <form
+        method="POST"
+        action="/admin/banners/store"
+        enctype="multipart/form-data"
+      >
+
+        <!-- TITLE -->
+        <div class="mb-3">
+          <label class="form-label">Banner Title <span class="text-danger">*</span></label>
+          <input
+            type="text"
+            name="title"
+            class="form-control"
+            placeholder="Enter banner title"
+            required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">
+            Banner Type <span class="text-danger">*</span>
+          </label>
+          <select name="type" class="form-select" required>
+            <option value="">Select Banner Type</option>
+            <option value="home">Home</option>
+            <option value="room_section">Room Section</option>
+            <option value="wallet">Wallet</option>
+            <option value="profile">Profile</option>
+          </select>
+        </div>
+        
+        <div class="mb-3">
+          <label class="form-label">Room ID </label>
+          <input
+            type="text"
+            name="roomid"
+            class="form-control"
+            placeholder="Enter Room Id">
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea
+            name="description"
+            rows="3"
+            class="form-control"
+            placeholder="Optional banner description"></textarea>
+        </div>
+
+        <!-- IMAGE -->
+        <div class="mb-3">
+          <label class="form-label">Banner Image <span class="text-danger">*</span></label>
+          <input
+            type="file"
+            name="image"
+            class="form-control"
+            accept="image/*"
+            required>
+          <small class="text-muted">
+            Recommended size: 1200×400 (JPG/PNG/WebP)
+          </small>
+        </div>
+
+        <!-- STATUS -->
+        <div class="mb-4">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            <option value="1" selected>Active</option>
+            <option value="0">Inactive</option>
+          </select>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="d-flex justify-content-end gap-2">
+          <a href="/admin/banners" class="btn btn-light">Cancel</a>
+          <button type="submit" class="btn btn-primary">
+            <i class="ri-save-line"></i> Save Banner
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

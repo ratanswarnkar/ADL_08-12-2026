@@ -1,0 +1,255 @@
+<style>
+.banner-img-wrapper {
+  width: 80px;
+  height: 50px;
+  overflow: hidden;
+  border-radius: 6px;
+  margin: auto;
+}
+.banner-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Feedback & Reports</h4>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" action="/admin/manage-feedback">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <input type="text" name="search" class="form-control"
+              placeholder="Search username or message"
+              value="<%= query?.search || '' %>">
+          </div>
+
+          <div class="col-md-2">
+            <button class="btn btn-primary">Search</button>
+            <a href="/admin/manage-feedback" class="btn btn-light ms-1">Reset</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead class="table-light text-center">
+          <tr>
+            <th>S No</th>
+            <th>UserId</th>
+            <th>User Name</th>
+            <th>Type</th>
+            <th>Message</th>
+            <th>Image</th>
+            <th>Status</th>
+            <th>Reply</th>
+            <th>Created</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+        <% if (!reports || reports.length === 0) { %>
+          <tr>
+            <td colspan="10" class="text-center text-muted">No records found</td>
+          </tr>
+        <% } else { %>
+
+          <% reports.forEach((r, index) => { %>
+            <tr class="text-center">
+
+              <td><%= (pagination.page - 1) * pagination.limit + index + 1 %></td>
+
+              <td><strong><%= r.user_id %></strong></td>
+
+              <td>
+                <strong><%= r.username || 'Unknown' %></strong>
+              </td>
+
+              <!-- TYPE -->
+              <td>
+                <% if (r.type === 'bug') { %>
+                  <span class="badge bg-danger">Bug</span>
+                <% } else if (r.type === 'feedback') { %>
+                  <span class="badge bg-primary">Feedback</span>
+                <% } else { %>
+                  <span class="badge bg-info">Suggestion</span>
+                <% } %>
+              </td>
+
+              <td class="text-muted"><%= r.message %></td>
+
+              <!-- IMAGE -->
+              <td>
+                <% if (r.image) { %>
+                  <div class="banner-img-wrapper">
+                    <img src="<%= r.image %>" class="js-img-preview" data-image="<%= r.image %>">
+                  </div>
+                <% } else { %>
+                  -
+                <% } %>
+              </td>
+
+              <!-- STATUS -->
+              <td>
+                <span class="badge <%= r.status === 'resolved' ? 'bg-success' : 'bg-warning text-dark' %>">
+                  <%= r.status %>
+                </span>
+              </td>
+
+              <!-- REPLY -->
+              <td><%= r.admin_reply || '-' %></td>
+
+              <!-- DATE -->
+              <td>
+                <%= new Date(r.created_at).toISOString().slice(0,10) %>
+              </td>
+
+              <!-- ACTION -->
+              <td>
+                <button class="btn btn-sm btn-primary"
+                  onclick="openReplyModal('<%= r.id %>', `<%= r.admin_reply || '' %>`, '<%= r.status %>')">
+                  Reply
+                </button>
+              </td>
+
+            </tr>
+          <% }) %>
+
+        <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <% if (pagination && pagination.total > pagination.limit) { 
+    const totalPages = Math.ceil(pagination.total / pagination.limit);
+  %>
+
+  <div class="d-flex justify-content-between mt-3">
+    <div>
+      Page <%= pagination.page %> of <%= totalPages %>
+    </div>
+
+    <div>
+      <% if (pagination.page > 1) { %>
+        <a class="btn btn-sm btn-light"
+          href="?page=<%= pagination.page - 1 %>&search=<%= query.search || '' %>">
+          Prev
+        </a>
+      <% } %>
+
+      <% if (pagination.page < totalPages) { %>
+        <a class="btn btn-sm btn-light"
+          href="?page=<%= pagination.page + 1 %>&search=<%= query.search || '' %>">
+          Next
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <% } %>
+
+</div>
+
+<!-- IMAGE PREVIEW MODAL -->
+<div class="modal fade" id="imgPreviewModal">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Preview</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body text-center">
+        <img id="previewImg" class="img-fluid rounded" style="max-height:70vh;">
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- REPLY MODAL -->
+<div class="modal fade" id="replyModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Reply</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <input type="hidden" id="replyId">
+
+        <textarea id="replyText" class="form-control" placeholder="Enter reply"></textarea>
+
+        <select id="replyStatus" class="form-control mt-2">
+          <option value="pending">Pending</option>
+          <option value="resolved">Resolved</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-success" onclick="submitReply()">Submit</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// IMAGE PREVIEW
+document.addEventListener("click", function (e) {
+  const img = e.target.closest(".js-img-preview");
+  if (!img) return;
+
+  document.getElementById("previewImg").src = img.dataset.image;
+
+  new bootstrap.Modal(document.getElementById("imgPreviewModal")).show();
+});
+
+// OPEN REPLY MODAL
+function openReplyModal(id, reply, status) {
+  $('#replyId').val(id);
+  $('#replyText').val(reply);
+  $('#replyStatus').val(status);
+
+  new bootstrap.Modal(document.getElementById('replyModal')).show();
+}
+
+// SUBMIT REPLY
+function submitReply() {
+  const id = $('#replyId').val();
+  const reply = $('#replyText').val();
+  const status = $('#replyStatus').val();
+
+  if (!reply) {
+    alert('Reply required');
+    return;
+  }
+
+  $.post('/admin/report-reply', { id, reply, status }, function (res) {
+    alert(res.msg);
+    location.reload();
+  });
+}
+</script>

@@ -1,0 +1,1220 @@
+
+  <style>
+    .table td { vertical-align: middle; }
+
+    .user-profile-card {
+      background: #f4f6fb;
+      border-radius: 16px;
+      padding: 25px;
+    }
+
+    .user-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+    }
+
+    .level-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .level-green { background: linear-gradient(45deg,#00b894,#00cec9); }
+    .level-pink { background: linear-gradient(45deg,#e84393,#fd79a8); }
+
+    .profile-tabs .nav-link {
+      border: none;
+      font-weight: 500;
+      color: #555;
+    }
+
+    .profile-tabs .nav-link.active {
+      border-bottom: 3px solid #00cec9;
+      color: #00cec9;
+      background: transparent;
+    }
+
+    .wallet-card{
+      background: #fff;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      margin-bottom: 10px;
+    }
+
+    .wallet-info{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .wallet-icon{
+      width:36px;
+      height:36px;
+      border-radius:10px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-size:18px;
+    }
+
+    .wallet-gold{background:linear-gradient(45deg,#f6d365,#fda085);}
+    .wallet-diamond{background:linear-gradient(45deg,#00c6ff,#0072ff);}
+    .wallet-coin{background:linear-gradient(45deg,#ff9a9e,#fad0c4);}
+
+    .wallet-value{
+      font-size:18px;
+      font-weight:700;
+    }
+
+    .wallet-actions button{
+      width:28px;
+      height:28px;
+      border-radius:50%;
+      border:none;
+      font-size:16px;
+      color:#fff;
+      margin-left:4px;
+    }
+
+    .wallet-add{background:#00b894;}
+    .wallet-sub{background:#d63031;}
+
+    /* Tag badge */
+    .tag-badge{
+      background:#6c5ce7;
+      padding:6px 10px;
+      border-radius:20px;
+      color:#fff;
+      font-size:12px;
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+  </style>
+ <style>
+  .badge-container {
+    width:800px !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* TAG BADGE */
+  .tag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    background: linear-gradient(135deg, #5b73ff, #7c8cff);
+    color: #fff;
+  }
+
+  .tag-badge img {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    padding: 2px;
+  }
+
+  /* MEDAL BADGE */
+  .medal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    background: linear-gradient(135deg, #f39c12, #f7b733);
+    color: #fff;
+  }
+
+  .medal-badge img {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #fff;
+    padding: 2px;
+  }
+
+  .section-card {
+    background: #f8f9ff;
+    padding: 16px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y mt-4">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">User Details</h4>
+    <a href="/admin/users" class="btn btn-light btn-sm">← Back</a>
+  </div>
+
+  <!-- PROFILE CARD -->
+  <div class="card user-profile-card mb-4">
+    <div class="d-flex justify-content-between">
+
+      <div class="d-flex gap-4">
+
+        <img src="<%= profileUser.avatar_url || '/assets/img/default-profileUser.png' %>"
+             class="user-avatar">
+
+        <div>
+          <h3 class="fw-bold mb-1"><%= profileUser.name %></h3>
+          <div class="text-muted mb-2">
+            UID: <%= profileUser.userid %> |
+            Phone: <%= profileUser.phone || "N/A" %>
+          </div>
+
+          <div class="mb-2">
+            Level:
+            <span class="level-badge level-green">
+              <%= profileUser.level || 1 %>
+            </span>
+
+            Receiver:
+            <span class="level-badge level-pink">
+              <%= profileUser.receiver_level || 1 %>
+            </span>
+          </div>
+
+          <div class="mt-3" style="display:flex !important;">
+
+            <!-- GOLDS -->
+            <div class="wallet-card">
+
+              <div class="wallet-info">
+                <div class="wallet-icon wallet-gold">💎</div>
+                <div>
+                  <div class="text-muted small">Diamonds</div>
+                  <div class="wallet-value" id="goldValue">
+                    <%= wallet?.golds || 0 %>
+                  </div>
+                </div>
+              </div>
+
+             <!-- <div class="wallet-actions">
+                <button class="wallet-add"
+                  onclick="updateWallet('diamonds','add')">+</button>
+
+                <button class="wallet-sub"
+                  onclick="updateWallet('diamonds','subtract')">−</button>
+              </div> --->
+
+            </div>
+
+            <!-- DIAMONDS -->
+            <div class="wallet-card" style="margin-left:20px;">
+
+              <div class="wallet-info">
+                <div class="wallet-icon wallet-diamond">🪙</div>
+
+                <div>
+                  <div class="text-muted small">Golds</div>
+                  <div class="wallet-value" id="diamondValue">
+                    <%= wallet?.diamonds || 0 %>
+                  </div>
+                </div>
+              </div>
+
+             <!-- <div class="wallet-actions">
+                <button class="wallet-add"
+                  onclick="updateWallet('golds','add')">+</button>
+
+                <button class="wallet-sub"
+                  onclick="updateWallet('golds','subtract')">−</button>
+              </div> -->
+
+            </div>
+
+          </div>
+
+          <div class="row mt-4">
+
+  <!-- USER TAGS -->
+  <div class="col-md-6">
+    <div class="section-card">
+
+      <h6 class="fw-bold mb-3">User Tags</h6>
+
+      <div class="badge-container mb-3">
+        <% if (userTags && userTags.length) { %>
+
+          <% userTags.forEach(tag => { %>
+            <span class="tag-badge">
+              <img src="<%= tag.icon %>">
+              <%= tag.name %>
+
+              <button
+                class="btn-close btn-close-white ms-1"
+                onclick="removeTag(<%= tag.id %>)">
+              </button>
+            </span>
+          <% }) %>
+
+        <% } else { %>
+          <span class="text-muted">No tags assigned</span>
+        <% } %>
+      </div>
+
+      <div class="d-flex gap-2">
+        <select id="tagSelect" class="form-select form-select-sm">
+          <option value="">Select Tag</option>
+
+          <% tags.forEach(tag => { %>
+            <option value="<%= tag.id %>">
+              <%= tag.name %>
+            </option>
+          <% }) %>
+
+        </select>
+
+        <button class="btn btn-primary btn-sm" onclick="assignTag()">
+          Assign Tag
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- USER MEDALS -->
+  <div class="col-md-6">
+    <div class="section-card">
+
+      <h6 class="fw-bold mb-3">User Medals</h6>
+
+      <div class="badge-container mb-3">
+        <% if (userMedals && userMedals.length) { %>
+
+          <% userMedals.forEach(medal => { %>
+            <span class="medal-badge">
+              <img src="<%= medal.icon %>">
+              <%= medal.name %>
+
+              <button
+                class="btn-close btn-close-white ms-1"
+                onclick="removeMedal(<%= medal.id %>)">
+              </button>
+            </span>
+          <% }) %>
+
+        <% } else { %>
+          <span class="text-muted">No medals assigned</span>
+        <% } %>
+      </div>
+
+      <div class="d-flex gap-2">
+        <select id="medalSelect" class="form-select form-select-sm">
+          <option value="">Select Medal</option>
+
+          <% medals.forEach(medal => { %>
+            <option value="<%= medal.id %>">
+              <%= medal.name %>
+            </option>
+          <% }) %>
+
+        </select>
+
+        <button class="btn btn-warning btn-sm" onclick="assignMedal()">
+          Assign Medal
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+        </div>
+
+      </div>
+
+      <div>
+       <div class="gap-2">
+
+          <span class="badge <%= profileUser.status ? 'bg-success' : 'bg-danger' %>">
+            <%= profileUser.status ? 'Active' : 'Blocked' %>
+          </span>
+        
+          <button class="btn btn-primary btn-sm"
+                  data-bs-toggle="modal"
+                  data-bs-target="#editProfileModal">
+            ✏ Edit Profile
+          </button>
+        
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <ul class="nav profile-tabs mb-3 nav-tabs" id="userTabs" role="tablist">
+     <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#family" type="button">
+        Family
+      </button>
+    </li>
+    
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#gifts" type="button">
+        Gift Transactions
+      </button>
+    </li>
+    
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#vip" type="button">
+        VIP Details
+      </button>
+    </li>
+    
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#backpack" type="button">
+        Backpack
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#posts" type="button">Posts</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#rooms" type="button">Rooms</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#likes" type="button">Likes</button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" data-bs-toggle="tab" data-bs-target="#followers" type="button">Followers</button>
+    </li>
+  </ul>
+
+  <!-- TAB CONTENT -->
+  <div class="tab-content">
+    <div class="tab-pane fade" id="family">
+  <div class="card">
+    <div class="card-body">
+
+      <div class="table-responsive">
+        <table class="table table-hover text-center">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Family Name</th>
+              <th>Level</th>
+              <th>Members</th>
+              <th>XP</th>
+            </tr>
+          </thead>
+          <tbody id="familyBody"></tbody>
+        </table>
+      </div>
+
+      <div id="familyPagination"></div>
+
+    </div>
+  </div>
+</div>
+<div class="tab-pane fade" id="gifts">
+  <div class="card">
+    <div class="card-body">
+
+      <div class="table-responsive">
+        <table class="table table-hover text-center">
+          <thead class="table-light">
+              <tr>
+                <th>ID</th>
+                <th>Gift</th>
+                <th>Animation</th>
+                <th>Diamonds</th>
+                <th>Last Sent</th>
+              </tr>
+            </thead>
+          <tbody id="giftsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="giftsPagination"></div>
+
+    </div>
+  </div>
+</div>
+<div class="tab-pane fade" id="vip">
+  <div class="card">
+    <div class="card-body">
+
+      <div class="table-responsive">
+        <table class="table table-hover text-center">
+          <thead class="table-light">
+            <tr>
+              <th>VIP Level</th>
+              <th>Level Name</th>
+              <th>Level Image</th>
+              <th>Benefits</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="vipBody"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="tab-pane fade" id="backpack">
+  <div class="card">
+    <div class="card-body">
+
+      <div class="table-responsive">
+        <table class="table table-hover text-center">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Item</th>
+              <th>Type</th>
+              <th>Qty</th>
+              <th>Coins</th>
+            </tr>
+          </thead>
+          <tbody id="backpackBody"></tbody>
+        </table>
+      </div>
+
+      <div id="backpackPagination"></div>
+
+    </div>
+  </div>
+</div>
+    <!-- POSTS -->
+    <div class="tab-pane fade show active" id="posts">
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-3">
+            <input id="postsSearch" class="form-control w-25" placeholder="Search posts">
+            <select id="postsLimit" class="form-select w-auto">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>Description</th>
+                  <th>Visibility</th>
+                  <th>Likes</th>
+                  <th>Pinned</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="postsBody"></tbody>
+            </table>
+          </div>
+          <div id="postsPagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOMS -->
+    <div class="tab-pane fade" id="rooms">
+      <div class="card">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>Code</th>
+                  <th>Title</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="roomsBody"></tbody>
+            </table>
+          </div>
+          <div id="roomsPagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIKES -->
+    <div class="tab-pane fade" id="likes">
+      <div class="card">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>ID</th>
+                  <th>Post</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="likesBody"></tbody>
+            </table>
+          </div>
+          <div id="likesPagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOLLOWERS -->
+    <div class="tab-pane fade" id="followers">
+      <div class="card">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover text-center">
+              <thead class="table-light">
+                <tr>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Phone</th>
+                  <th>Followed On</th>
+                </tr>
+              </thead>
+              <tbody id="followersBody"></tbody>
+            </table>
+          </div>
+          <div id="followersPagination"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- EDIT PROFILE MODAL -->
+<!-- EDIT PROFILE MODAL -->
+<div class="modal fade" id="editProfileModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title">Edit User Profile</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <form id="editProfileForm">
+
+          <input type="hidden" name="user_id" value="<%= profileUser.id %>">
+
+          <div class="row">
+
+            <!-- USERID -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label">UserId</label>
+              <input type="text"
+                     name="userid"
+                     id="useridInput"
+                     class="form-control"
+                     value="<%= profileUser.userid %>">
+
+              <!-- ✅ Error / Success Message -->
+              <small id="useridError"></small>
+            </div>
+
+            <!-- NAME -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Name</label>
+              <input type="text"
+                     name="name"
+                     class="form-control"
+                     value="<%= profileUser.name %>">
+            </div>
+
+            <!-- PHONE -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Phone</label>
+              <input type="text"
+                     name="phone"
+                     readonly
+                     class="form-control"
+                     value="<%= profileUser.phone %>">
+            </div>
+
+            <!-- EMAIL -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Email</label>
+              <input type="email"
+                     name="email"
+                     readonly
+                     class="form-control"
+                     value="<%= profileUser.email %>">
+            </div>
+
+            <!-- LEVEL -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Level</label>
+              <input type="number"
+                     name="level"
+                     class="form-control"
+                     value="<%= profileUser.level %>">
+            </div>
+
+            <!-- GENDER -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Gender</label>
+              <select name="gender" class="form-select">
+                <option value="male" <%= profileUser.gender == 'male' ? 'selected' : '' %>>Male</option>
+                <option value="female" <%= profileUser.gender == 'female' ? 'selected' : '' %>>Female</option>
+              </select>
+            </div>
+
+            <!-- STATUS -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="1" <%= profileUser.status == 1 ? 'selected' : '' %>>Active</option>
+                <option value="0" <%= profileUser.status == 0 ? 'selected' : '' %>>Blocked</option>
+              </select>
+            </div>
+
+            <!-- AVATAR -->
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Avatar</label>
+
+              <div class="mb-2">
+                <img 
+                  src="<%= profileUser.avatar_url || '/assets/img/default-profileUser.png' %>" 
+                  style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:2px solid #ddd;">
+              </div>
+
+              <input type="file" name="avatar" class="form-control">
+            </div>
+
+          </div>
+
+        </form>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+        <button class="btn btn-success" id="saveBtn" onclick="saveProfile()">
+          Save Changes
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+let isUserIdValid = true;
+let typingTimer;
+
+// 🔥 REAL-TIME CHECK WITH DEBOUNCE
+$('#useridInput').on('keyup', function () {
+  clearTimeout(typingTimer);
+
+  typingTimer = setTimeout(() => {
+    checkUserId();
+  }, 500); // wait 500ms
+});
+
+function checkUserId() {
+  const userid = $('#useridInput').val().trim();
+  const user_id = $('input[name="user_id"]').val();
+
+  if (userid === '') {
+    $('#useridError').text('').removeClass('text-danger text-success');
+    isUserIdValid = false;
+    return;
+  }
+
+  // 🔄 Show checking...
+  $('#useridError')
+    .text('Checking...')
+    .removeClass('text-danger text-success')
+    .addClass('text-warning');
+
+  $.ajax({
+    url: '/admin/users/check-userid',
+    method: 'POST',
+    data: { userid, user_id },
+
+    success: function (res) {
+      if (res.exists) {
+        $('#useridError')
+          .text('❌ UserId already exists')
+          .removeClass('text-success')
+          .addClass('text-danger');
+
+        $('#useridInput').addClass('is-invalid').removeClass('is-valid');
+        isUserIdValid = false;
+      } else {
+        $('#useridError')
+          .text('')
+          .removeClass('text-danger')
+          .addClass('text-success');
+
+        $('#useridInput').addClass('is-valid').removeClass('is-invalid');
+        isUserIdValid = true;
+      }
+    },
+
+    error: function () {
+      $('#useridError')
+        .text('Error checking UserId')
+        .addClass('text-danger');
+
+      isUserIdValid = false;
+    }
+  });
+}
+function saveProfile() {
+  if (!isUserIdValid) {
+    alert('Please fix UserId error before submitting');
+    return;
+  }
+  let formData = new FormData($('#editProfileForm')[0]);
+  // 🔄 Disable button
+  $('#saveBtn').prop('disabled', true).text('Saving...');
+
+  $.ajax({
+    url: '/admin/users/update-profile',
+    method: 'POST',
+    data: formData,
+    contentType: false,
+    processData: false,
+    success: function (res) {
+      $('#saveBtn').prop('disabled', false).text('Save Changes');
+      if (res.status) {
+        alert(res.message);
+        location.reload();
+      } else {
+        alert(res.message);
+        location.reload();
+      }
+    },
+
+    error: function () {
+      $('#saveBtn').prop('disabled', false).text('Save Changes');
+      alert('Something went wrong');
+    }
+  });
+}
+</script>
+<script>
+const userId = <%= profileUser.id %>;
+const userIds = <%= profileUser.userid %>;
+
+function loadTabPaginated({ url, bodyId, paginationId, renderRow, state }) {
+  const qs = new URLSearchParams(state).toString();
+  const tbody = document.getElementById(bodyId);
+  const pager = document.getElementById(paginationId);
+  if (!tbody) return;
+
+  tbody.innerHTML = `<tr><td colspan="10">Loading...</td></tr>`;
+
+  fetch(url + "?" + qs)
+    .then(res => res.json())
+    .then(res => {
+
+      const data = res.data || [];
+      const pg = res.pagination || {};
+
+      tbody.innerHTML = data.length
+        ? data.map(renderRow).join("")
+        : `<tr><td colspan="10">No data found</td></tr>`;
+
+      if (!pager || !pg.totalPages || pg.totalPages <= 1) {
+        if (pager) pager.innerHTML = "";
+        return;
+      }
+
+      pager.innerHTML = `
+        <nav>
+          <ul class="pagination pagination-sm justify-content-end">
+            ${Array.from({ length: pg.totalPages }, (_, i) => i + 1)
+              .map(p => `
+                <li class="page-item ${pg.page === p ? "active" : ""}">
+                  <a href="#" class="page-link" data-page="${p}">${p}</a>
+                </li>
+              `).join("")}
+          </ul>
+        </nav>
+      `;
+
+      pager.querySelectorAll("a").forEach(a => {
+        a.onclick = e => {
+          e.preventDefault();
+          state.page = Number(a.dataset.page);
+          loadTabPaginated({ url, bodyId, paginationId, renderRow, state });
+        };
+      });
+    });
+}
+
+const postsState = { page: 1, limit: 10, search: "" };
+const roomsState = { page: 1, limit: 10 };
+const likesState = { page: 1, limit: 10 };
+const followersState = { page: 1, limit: 10 };
+
+function loadPosts() {
+  loadTabPaginated({
+    url: `/admin/users/${userId}/posts`,
+    bodyId: "postsBody",
+    paginationId: "postsPagination",
+    state: postsState,
+    renderRow: p => `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.description || "-"}</td>
+        <td>${p.visibility || "-"}</td>
+        <td>${p.likes_count}</td>
+        <td>${p.is_pinned ? "Yes" : "No"}</td>
+        <td>${p.created_at?.slice(0,10) || "-"}</td>
+      </tr>`
+  });
+}
+
+function loadRooms() {
+  loadTabPaginated({
+    url: `/admin/users/${userId}/rooms`,
+    bodyId: "roomsBody",
+    paginationId: "roomsPagination",
+    state: roomsState,
+    renderRow: r => `
+      <tr>
+        <td>${r.id}</td>
+        <td>${r.room_code}</td>
+        <td>${r.title}</td>
+        <td>${r.status}</td>
+        <td>${r.created_at?.slice(0,10) || "-"}</td>
+      </tr>`
+  });
+}
+
+function loadLikes() {
+  loadTabPaginated({
+    url: `/admin/users/${userId}/likes`,
+    bodyId: "likesBody",
+    paginationId: "likesPagination",
+    state: likesState,
+    renderRow: l => `
+      <tr>
+        <td>${l.id}</td>
+        <td>${l.post_text || "-"}</td>
+        <td>${l.created_at?.slice(0,10) || "-"}</td>
+      </tr>`
+  });
+}
+
+function loadFollowers() {
+  loadTabPaginated({
+    url: `/admin/users/${userId}/followers`,
+    bodyId: "followersBody",
+    paginationId: "followersPagination",
+    state: followersState,
+    renderRow: f => `
+      <tr>
+        <td>${f.name}</td>
+        <td>${f.email}</td>
+        <td>${f.phone || "-"}</td>
+        <td>${f.created_at?.slice(0,10) || "-"}</td>
+      </tr>`
+  });
+}
+
+function loadFamily(){
+  loadTabPaginated({
+    url: `/admin/users/${userId}/family`,
+    bodyId: "familyBody",
+    paginationId: "familyPagination",
+    state: { page:1, limit:10 },
+    renderRow: f => `
+      <tr>
+        <td>${f.id}</td>
+        <td>${f.name}</td>
+        <td>${f.level}</td>
+        <td>${f.members_count}</td>
+        <td>${f.exp_points}</td>
+      </tr>`
+  });
+}
+function loadGifts(){
+  loadTabPaginated({
+    url: `/admin/users/${userId}/gift-transactions`,
+    bodyId: "giftsBody",
+    paginationId: "giftsPagination",
+    state: { page:1, limit:10 },
+
+    renderRow: g => `
+      <tr>
+
+        <td>${g.gift_id}</td>
+
+        <td>
+          
+            <div>
+              <div style="font-weight:600">${g.gift_name}</div>
+              <small class="text-muted">x${g.total_gifts}</small>
+            </div>
+ 
+        </td>
+
+        <td>
+            <img src="${g.gift_image}" 
+                 style="width:40px;height:40px;border-radius:8px;object-fit:cover">
+        </td>
+
+        <td><b>${g.total_diamonds}</b> 💎</td>
+
+        <td>${g.last_sent_at?.slice(0,10) || "-"}</td>
+
+      </tr>
+    `
+  });
+}
+function loadVIP(){
+
+  fetch(`/admin/users/${userId}/vip`)
+    .then(res => res.json())
+    .then(res => {
+
+      const vip = res.vip_level;
+      const tbody = document.getElementById("vipBody");
+
+      if(!vip){
+        tbody.innerHTML = `<tr><td colspan="4">No VIP</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = `
+        <tr>
+          <td>${vip.name || vip.id}</td>
+          <td>${vip.level_name || "-"}</td>
+          <td> <img src="${vip.level_image}" 
+                 style="width:40px;height:40px;border-radius:8px;object-fit:cover"></td>
+          <td>${res.privillages.map(p => p.name).join(", ")}</td>
+          <td>Active</td>
+        </tr>
+      `;
+    });
+}
+function loadBackpack(){
+
+  fetch(`/admin/users/${userId}/backpack`)
+    .then(res => res.json())
+    .then(res => {
+
+      const tbody = document.getElementById("backpackBody");
+
+      const data = res.purchased_gifts || [];
+      console.log(data);
+
+      tbody.innerHTML = data.length
+        ? data.map(g => `
+          <tr>
+            <td>${g.id}</td>
+
+            <td>
+              <div style="display:flex;">
+                <img src="${g.image}" 
+                     style="width:40px;height:40px;border-radius:8px">
+                ${g.name}
+              </div>
+            </td>
+
+            <td>${g.category_id == 4 ? "Avatar Frame" : "Gift"}</td>
+
+            <td> 
+                <img src="${g.animation}" 
+                     style="width:40px;height:40px;border-radius:8px">
+              
+            </td>
+
+            <td>${g.total_diamonds}</td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="5">No items</td></tr>`;
+    });
+}
+document.getElementById("postsSearch")?.addEventListener("input", e => {
+  postsState.search = e.target.value;
+  postsState.page = 1;
+  loadPosts();
+});
+
+document.getElementById("postsLimit")?.addEventListener("change", e => {
+  postsState.limit = Number(e.target.value);
+  postsState.page = 1;
+  loadPosts();
+});
+
+document.addEventListener("shown.bs.tab", function (event) {
+  const id = event.target.getAttribute("data-bs-target");
+
+  if (id === "#posts") loadPosts();
+  if (id === "#rooms") loadRooms();
+  if (id === "#likes") loadLikes();
+  if (id === "#followers") loadFollowers();
+
+  if (id === "#family") loadFamily();
+  if (id === "#gifts") loadGifts();
+  if (id === "#vip") loadVIP();
+  if (id === "#backpack") loadBackpack();
+});
+
+loadPosts();
+
+function updateWallet(type, action) {
+
+  const amount = prompt(`Enter ${type} amount:`);
+
+  if (!amount || isNaN(amount)) {
+    alert("Invalid amount");
+    return;
+  }
+
+  fetch("/admin/users/update-wallet", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      user_id: userId,
+      wallet_type: type,
+      action: action,
+      amount: Number(amount)
+    })
+  })
+  .then(res => res.json())
+  .then(res => {
+
+    if(res.success){
+
+      if(type === "golds"){
+        document.getElementById("goldValue").innerText = res.wallet.golds;
+        location.reload();
+      }
+
+      if(type === "diamonds"){
+        document.getElementById("diamondValue").innerText = res.wallet.diamonds;
+        location.reload();
+      }
+
+    } else {
+      alert(res.message || "Failed");
+    }
+
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Server error");
+  });
+}
+
+/* TAG ASSIGN */
+function assignTag(){
+  const tagId = document.getElementById("tagSelect").value;
+  if(!tagId){ alert("Select tag"); return; }
+
+  fetch("/admin/users/tags/assign",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json"},
+    body:JSON.stringify({ user_id:userIds, tag_id:tagId })
+  })
+  .then(res=>res.json())
+  .then(res=>{
+    if(res.success) location.reload();
+  });
+}
+
+/* TAG REMOVE */
+function removeTag(tagId){
+  if(!confirm("Remove tag?")) return;
+
+  fetch("/admin/users/tags/remove",{
+    method:"POST",
+    headers:{ "Content-Type":"application/json"},
+    body:JSON.stringify({ user_id:userIds, tag_id:tagId })
+  })
+  .then(res=>res.json())
+  .then(res=>{
+    if(res.success) location.reload();
+  });
+}
+</script>
+<script>
+  /* ASSIGN MEDAL */
+function assignMedal(){
+
+  const medalId = document.getElementById("medalSelect").value;
+
+  if(!medalId){
+    alert("Select medal");
+    return;
+  }
+
+  fetch("/admin/users/medals/assign",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+      user_id:userIds,
+      medal_id:medalId,
+      valid_days:'7'
+    })
+  })
+  .then(res=>res.json())
+  .then(res=>{
+    if(res.success){
+      location.reload();
+    }
+  });
+
+}
+
+
+/* REMOVE MEDAL */
+function removeMedal(medalId){
+
+  if(!confirm("Remove medal?")) return;
+
+  fetch("/admin/users/medals/remove",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+      user_id:userId,
+      medal_id:medalId
+    })
+  })
+  .then(res=>res.json())
+  .then(res=>{
+    if(res.success){
+      location.reload();
+    }
+  });
+
+}
+</script>
+

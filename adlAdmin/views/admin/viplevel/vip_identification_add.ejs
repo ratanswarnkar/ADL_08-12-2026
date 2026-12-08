@@ -1,0 +1,46 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <h4 class="mb-4 fw-bold">
+    Add VIP Identification
+  </h4>
+
+  <div class="card">
+    <div class="card-body">
+
+      <form
+        method="POST"
+        action="/admin/vip-identification-create"
+        enctype="multipart/form-data">
+
+        <input type="hidden" name="level_id" value="<%= level_id %>">
+
+        <div class="mb-3">
+          <label class="form-label">Name</label>
+
+          <input
+            type="text"
+            name="name"
+            class="form-control"
+            required>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Icon</label>
+
+          <input
+            type="file"
+            name="icon"
+            class="form-control"
+            required>
+        </div>
+
+        <button class="btn btn-primary">
+          Save Identification
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

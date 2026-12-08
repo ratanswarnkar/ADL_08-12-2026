@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ludo Full Test</title>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+  <style>
+    body { font-family: Arial; text-align: center; }
+    input, button { margin: 5px; padding: 8px; }
+    #players { margin-top: 20px; }
+    .player {
+      padding: 8px;
+      margin: 5px;
+      border: 1px solid #ccc;
+    }
+    .log {
+      border: 1px solid #ccc;
+      height: 200px;
+      overflow-y: auto;
+      padding: 10px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🎮 Ludo Full Socket Test</h2>
+
+<input id="userId" placeholder="User ID (e.g. 101)">
+<input id="roomCode" placeholder="Room Code (e.g. abc123)">
+
+<br>
+
+<button onclick="connect()">🔌 Connect</button>
+<button onclick="joinRoom()">👥 Join Room</button>
+<button onclick="startGame()">🚀 Start Game</button>
+<button onclick="rollDice()">🎲 Roll Dice</button>
+<button onclick="movePiece()">🚀 Move Piece</button>
+<button onclick="leaveRoom()">❌ Leave Room</button>
+
+<h3>Game State</h3>
+<div id="gameState"></div>
+
+<h3>Players</h3>
+<div id="players"></div>
+
+<h3>Logs</h3>
+<div class="log" id="logs"></div>
+
+<script>
+let socket = null;
+let currentDice = 0;
+let consecutiveSixes = 0;
+
+// 📜 LOG
+function log(msg) {
+  const box = document.getElementById("logs");
+  box.innerHTML += "<div>" + msg + "</div>";
+  box.scrollTop = box.scrollHeight;
+}
+
+// 🔌 CONNECT
+function connect() {
+  socket = io("https://root.oxymillion.online", {
+    transports: ["websocket"]
+  });
+
+  socket.on("connect", () => {
+    log("✅ Connected: " + socket.id);
+  });
+
+  // DEBUG
+  socket.onAny((event, data) => {
+    console.log("EVENT:", event, data);
+  });
+
+  // ================= ROOM =================
+
+  socket.on("room_updated", (data) => {
+    log("📦 Room Updated");
+    renderPlayers(data.players);
+  });
+
+  socket.on("room_closed", (data) => {
+    log("🚨 Room Closed: " + data.message);
+    clearUI();
+  });
+
+  // ================= GAME =================
+
+  socket.on("game_started", (data) => {
+    log("🚀 Game Started");
+    renderGame(data);
+  });
+
+  socket.on("dice_rolled", (data) => {
+    log(`🎲 Dice: ${data.diceValue}`);
+    currentDice = data.diceValue;
+  });
+
+  socket.on("piece_moved", (data) => {
+    log(`🚀 Player ${data.playerId} moved → ${data.positions}`);
+  });
+
+  socket.on("turn_changed", (data) => {
+    log(`🔁 Turn: ${data.playerId}`);
+  });
+
+  socket.on("piece_killed", (data) => {
+    log(`💀 ${data.killer} killed ${data.victim}`);
+  });
+
+  socket.on("game_over", (data) => {
+    log(`🏆 Winner: ${data.winnerId}`);
+  });
+
+  socket.on("no_valid_moves", () => {
+    log("❌ No valid moves");
+  });
+
+  socket.on("room_error", (data) => {
+    log("❌ Error: " + data.message);
+  });
+}
+
+// ================= EMITS =================
+
+// 👥 JOIN
+function joinRoom() {
+  const playerId = parseInt(document.getElementById("userId").value);
+  const roomCode = document.getElementById("roomCode").value;
+
+  socket.emit("join_room", { roomCode, playerId });
+  log("👥 Joining room...");
+}
+
+// 🚀 START
+function startGame() {
+  const playerId = parseInt(document.getElementById("userId").value);
+  const roomCode = document.getElementById("roomCode").value;
+
+  socket.emit("start_game", { roomCode, playerId });
+}
+
+// 🎲 ROLL DICE (ACK)
+function rollDice() {
+  const playerId = parseInt(document.getElementById("userId").value);
+  const roomCode = document.getElementById("roomCode").value;
+
+  socket.emit("roll_dice", {
+    roomCode,
+    playerId,
+    consecutiveSixes
+  }, (ack) => {
+
+    if (!ack.success) {
+      log("❌ Dice Error: " + ack.message);
+      return;
+    }
+
+    currentDice = ack.diceValue;
+    consecutiveSixes = ack.consecutiveSixes;
+
+    log(`🎲 ACK Dice: ${currentDice} | 6s: ${consecutiveSixes}`);
+  });
+}
+
+// 🚀 MOVE PIECE
+function movePiece() {
+  const playerId = parseInt(document.getElementById("userId").value);
+  const roomCode = document.getElementById("roomCode").value;
+  const pieceId = parseInt(prompt("Enter piece index (0-3):"));
+
+  socket.emit("move_piece", {
+    roomCode,
+    playerId,
+    pieceId
+  });
+}
+
+// ❌ LEAVE
+function leaveRoom() {
+  const playerId = parseInt(document.getElementById("userId").value);
+  const roomCode = document.getElementById("roomCode").value;
+  socket.emit("leave_room", { roomCode, playerId });
+}
+
+// ================= UI =================
+
+function renderGame(data) {
+  document.getElementById("gameState").innerHTML = `
+    🆔 Room: ${data.roomCode}<br>
+    🎯 Turn Index: ${data.currentPlayerIndex}<br>
+    📌 Status: ${data.status}
+  `;
+
+  renderPlayers(data.players);
+}
+
+function renderPlayers(players) {
+  const container = document.getElementById("players");
+  container.innerHTML = "";
+
+  if (!players) return;
+
+  players.forEach(p => {
+    const div = document.createElement("div");
+
+    div.className = "player";
+
+    div.innerHTML = `
+      👤 ${p.username || p.user_id}<br>
+      🎨 ${p.color}<br>
+      ${p.is_host ? "👑 Host" : ""}
+      ${p.is_left ? "❌ LEFT" : ""}
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+function clearUI() {
+  document.getElementById("players").innerHTML = "";
+  document.getElementById("gameState").innerHTML = "";
+}
+</script>
+
+</body>
+</html>

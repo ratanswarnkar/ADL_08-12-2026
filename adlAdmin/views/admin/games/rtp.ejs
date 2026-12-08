@@ -1,0 +1,124 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold py-1 mb-1">🎯 RTP & House Margin Algorithm Control</h4>
+      <p class="text-muted mb-0">Fine-tune Return-to-Player (RTP) probability buckets to guarantee platform profitability.</p>
+    </div>
+    <div>
+      <a href="/admin/games/settings" class="btn btn-outline-secondary me-2">
+        <i class="ri-arrow-left-line me-1"></i> Back to Settings
+      </a>
+    </div>
+  </div>
+
+  <div class="alert alert-primary d-flex align-items-center" role="alert">
+    <i class="ri-information-line ri-24px me-3"></i>
+    <div>
+      <strong>How RTP Distribution Works:</strong>
+      <ul class="mb-0 ps-3 mt-1">
+        <li><strong>Low % (House Max Profit):</strong> The seat or slot with the least user bets wins. The house collects almost all coins.</li>
+        <li><strong>Medium % (Balanced):</strong> The middle pot seat wins, balancing player engagement with steady profit.</li>
+        <li><strong>High % (Jackpot / User Win):</strong> The seat with the highest bets wins, giving excitement to active betters.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <% configs.forEach(config => { %>
+      <div class="col-lg-6 col-md-12">
+        <div class="card shadow-sm border-0 h-100">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-semibold"><%= config.title %></h5>
+            <span class="badge bg-label-info text-uppercase"><%= config.game_type %></span>
+          </div>
+
+          <div class="card-body pt-4">
+            <!-- Current Bucket Counters -->
+            <div class="row g-2 text-center mb-4">
+              <div class="col-4">
+                <div class="p-2 border rounded bg-light">
+                  <small class="text-muted d-block fw-bold">Low Remaining</small>
+                  <span class="fs-5 fw-bold text-success"><%= config.low_count %></span>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 border rounded bg-light">
+                  <small class="text-muted d-block fw-bold">Med Remaining</small>
+                  <span class="fs-5 fw-bold text-warning"><%= config.medium_count %></span>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 border rounded bg-light">
+                  <small class="text-muted d-block fw-bold">High Remaining</small>
+                  <span class="fs-5 fw-bold text-danger"><%= config.high_count %></span>
+                </div>
+              </div>
+            </div>
+
+            <form action="/admin/games/rtp/update" method="POST" onsubmit="return validateTotal(this)">
+              <input type="hidden" name="game_type" value="<%= config.game_type %>">
+
+              <!-- Low Percentage -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                  <label class="form-label fw-semibold text-success">Low (Max Profit) %</label>
+                  <span class="fw-bold text-success" id="val_low_<%= config.game_type %>"><%= config.low_percentage %>%</span>
+                </div>
+                <input type="range" class="form-range" name="low_percentage" min="0" max="100" value="<%= config.low_percentage %>"
+                       oninput="document.getElementById('val_low_<%= config.game_type %>').innerText = this.value + '%'">
+              </div>
+
+              <!-- Medium Percentage -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                  <label class="form-label fw-semibold text-warning">Medium (Balanced) %</label>
+                  <span class="fw-bold text-warning" id="val_med_<%= config.game_type %>"><%= config.medium_percentage %>%</span>
+                </div>
+                <input type="range" class="form-range" name="medium_percentage" min="0" max="100" value="<%= config.medium_percentage %>"
+                       oninput="document.getElementById('val_med_<%= config.game_type %>').innerText = this.value + '%'">
+              </div>
+
+              <!-- High Percentage -->
+              <div class="mb-3">
+                <div class="d-flex justify-content-between">
+                  <label class="form-label fw-semibold text-danger">High (Player Win) %</label>
+                  <span class="fw-bold text-danger" id="val_high_<%= config.game_type %>"><%= config.high_percentage %>%</span>
+                </div>
+                <input type="range" class="form-range" name="high_percentage" min="0" max="100" value="<%= config.high_percentage %>"
+                       oninput="document.getElementById('val_high_<%= config.game_type %>').innerText = this.value + '%'">
+              </div>
+
+              <!-- Cycle Count -->
+              <div class="mb-4">
+                <label class="form-label fw-semibold">Refill Cycle Rounds Count</label>
+                <input type="number" class="form-control" name="total_game_count" value="<%= config.total_game_count || 500 %>" min="100" max="5000" required>
+                <small class="text-muted">Total number of rounds in one probability cycle before counters automatically refill.</small>
+              </div>
+
+              <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                  <i class="ri-check-line me-1"></i> Update RTP Algorithm
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+
+<script>
+function validateTotal(form) {
+  const low = parseInt(form.low_percentage.value, 10) || 0;
+  const med = parseInt(form.medium_percentage.value, 10) || 0;
+  const high = parseInt(form.high_percentage.value, 10) || 0;
+  const total = low + med + high;
+
+  if (total !== 100) {
+    alert('The sum of Low + Medium + High percentages must equal exactly 100%! Current sum: ' + total + '%');
+    return false;
+  }
+  return true;
+}
+</script>

@@ -1,0 +1,77 @@
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Role Permission List</h4>
+
+    <a href="/admin/roles/create" class="btn btn-success">
+      + Create Role
+    </a>
+  </div>
+
+  <% Object.keys(roles).forEach(role => { %>
+
+    <div class="card mb-4">
+
+      <!-- Card Header -->
+      <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <strong><%= role %></strong>
+
+        <a href="/admin/roles/edit/<%= role %>" class="btn btn-light btn-sm">
+          ✏ Edit Role
+        </a>
+      </div>
+
+      <div class="card-body p-0">
+
+        <table class="table table-bordered mb-0">
+
+          <thead class="table-light">
+            <tr>
+              <th>Module</th>
+              <th class="text-center">View</th>
+              <th class="text-center">Create</th>
+              <th class="text-center">Update</th>
+              <th class="text-center">Delete</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <% roles[role].forEach(permission => { %>
+
+              <tr>
+                <td>
+                  <%= permission.module %>
+                </td>
+
+                <td class="text-center">
+                  <%= permission.can_view ? "✅" : "❌" %>
+                </td>
+
+                <td class="text-center">
+                  <%= permission.can_create ? "✅" : "❌" %>
+                </td>
+
+                <td class="text-center">
+                  <%= permission.can_update ? "✅" : "❌" %>
+                </td>
+
+                <td class="text-center">
+                  <%= permission.can_delete ? "✅" : "❌" %>
+                </td>
+              </tr>
+
+            <% }) %>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  <% }) %>
+
+</div>

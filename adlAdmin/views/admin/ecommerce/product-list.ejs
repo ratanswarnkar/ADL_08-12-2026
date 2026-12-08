@@ -1,0 +1,206 @@
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<div class="container-xxl container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold">🛒 Product Management</h4>
+    <a href="/admin/ecommerce/products-create" class="btn btn-primary shadow-sm">
+      + Add Product
+    </a>
+  </div>
+
+  <!-- 🔥 SEARCH (IMPROVED) -->
+  <div class="card mb-4 shadow-sm border-0">
+    <div class="card-body">
+      <form method="GET" class="row g-2">
+        <div class="col-md-10">
+          <input 
+            type="text" 
+            name="search" 
+            value="<%= search %>" 
+            placeholder="🔍 Search product by name..." 
+            class="form-control form-control-lg"
+          >
+        </div>
+        <div class="col-md-2 d-grid">
+          <button class="btn btn-dark btn-lg">Search</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th>Image</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Subcategory</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            <% if(products.length > 0){ %>
+
+              <% products.forEach((p, index) => { %>
+                <tr>
+
+                  <td><%= index + 1 %></td>
+
+                  <td>
+                    <% if(p.image){ %>
+                      <img src="<%= p.image %>" width="60" height="60" style="object-fit:cover;border-radius:8px;">
+                    <% } else { %>
+                      <span class="text-muted">No Image</span>
+                    <% } %>
+                  </td>
+
+                  <td>
+                    <strong><%= p.name %></strong>
+                  </td>
+
+                  <td><%= p.category_name || '-' %></td>
+                  <td><%= p.subcategory_name || '-' %></td>
+
+                  <!-- 🔥 STATUS TOGGLE -->
+                  <td>
+                    <label class="switch">
+                      <input type="checkbox" 
+                             <%= p.status == 1 ? 'checked' : '' %> 
+                             onchange="toggleStatus(<%= p.id %>, this)">
+                      <span class="slider round"></span>
+                    </label>
+                  </td>
+
+                  <td><%= new Date(p.created_at).toLocaleDateString() %></td>
+
+                  <td class="d-flex gap-2">
+                      <a href="/admin/ecommerce/products-view/<%= p.id %>" 
+                         class="btn btn-sm btn-info" 
+                         title="View">
+                        <i class="fas fa-eye"></i>
+                      </a>
+                      <a href="/admin/ecommerce/products-edit/<%= p.id %>" 
+                         class="btn btn-sm btn-warning" 
+                         title="Edit">
+                        <i class="fas fa-edit"></i>
+                      </a>
+                      <button onclick="deleteProduct(<%= p.id %>)" 
+                              class="btn btn-sm btn-danger" 
+                              title="Delete">
+                        <i class="fas fa-trash"></i>
+                      </button>
+                    </td>
+                </tr>
+              <% }) %>
+
+            <% } else { %>
+
+              <tr>
+                <td colspan="8" class="text-center">No products found</td>
+              </tr>
+
+            <% } %>
+
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="mt-3 d-flex justify-content-end">
+    <% if(totalPages > 1){ %>
+      <nav>
+        <ul class="pagination">
+          <% for(let i=1; i<=totalPages; i++){ %>
+            <li class="page-item <%= currentPage === i ? 'active' : '' %>">
+              <a class="page-link" href="?page=<%= i %>&search=<%= search %>">
+                <%= i %>
+              </a>
+            </li>
+          <% } %>
+        </ul>
+      </nav>
+    <% } %>
+  </div>
+
+</div>
+
+<!-- 🔥 SWITCH CSS -->
+<style>
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 45px;
+  height: 24px;
+}
+.switch input { display:none; }
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  background-color: #ccc;
+  border-radius: 24px;
+  top: 0; left: 0; right: 0; bottom: 0;
+  transition: .3s;
+}
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background: white;
+  border-radius: 50%;
+  transition: .3s;
+}
+
+input:checked + .slider {
+  background-color: #28a745;
+}
+input:checked + .slider:before {
+  transform: translateX(20px);
+}
+</style>
+
+<script>
+
+// 🔥 DELETE
+function deleteProduct(id){
+  if(!confirm("Delete this product?")) return;
+
+  fetch('/admin/ecommerce/products-delete/' + id, {
+    method: 'DELETE'
+  })
+  .then(() => {
+    alert("Deleted");
+    location.reload();
+  });
+}
+
+// 🔥 STATUS TOGGLE
+function toggleStatus(id, el){
+  const status = el.checked ? 1 : 0;
+
+  fetch('/admin/ecommerce/products-status', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, status })
+  });
+}
+
+</script>

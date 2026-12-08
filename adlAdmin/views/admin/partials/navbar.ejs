@@ -1,0 +1,80 @@
+<!-- Navbar -->
+<nav class="layout-navbar container-xxl navbar navbar-expand-xl navbar-detached align-items-center bg-navbar-theme"
+  id="layout-navbar">
+
+  <!-- MOBILE MENU TOGGLE (REQUIRED) -->
+  <div class="layout-menu-toggle navbar-nav align-items-xl-center me-4 me-xl-0 d-xl-none">
+    <a class="nav-item nav-link px-0 me-xl-6 layout-menu-toggle" href="javascript:void(0)">
+
+      <i class="icon-base ri ri-menu-line icon-md"></i>
+    </a>
+
+  </div>
+
+  <div class="navbar-nav-right d-flex align-items-center justify-content-end" id="navbar-collapse">
+
+
+    <ul class="navbar-nav flex-row align-items-center ms-md-auto">
+
+
+
+      <!-- User Dropdown -->
+      <li class="nav-item navbar-dropdown dropdown-user dropdown">
+        <a class="nav-link dropdown-toggle hide-arrow p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
+
+          <div class="avatar avatar-online">
+            <img src="/admin/assets/img/avatars/1.png" alt="Avatar" class="rounded-circle" />
+          </div>
+        </a>
+
+        <ul class="dropdown-menu dropdown-menu-end">
+
+          <!-- User Info -->
+          <li>
+            <a class="dropdown-item" href="javascript:void(0);">
+              <div class="d-flex">
+                <div class="flex-shrink-0 me-3">
+                  <div class="avatar avatar-online">
+                    <img src="/admin/assets/img/avatars/1.png" alt="Avatar" class="w-px-40 h-auto rounded-circle" />
+                  </div>
+                </div>
+                <div class="flex-grow-1">
+                  <h6 class="mb-0">
+                    <%= user?.name || "Admin" %>
+                  </h6>
+                  <small class="text-body-secondary">
+                    <%= user?.role || "ADMIN" %>
+                  </small>
+                </div>
+              </div>
+            </a>
+          </li>
+
+          <li>
+            <div class="dropdown-divider my-1"></div>
+          </li>
+
+     
+
+          <li>
+            <div class="dropdown-divider my-1"></div>
+          </li>
+
+          <!-- Logout -->
+          <li>
+            <div class="d-grid px-4 pt-2 pb-1">
+              <a class="btn btn-danger d-flex align-items-center justify-content-center" href="/admin/logout">
+                <small class="align-middle">Logout</small>
+                <i class="ri ri-logout-box-r-line ms-2 ri-xs"></i>
+              </a>
+            </div>
+          </li>
+
+        </ul>
+      </li>
+      <!-- /User -->
+
+    </ul>
+  </div>
+</nav>
+<!-- / Navbar -->

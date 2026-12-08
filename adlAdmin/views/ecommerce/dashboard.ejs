@@ -1,0 +1,128 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="row">
+    <div class="col-lg-12 mb-4 order-0">
+      <div class="card">
+        <div class="d-flex align-items-end row">
+          <div class="col-sm-7">
+            <div class="card-body">
+              <h5 class="card-title text-primary">Welcome to Ecommerce Panel! 🎉</h5>
+              <p class="mb-4">
+                Manage your online store from here. You can handle categories, products, orders, and customer reviews.
+              </p>
+            </div>
+          </div>
+          <div class="col-sm-5 text-center text-sm-left">
+            <div class="card-body pb-0 px-0 px-md-4">
+              
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Categories Card -->
+    <div class="col-lg-3 col-sm-6 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title d-flex align-items-start justify-content-between">
+            <div class="avatar flex-shrink-0">
+              <div class="avatar-initial bg-label-primary rounded">
+                <i class="bx bx-category-alt bx-sm"></i>
+              </div>
+            </div>
+          </div>
+          <span class="fw-medium d-block mb-1">Categories</span>
+          <h3 class="card-title mb-2"><%= typeof totalCategories !== 'undefined' ? totalCategories : 0 %></h3>
+          <small class="text-success fw-medium">
+            <i class="bx bx-up-arrow-alt"></i> Manage product categories
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products Card -->
+    <div class="col-lg-3 col-sm-6 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title d-flex align-items-start justify-content-between">
+            <div class="avatar flex-shrink-0">
+              <div class="avatar-initial bg-label-success rounded">
+                <i class="bx bx-package bx-sm"></i>
+              </div>
+            </div>
+          </div>
+          <span class="fw-medium d-block mb-1">Products</span>
+          <h3 class="card-title mb-2"><%= typeof totalProducts !== 'undefined' ? totalProducts : 0 %></h3>
+          <small class="text-success fw-medium">
+            <i class="bx bx-up-arrow-alt"></i> Total products listed
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Orders Card -->
+    <div class="col-lg-3 col-sm-6 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title d-flex align-items-start justify-content-between">
+            <div class="avatar flex-shrink-0">
+              <div class="avatar-initial bg-label-info rounded">
+                <i class="bx bx-shopping-bag bx-sm"></i>
+              </div>
+            </div>
+          </div>
+          <span class="fw-medium d-block mb-1">Total Orders</span>
+          <h3 class="card-title mb-2"><%= typeof totalOrders !== 'undefined' ? totalOrders : 0 %></h3>
+          <small class="text-success fw-medium">
+            <i class="bx bx-up-arrow-alt"></i> All orders
+          </small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reviews Card -->
+    <div class="col-lg-3 col-sm-6 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title d-flex align-items-start justify-content-between">
+            <div class="avatar flex-shrink-0">
+              <div class="avatar-initial bg-label-warning rounded">
+                <i class="bx bx-star bx-sm"></i>
+              </div>
+            </div>
+          </div>
+          <span class="fw-medium d-block mb-1">Reviews</span>
+          <h3 class="card-title mb-2"><%= typeof totalReviews !== 'undefined' ? totalReviews : 0 %></h3>
+          <small class="text-success fw-medium">
+            <i class="bx bx-up-arrow-alt"></i> Customer reviews
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Second Row for Today's Orders -->
+  <div class="row">
+    <!-- Today Orders Card -->
+    <div class="col-lg-3 col-sm-6 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <div class="card-title d-flex align-items-start justify-content-between">
+            <div class="avatar flex-shrink-0">
+              <div class="avatar-initial bg-label-danger rounded">
+                <i class="bx bx-time-five bx-sm"></i>
+              </div>
+            </div>
+          </div>
+          <span class="fw-medium d-block mb-1">Today Orders</span>
+          <h3 class="card-title mb-2"><%= typeof todayOrders !== 'undefined' ? todayOrders : 0 %></h3>
+          <small class="text-success fw-medium">
+            <i class="bx bx-up-arrow-alt"></i> Orders placed today
+          </small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,155 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="mb-4">
+    <h4 class="fw-bold mb-0">Agency Transfer Logs</h4>
+  </div>
+
+  <!-- FILTER FORM -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" action="/admin/transfer-logs">
+        <input type="hidden" name="page" value="1">
+
+        <div class="row g-3">
+
+          <div class="col-md-3">
+            <label class="form-label">User ID</label>
+            <input type="number" name="publisher_id" class="form-control"
+                   value="<%= query?.publisher_id || '' %>">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">User Nickname</label>
+            <input type="text" name="publisher_nickname" class="form-control"
+                   value="<%= query?.publisher_nickname || '' %>">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">From Agency ID</label>
+            <input type="number" name="from_agency_id" class="form-control"
+                   value="<%= query?.from_agency_id || '' %>">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">To Agency ID</label>
+            <input type="number" name="to_agency_id" class="form-control"
+                   value="<%= query?.to_agency_id || '' %>">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">Start Date</label>
+            <input type="date" name="begin_date" class="form-control"
+                   value="<%= query?.begin_date || '' %>">
+          </div>
+
+          <div class="col-md-3">
+            <label class="form-label">End Date</label>
+            <input type="date" name="end_date" class="form-control"
+                   value="<%= query?.end_date || '' %>">
+          </div>
+
+          <div class="col-md-6 align-self-end">
+            <button class="btn btn-primary">
+              <i class="ri-filter-3-line"></i> Apply
+            </button>
+            <a href="/admin/transfer-logs" class="btn btn-light ms-1">
+              Reset
+            </a>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ROWS + SEARCH -->
+  <form method="GET" action="/admin/transfer-logs" class="mb-3">
+    <input type="hidden" name="page" value="1">
+
+    <% Object.keys(query || {}).forEach(k => {
+      if (!['limit','search','page'].includes(k)) { %>
+        <input type="hidden" name="<%= k %>" value="<%= query[k] %>">
+    <% }}); %>
+
+    <div class="d-flex justify-content-between align-items-center">
+
+      <div style="width:120px;">
+        <select name="limit" class="form-select" onchange="this.form.submit()">
+          <% [10,25,50,100].forEach(size => { %>
+            <option value="<%= size %>"
+              <%= Number(query?.limit || 10) === size ? 'selected' : '' %>>
+              <%= size %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div style="width:320px;">
+        <input type="search" name="search" class="form-control"
+               placeholder="Search..."
+               value="<%= query?.search || '' %>">
+      </div>
+
+    </div>
+  </form>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover text-center">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>User ID</th>
+            <th>Nickname</th>
+            <th>From Agency</th>
+            <th>To Agency</th>
+            <th>Date</th>
+            <th>History</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% if (!logs || logs.length === 0) { %>
+            <tr>
+              <td colspan="7" class="text-muted">
+                No transfer logs found
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <% if (pagination) { %>
+    <div class="d-flex justify-content-between align-items-center mt-3">
+      <div class="text-muted">
+        Page <%= pagination.page %>
+      </div>
+
+      <nav>
+        <ul class="pagination mb-0">
+          <li class="page-item <%= pagination.page <= 1 ? 'disabled' : '' %>">
+            <a class="page-link" href="?page=<%= pagination.page - 1 %>">
+              Previous
+            </a>
+          </li>
+
+          <li class="page-item active">
+            <span class="page-link"><%= pagination.page %></span>
+          </li>
+
+          <li class="page-item">
+            <a class="page-link" href="?page=<%= pagination.page + 1 %>">
+              Next
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  <% } %>
+
+</div>

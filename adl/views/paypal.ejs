@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>PayPal Payment</title>
+  <script src="https://www.paypal.com/sdk/js?client-id==Ab--xwLF8Z_hv0JrM3on7CpEo0PwIo-T1TLpfQFT1YaguBj3w8cY4wbyr5sHp-0rHxhGJwrgEszNdC8N&currency=USD"></script>
+</head>
+<body>
+
+  <h2>Pay with PayPal</h2>
+
+  <!-- PayPal Button Container -->
+  <div id="paypal-button-container"></div>
+
+  <script>
+    paypal.Buttons({
+      createOrder: async function () {
+        // Call backend API to create order
+        const res = await fetch("/api/paypal-create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount: "10.00" })
+        });
+
+        const data = await res.json();
+        return data.data.id; // PayPal Order ID
+      },
+
+      onApprove: async function (data) {
+        // Capture payment after approval
+        const res = await fetch("/api/paypal-capture", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderId: data.orderID })
+        });
+
+        const result = await res.json();
+
+        if (result.status) {
+          alert("Payment Successful!");
+          console.log(result);
+        } else {
+          alert("Payment Failed");
+        }
+      },
+
+      onCancel: function () {
+        alert("Payment Cancelled");
+      },
+
+      onError: function (err) {
+        console.error(err);
+        alert("Something went wrong");
+      }
+    }).render("#paypal-button-container");
+  </script>
+
+</body>
+</html>

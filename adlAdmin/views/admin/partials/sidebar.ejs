@@ -1,0 +1,408 @@
+<aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+
+  <!-- BRAND -->
+  <div class="app-brand demo">
+    <a href="/admin/dashboard" class="app-brand-link">
+      <span class="app-brand-text fw-semibold ms-2"><img src="/admin/assets/img/newadllogo.jpeg" width="150px"></span>
+    </a>
+  </div>
+
+  <div class="menu-inner-shadow"></div>
+
+  <ul class="menu-inner py-1">
+
+  <% if (user) { %>
+
+  <!-- DASHBOARD -->
+  <li class="menu-item <%= activePage === 'dashboard' ? 'active' : '' %>">
+    <a href="/admin/dashboard" class="menu-link">
+      <i class="menu-icon ri-home-smile-line"></i>
+      <div>Dashboard</div>
+    </a>
+  </li>
+
+
+  <!-- USERS -->
+  <% if ((permissions['users'] && permissions['users'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'users' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-user-3-line"></i>
+      <div>Users</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item <%= activePage === 'users' ? 'active' : '' %>">
+        <a href="/admin/users" class="menu-link">User List</a>
+      </li>
+
+       <li class="menu-item <%= activePage === 'user-levels' ? 'active' : '' %>">
+        <a href="/admin/user-levels" class="menu-link">User Levels</a>
+      </li>
+
+    </ul>
+  </li>
+  <% } %>
+
+
+
+  <!-- AGENCIES -->
+  <% if ((permissions['agencies'] && permissions['agencies'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'agencies' || activePage === 'agency-target-master' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-briefcase-line"></i>
+      <div>Agency</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item <%= activePage === 'agencies' ? 'active' : '' %>">
+        <a href="/admin/agencies" class="menu-link">Agency List</a>
+      </li>
+      <li class="menu-item <%= activePage === 'agency-target-master' ? 'active' : '' %>">
+        <a href="/admin/agency-target-master" class="menu-link">Target Master</a>
+      </li>
+    </ul>
+  </li>
+  <% } %>
+  <% if ((permissions['livestream'] && permissions['livestream'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'agencies' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-briefcase-line"></i>
+      <div>Live stream</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item <%= activePage === 'sellers' ? 'active' : '' %>">
+        <a href="/admin/live-stream" class="menu-link">Live stream</a>
+      </li>
+      <li class="menu-item <%= activePage === 'sellers' ? 'active' : '' %>">
+        <a href="/admin/live-pk" class="menu-link">Live PK battle</a>
+      </li>
+    </ul>
+  </li>
+  <% } %>
+
+  <!-- COIN SELLERS -->
+  <% if ((permissions['sellers'] && permissions['sellers'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'Coin Sellers' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-briefcase-line"></i>
+      <div>Coin Sellers</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item <%= activePage === 'Coin Sellers' ? 'active' : '' %>">
+        <a href="/admin/sellers" class="menu-link">Sellers List</a>
+      </li>
+    </ul>
+  </li>
+  <% } %>
+
+  <!-- GIFTS -->
+  <% if ((permissions['gifts'] && permissions['gifts'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'gifts' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-gift-line"></i>
+      <div>Store Gifts</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item">
+        <a href="/admin/gifts" class="menu-link">Stores</a>
+      </li>
+
+      <li class="menu-item">
+        <a href="/admin/gifts/create" class="menu-link">Add New</a>
+      </li>
+    </ul>
+  </li>
+  <% } %>
+   
+   
+   <!-- tags  and medal -->
+  <% if (((permissions['tags'] && permissions['tags'].view) || (permissions['medals'] && permissions['medals'].view)) || user.role === 'ADMIN') { %>
+      <li class="menu-item <%= activePage === 'gifts' ? 'active open' : '' %>">
+        <a href="javascript:void(0)" class="menu-link menu-toggle">
+          <i class="menu-icon ri-gift-line"></i>
+          <div>Tags And Medal</div>
+        </a>
+        <ul class="menu-sub">
+          <% if ((permissions['tags'] && permissions['tags'].view) || user.role === 'ADMIN') { %>
+          <li class="menu-item">
+            <a href="/admin/tags" class="menu-link">Manage Tags</a>
+          </li>
+          <% } %>
+    
+          <% if ((permissions['medals'] && permissions['medals'].view) || user.role === 'ADMIN') { %>
+          <li class="menu-item">
+            <a href="/admin/medals" class="menu-link">Manage Medals</a>
+          </li>
+          <% } %>
+        </ul>
+      </li>
+  <% } %>
+
+  <!-- GOLDS -->
+  <% if (((permissions['golds'] && permissions['golds'].view) || (permissions['diamonds'] && permissions['diamonds'].view)) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'diamonds' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-coins-fill"></i>
+      <div>Diamonds</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item"><a href="/admin/golds/packages" class="menu-link">Packages</a></li>
+      <li class="menu-item"><a href="/admin/golds/purchases" class="menu-link">Purchases</a></li>
+      <li class="menu-item"><a href="/admin/golds/transactions" class="menu-link">Transactions</a></li>
+    </ul>
+  </li>
+  <% } %>
+
+
+  <!-- ROOMS -->
+  <% if ((permissions['rooms'] && permissions['rooms'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'rooms' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-mic-line"></i>
+      <div>Rooms</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item"><a href="/admin/rooms" class="menu-link">Rooms</a></li>
+      <li class="menu-item"><a href="/admin/room-gifts" class="menu-link">Room Gift List</a></li>
+      <li class="menu-item"><a href="/admin/room-gift-category" class="menu-link">Room Gift Category</a></li>
+      <li class="menu-item"><a href="/admin/room-gift-subcategory" class="menu-link">Room Gift Subcategory</a></li>
+    </ul>
+  </li>
+  <% } %>
+
+
+  <!-- LUCKY GIFTS -->
+  <% if ((permissions['lucky_gifts'] && permissions['lucky_gifts'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'rooms' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-gift-line"></i>
+      <div>Lucky gifts</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item">
+        <a href="/admin/lucky-gifts" class="menu-link">Lucky Gift List</a>
+      </li>
+      <li class="menu-item">
+        <a href="/admin/lucky-settings" class="menu-link">Lucky gift setting</a>
+      </li>
+    </ul>
+  </li>
+  <% } %>
+
+
+   <% if ((permissions['vip_levels'] && permissions['vip_levels'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'vip-levels' ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-mic-line"></i>
+      <div>VIP Levels</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item">
+        <a href="/admin/vip-levels" class="menu-link">VIP level list</a>
+      </li>
+    </ul>
+  </li>
+  <% } %>
+  <li class="menu-item <%= activePage === 'withdrawals' ? 'active' : '' %>">
+    <a href="/admin/withdrawals" class="menu-link">
+      <i class="menu-icon ri-bank-line"></i>
+      <div>Withdrawals</div>
+    </a>
+  </li>
+
+  <!-- LIVE GAMING MANAGEMENT (BAISHUN) -->
+  <li class="menu-item <%= ['baishun_settings', 'baishun_games', 'baishun_transactions'].includes(activePage) ? 'active open' : '' %>">
+    <a href="javascript:void(0)" class="menu-link menu-toggle">
+      <i class="menu-icon ri-gamepad-line"></i>
+      <div>Live Gaming</div>
+    </a>
+    <ul class="menu-sub">
+      <li class="menu-item <%= activePage === 'baishun_games' ? 'active' : '' %>">
+        <a href="/admin/games/baishun" class="menu-link">BAISHUN Games Catalog</a>
+      </li>
+      <li class="menu-item <%= activePage === 'baishun_settings' ? 'active' : '' %>">
+        <a href="/admin/games/baishun/settings" class="menu-link">BAISHUN Settings</a>
+      </li>
+      <li class="menu-item <%= activePage === 'baishun_transactions' ? 'active' : '' %>">
+        <a href="/admin/games/baishun/transactions" class="menu-link">BAISHUN Order Ledger</a>
+      </li>
+    </ul>
+  </li>
+  <!-- E-COMMERCE -->
+  <% if ((permissions['ecommerce'] && permissions['ecommerce'].view) || user.role === 'ADMIN') { %>
+<li class="menu-item <%= ['products','categories','orders','customers','coupons','reviews'].includes(activePage) ? 'active open' : '' %>">
+  <a href="javascript:void(0)" class="menu-link menu-toggle">
+    <i class="menu-icon ri-shopping-cart-2-line"></i>
+    <div>E-Commerce</div>
+  </a>
+  <ul class="menu-sub">
+    <!-- Categories -->
+    <li class="menu-item <%= activePage === 'categories' ? 'active' : '' %>">
+      <a href="/admin/ecommerce/categories" class="menu-link">Categories</a>
+    </li>
+     <li class="menu-item <%= activePage === 'categories' ? 'active' : '' %>">
+      <a href="/admin/ecommerce/sub-categories" class="menu-link">Sub-categories</a>
+    </li>
+
+    <!-- Products -->
+    <li class="menu-item <%= activePage === 'products' ? 'active' : '' %>">
+      <a href="/admin/ecommerce/products-list" class="menu-link">Products</a>
+    </li>
+
+    <!-- Add Product -->
+   
+
+    <!-- Orders -->
+    <li class="menu-item <%= activePage === 'orders' ? 'active' : '' %>">
+      <a href="/admin/ecommerce/orders" class="menu-link">Orders</a>
+    </li>
+ 
+
+    <!-- Coupons -->
+    <li class="menu-item <%= activePage === 'coupons' ? 'active' : '' %>">
+      <a href="/admin/coupons" class="menu-link">Coupons</a>
+    </li>
+
+    <!-- Reviews -->
+    <li class="menu-item <%= activePage === 'reviews' ? 'active' : '' %>">
+      <a href="/admin/reviews" class="menu-link">Reviews</a>
+    </li>
+
+  </ul>
+</li>
+  <% } %>
+  <% if ((permissions['family'] && permissions['family'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'family' ? 'open active' : '' %>">
+  <a href="javascript:void(0);" class="menu-link menu-toggle">
+    <i class="menu-icon tf-icons ri-group-line"></i>
+    <div>Family Management</div>
+  </a>
+
+  <ul class="menu-sub">
+
+    <!-- Family List -->
+    <li class="menu-item <%= activePage === 'family_list' ? 'active' : '' %>">
+      <a href="/admin/family/list" class="menu-link">
+        <div>Family List</div>
+      </a>
+    </li>
+
+    <!-- Family Levels -->
+    <li class="menu-item <%= activePage === 'family_levels' ? 'active' : '' %>">
+      <a href="/admin/family-levels" class="menu-link">
+        <div>Family Levels</div>
+      </a>
+    </li>
+
+    <!-- Family EXP Logs -->
+    <li class="menu-item <%= activePage === 'family_logs' ? 'active' : '' %>">
+      <a href="/admin/family-exp-logs" class="menu-link">
+        <div>EXP Logs</div>
+      </a>
+    </li>
+     <li class="menu-item <%= activePage === 'family_rules' ? 'active' : '' %>">
+      <a href="/admin/family-rules" class="menu-link">
+        <div>Family Rules</div>
+      </a>
+    </li>
+
+  </ul>
+</li>
+<% } %>
+
+
+  <!-- NOTICE -->
+  <% if ((permissions['topics'] && permissions['topics'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'Manage Notice' ? 'active' : '' %>">
+    <a href="/admin/topics" class="menu-link">
+      <i class="menu-icon ri-notification-3-line"></i>
+      <div>Manage Notice</div>
+    </a>
+  </li>
+  <% } %>
+
+
+  <!-- BANNERS -->
+  <% if ((permissions['banners'] && permissions['banners'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'banners' ? 'active' : '' %>">
+    <a href="/admin/banners" class="menu-link">
+      <i class="menu-icon ri-image-line"></i>
+      <div>Banners</div>
+    </a>
+  </li>
+  <% } %>
+  <% if ((permissions['feedback'] && permissions['feedback'].view) || user.role === 'ADMIN') { %>
+    <li class="menu-item <%= activePage === 'change-password' ? 'active' : '' %>">
+    <a href="/admin/manage-feedback" class="menu-link">
+      <i class="menu-icon ri-notification-3-line"></i>
+      <div>Feedback</div>
+    </a>
+  </li>
+  <% } %>
+
+  <!-- CHANGE PASSWORD -->
+  <li class="menu-item <%= activePage === 'change-password' ? 'active' : '' %>">
+    <a href="/admin/change-password" class="menu-link">
+      <i class="menu-icon ri-lock-password-line"></i>
+      <div>Change Password</div>
+    </a>
+  </li>
+  
+
+
+  <!-- PERMISSIONS -->
+<!--  <li class="menu-item <%= activePage === 'permissions' ? 'active' : '' %>">
+    <a href="/admin/permissions" class="menu-link">
+      <i class="menu-icon ri-shield-keyhole-line"></i>
+      <div>Permissions</div>
+    </a>
+  </li> -->
+  <% if ((permissions['team'] && permissions['team'].view) || user.role === 'ADMIN') { %>
+  <li class="menu-item <%= activePage === 'team' ? 'active open' : '' %>">
+  <a href="javascript:void(0)" class="menu-link menu-toggle">
+    <i class="menu-icon ri-team-line"></i>
+    <div>Team Management</div>
+  </a>
+
+  <ul class="menu-sub">
+
+    <li class="menu-item  <%= activePage === 'team_member' ? 'active' : '' %>">
+      <a href="/admin/team" class="menu-link">
+        Team Members
+      </a>
+    </li>
+
+    <li class="menu-item <%= activePage === 'add_team_member' ? 'active' : '' %>">
+      <a href="/admin/team/create" class="menu-link">
+        Add Team Member
+      </a>
+    </li>
+
+    <li class="menu-item <%= activePage === 'role-permission' ? 'active' : '' %>">
+      <a href="/admin/role-permissions" class="menu-link">
+        Role Permissions
+      </a>
+    </li>
+
+  </ul>
+</li>
+<% } %>
+
+<li class="menu-item <%= activePage === 'settings' ? 'active' : '' %>">
+    <a href="/admin/settings" class="menu-link">
+      <i class="menu-icon ri-settings-3-line"></i>
+      <div>Settings</div>
+    </a>
+  </li>
+
+
+  <!-- LOGOUT -->
+  <li class="menu-item">
+    <a href="/admin/logout" class="menu-link text-danger">
+      <i class="menu-icon ri-logout-box-line"></i>
+      <div>Logout</div>
+    </a>
+  </li>
+
+  <% } %>
+
+  </ul>
+</aside>

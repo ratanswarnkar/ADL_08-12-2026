@@ -1,0 +1,607 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- FILTER FORM -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold">Sellers</h4>
+
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createSellerModal">
+    + Create Seller
+  </button>
+</div>
+  <div class="card mb-4">
+  
+    <div class="card-body">
+      <form method="GET" action="/admin/sellers">
+        <input type="hidden" name="page" value="1">
+
+        <div class="row g-3">
+
+          <div class="col-md-2">
+            <label class="form-label">Seller Name</label>
+            <input type="text" name="agency_name" class="form-control"
+                   value="<%= query?.agency_name || '' %>">
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Seller ID</label>
+            <input type="number" name="agency_id" class="form-control"
+                   value="<%= query?.agency_id || '' %>">
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Reg. Start</label>
+            <input type="date" name="create_begin_date" class="form-control"
+                   value="<%= query?.create_begin_date || '' %>">
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Reg. End</label>
+            <input type="date" name="create_end_date" class="form-control"
+                   value="<%= query?.create_end_date || '' %>">
+          </div>
+
+          <div class="col-md-2">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-select">
+              <option value="">All</option>
+              <option value="pending"  <%= query?.status === "pending" ? "selected" : "" %>>Pending</option>
+              <option value="approved" <%= query?.status === "approved" ? "selected" : "" %>>Approved</option>
+              <option value="rejected" <%= query?.status === "rejected" ? "selected" : "" %>>Rejected</option>
+            </select>
+          </div>
+
+          <div class="col-md-4 align-self-end">
+            <button class="btn btn-primary">Apply</button>
+            <a href="/admin/sellers" class="btn btn-light ms-1">Reset</a>
+          </div>
+
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- LIMIT + SEARCH -->
+  <form method="GET" action="/admin/sellers" class="mb-3">
+    <input type="hidden" name="page" value="1">
+
+    <% Object.keys(query || {}).forEach(k => {
+      if (!["limit","search","page"].includes(k)) { %>
+        <input type="hidden" name="<%= k %>" value="<%= query[k] %>">
+    <% }}); %>
+
+    <div class="d-flex justify-content-between align-items-center">
+
+      <div style="width:120px;">
+        <select name="limit" class="form-select" onchange="this.form.submit()">
+          <% [10,25,50,100].forEach(size => { %>
+            <option value="<%= size %>"
+              <%= Number(query?.limit || 10) === size ? "selected" : "" %>>
+              <%= size %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div style="width:320px;">
+        <input type="search" name="search" class="form-control"
+               placeholder="Search agency..."
+               value="<%= query?.search || '' %>">
+      </div>
+
+    </div>
+  </form>
+
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle" style="width:2000px;">
+        <thead class="table-light text-center">
+          <tr>
+            <th>ID</th>
+            <th>User Name</th>
+            <th>Seller Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Registered</th>
+            <th>Payment Type</th>
+            <th>Diamonds Balance</th>
+             <th>History</th>
+            <th>Status</th>
+            <th>Delete</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+        <% if (!agencies || agencies.length === 0) { %>
+
+          <tr>
+            <td colspan="13" class="text-center text-muted">
+              No sellers found
+            </td>
+          </tr>
+
+        <% } else { %>
+
+          <% agencies.forEach(agency => { %>
+
+            <tr class="text-center">
+
+              <td><%= agency.id %></td>
+              <td><%= agency.uname %></td>
+              <td><%= agency.name %></td>
+              <td><%= agency.email %></td>
+              <td><%= agency.mobile %></td>
+              <td><%= agency.address %></td>
+
+              <td>
+                <%= new Date(agency.created_at).toISOString().slice(0,10) %>
+              </td>
+
+              <td><%= agency.payment_type_name %></td>
+              <td><%= agency.remaining_balance || 0 %></td>
+
+               
+
+              <!-- HISTORY -->
+              <td>
+                <a href="/admin/sellers/<%= agency.id %>/transactions"
+                   class="btn btn-sm btn-info">
+                   History
+                </a>
+              </td>
+
+              <!-- STATUS -->
+              <td>
+                <% if (permissions.sellers?.update) { %>
+
+                  <select class="form-select form-select-sm agency-status"
+                          data-id="<%= agency.id %>">
+
+                    <option value="pending"  <%= agency.request_status === "pending" ? "selected" : "" %>>Pending</option>
+                    <option value="approved" <%= agency.request_status === "approved" ? "selected" : "" %>>Approved</option>
+                    <option value="rejected" <%= agency.request_status === "rejected" ? "selected" : "" %>>Rejected</option>
+
+                  </select>
+
+                <% } else { %>
+
+                  <span class="badge bg-secondary">
+                    <%= agency.request_status %>
+                  </span>
+
+                <% } %>
+              </td>
+
+              <!-- DELETE -->
+              <td>
+
+                <button class="btn btn-sm btn-danger delete-agency"
+                        data-id="<%= agency.id %>">
+                  Delete
+                </button>
+
+              </td>
+
+            </tr>
+
+          <% }) %>
+
+        <% } %>
+
+        </tbody>
+
+      </table>
+
+    </div>
+  </div>
+
+  <!-- PAGINATION -->
+  <% 
+    if (pagination && pagination.total > 0) {
+      const totalPages = Math.ceil(pagination.total / pagination.limit);
+  %>
+  <nav aria-label="Page navigation" class="mt-3">
+    <ul class="pagination justify-content-center">
+      <!-- Previous Page -->
+      <% if (pagination.page > 1) { %>
+        <li class="page-item">
+          <a class="page-link" href="/admin/sellers?page=1&limit=<%= pagination.limit %>&search=<%= query?.search || '' %>">First</a>
+        </li>
+        <li class="page-item">
+          <a class="page-link" href="/admin/sellers?page=<%= pagination.page - 1 %>&limit=<%= pagination.limit %>&search=<%= query?.search || '' %>">Previous</a>
+        </li>
+      <% } %>
+
+      <!-- Page Numbers -->
+      <% for (let i = Math.max(1, pagination.page - 2); i <= Math.min(totalPages, pagination.page + 2); i++) { %>
+        <% if (i === pagination.page) { %>
+          <li class="page-item active">
+            <span class="page-link"><%= i %></span>
+          </li>
+        <% } else { %>
+          <li class="page-item">
+            <a class="page-link" href="/admin/sellers?page=<%= i %>&limit=<%= pagination.limit %>&search=<%= query?.search || '' %>"><%= i %></a>
+          </li>
+        <% } %>
+      <% } %>
+
+      <!-- Next Page -->
+      <% if (pagination.page < totalPages) { %>
+        <li class="page-item">
+          <a class="page-link" href="/admin/sellers?page=<%= pagination.page + 1 %>&limit=<%= pagination.limit %>&search=<%= query?.search || '' %>">Next</a>
+        </li>
+        <li class="page-item">
+          <a class="page-link" href="/admin/sellers?page=<%= totalPages %>&limit=<%= pagination.limit %>&search=<%= query?.search || '' %>">Last</a>
+        </li>
+      <% } %>
+    </ul>
+  </nav>
+
+  <!-- Showing info -->
+  <div class="text-center mt-2 text-muted">
+    Showing <%= (pagination.page - 1) * pagination.limit + 1 %> to <%= Math.min(pagination.page * pagination.limit, pagination.total) %> of <%= pagination.total %> sellers
+  </div>
+  <% } %>
+<div class="modal fade" id="createSellerModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5>Create Seller</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- MESSAGE BOX -->
+        <div id="sellerMsg"></div>
+
+        <form id="createSellerForm">
+          
+          <div class="mb-2">
+            <label>UserId</label>
+            <input type="text" name="userid" class="form-control" required>
+          </div>
+
+          <div class="mb-2">
+            <label>Name</label>
+            <input type="text" name="name" class="form-control" required>
+          </div>
+
+          <div class="mb-2">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" required>
+          </div>
+          <div class="mb-2">
+            <label>Password</label>
+            <input type="password" name="password" class="form-control" required>
+          </div>
+
+          <div class="mb-2">
+            <label>Phone</label>
+            <input type="text" name="mobile" class="form-control" required>
+          </div>
+
+          <div class="mb-2">
+            <label>Address</label>
+            <input type="text" name="address" class="form-control">
+          </div>
+
+          <div class="mb-2">
+            <label>Payment Type</label>
+            <select name="payment_type" class="form-select">
+              <option value="bank">Bank</option>
+              <option value="upi">UPI</option>
+            </select>
+          </div>
+
+        </form>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="createBtn" onclick="createSeller()">Create</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<div class="modal fade" id="goldModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 id="goldModalTitle">Manage Gold</h5>
+        <button class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+
+        <div id="goldMsg"></div>
+
+        <form id="goldForm">
+          <input type="hidden" name="agency_id" id="goldAgencyId">
+          <input type="hidden" name="type" id="goldType">
+
+          <div class="mb-3">
+            <label>Amount</label>
+            <input type="number" name="amount" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label>Remark</label>
+            <input type="text" name="remark" class="form-control">
+          </div>
+        </form>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" id="goldSubmitBtn" onclick="submitGold()">Submit</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener("click", function(e){
+
+  const btn = e.target.closest(".open-gold-modal");
+  if(!btn) return;
+
+  const agencyId = btn.dataset.id;
+  const type = btn.dataset.type;
+
+  document.getElementById("goldAgencyId").value = agencyId;
+  document.getElementById("goldType").value = type;
+
+  document.getElementById("goldModalTitle").innerText =
+    type === "add" ? "Add Gold" : "Deduct Gold";
+
+  document.getElementById("goldMsg").innerHTML = "";
+  document.getElementById("goldForm").reset();
+
+  const modal = new bootstrap.Modal(document.getElementById("goldModal"));
+  modal.show();
+});
+</script>
+<script>
+async function submitGold(){
+
+  const form = document.getElementById("goldForm");
+  const msgBox = document.getElementById("goldMsg");
+  const btn = document.getElementById("goldSubmitBtn");
+
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData.entries());
+
+  msgBox.innerHTML = "";
+
+  btn.disabled = true;
+  btn.innerText = "Processing...";
+
+  try {
+
+    const res = await fetch("/admin/sellers/update-gold", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if(result.success){
+
+      msgBox.innerHTML = `
+        <div class="alert alert-success">
+          ✅ Gold updated successfully
+        </div>
+      `;
+
+      setTimeout(() => {
+        const modal = bootstrap.Modal.getInstance(document.getElementById("goldModal"));
+        modal.hide();
+        location.reload();
+      }, 1500);
+
+    } else {
+
+      msgBox.innerHTML = `
+        <div class="alert alert-danger">
+          ❌ ${result.message || "Failed"}
+        </div>
+      `;
+    }
+
+  } catch(err){
+
+    msgBox.innerHTML = `
+      <div class="alert alert-danger">
+        ❌ Something went wrong
+      </div>
+    `;
+  }
+
+  btn.disabled = false;
+  btn.innerText = "Submit";
+}
+</script>
+<script>
+async function createSeller(){
+
+  const form = document.getElementById("createSellerForm");
+  const msgBox = document.getElementById("sellerMsg");
+  const btn = document.getElementById("createBtn");
+
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData.entries());
+
+  // reset message
+  msgBox.innerHTML = "";
+
+  // disable button
+  btn.disabled = true;
+  btn.innerText = "Creating...";
+
+  try {
+
+    const res = await fetch("/admin/sellers-create", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if(result.success){
+
+      msgBox.innerHTML = `
+        <div class="alert alert-success">
+          ✅ Seller created successfully
+        </div>
+      `;
+
+      form.reset();
+
+      // close modal safely after 2 sec
+      setTimeout(() => {
+        const modalEl = document.getElementById('createSellerModal');
+        const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+        modal.hide();
+
+        location.reload(); // reload table
+      }, 2000);
+
+    } else {
+
+      msgBox.innerHTML = `
+        <div class="alert alert-danger">
+          ❌ ${result.message || "Failed to create seller"}
+        </div>
+      `;
+    }
+
+  } catch(err){
+
+    msgBox.innerHTML = `
+      <div class="alert alert-danger">
+        ❌ Something went wrong
+      </div>
+    `;
+  }
+
+  // enable button again
+  btn.disabled = false;
+  btn.innerText = "Create";
+}
+</script>
+<script>
+
+/* DELETE SELLER */
+
+document.addEventListener("click", function(e){
+
+  const btn = e.target.closest(".delete-agency");
+  if(!btn) return;
+
+  const agencyId = btn.dataset.id;
+
+  Swal.fire({
+    title:"Delete Seller?",
+    text:"This action cannot be undone",
+    icon:"warning",
+    showCancelButton:true,
+    confirmButtonText:"Yes Delete"
+  })
+  .then(result => {
+
+    if(!result.isConfirmed) return;
+
+    fetch("/admin/sellers/delete/" + agencyId, {
+      method:"POST"
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if(!data.success){
+        Swal.fire("Error", data.message, "error");
+      }else{
+        Swal.fire("Deleted", data.message, "success")
+        .then(()=> location.reload());
+      }
+
+    });
+
+  });
+
+});
+
+</script>
+<script>
+/* UPDATE SELLER STATUS */
+
+document.addEventListener("change", function(e){
+
+  const select = e.target.closest(".agency-status");
+  if(!select) return;
+
+  const agencyId = select.dataset.id;
+  const status = select.value;
+
+  Swal.fire({
+    title: "Update Status?",
+    text: `Change status to "${status}"`,
+    icon: "question",
+    showCancelButton: true,
+    confirmButtonText: "Yes Update"
+  })
+  .then(result => {
+
+    if(!result.isConfirmed) {
+      location.reload(); // revert dropdown
+      return;
+    }
+
+    fetch("/admin/sellers/toggle-status", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        agency_id: agencyId,
+        status: status
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      if(!data.success){
+        Swal.fire("Error", data.message || "Update failed", "error");
+        location.reload();
+      } else {
+        Swal.fire("Updated", "Status updated successfully", "success");
+      }
+
+    })
+    .catch(() => {
+      Swal.fire("Error", "Something went wrong", "error");
+      location.reload();
+    });
+
+  });
+
+});
+</script>

@@ -1,0 +1,55 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+  <div class="row">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Create Coupon</h5>
+        </div>
+        <div class="card-body">
+          <form action="/admin/coupons/store" method="POST">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="code" class="form-label">Coupon Code</label>
+                  <input type="text" class="form-control" id="code" name="code" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="discount" class="form-label">Discount (%)</label>
+                  <input type="number" class="form-control" id="discount" name="discount" min="1" max="100" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="type" class="form-label">Type</label>
+                  <select class="form-control" id="type" name="type" required>
+                    <option value="percentage">Percentage</option>
+                    <option value="fixed">Fixed Amount</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="expiry_date" class="form-label">Expiry Date</label>
+                  <input type="date" class="form-control" id="expiry_date" name="expiry_date" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="status" class="form-label">Status</label>
+                  <select class="form-control" id="status" name="status" required>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Create Coupon</button>
+            <a href="/admin/coupons" class="btn btn-secondary">Cancel</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

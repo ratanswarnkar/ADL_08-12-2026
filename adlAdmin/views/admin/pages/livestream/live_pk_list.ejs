@@ -1,0 +1,117 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between mb-4">
+    <h4 class="fw-bold">Live PK Battles</h4>
+  </div>
+
+  <form method="GET" action="/admin/live-pk" class="mb-3">
+    <input type="hidden" name="page" value="1">
+
+    <div class="d-flex justify-content-between">
+
+      <div style="width:120px;">
+        <select name="limit" class="form-select" onchange="this.form.submit()">
+          <% [10,25,50,100].forEach(size => { %>
+            <option value="<%= size %>"
+              <%= Number(query?.limit || 10) === size ? "selected" : "" %>>
+              <%= size %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div style="width:320px;">
+        <input type="search" name="search" class="form-control"
+          placeholder="Search users..."
+          value="<%= query?.search || '' %>">
+      </div>
+
+    </div>
+  </form>
+
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover text-center">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>User A</th>
+            <th>User B</th>
+            <th>Status</th>
+            <th>🎁 Gifts</th>
+            <th>⏱ Duration</th>
+            <th>Winner</th>
+            <th>Start</th>
+            <th>End</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% if (!pkList || pkList.length === 0) { %>
+            <tr>
+              <td colspan="9">No PK Found</td>
+            </tr>
+          <% } else { %>
+
+            <% pkList.forEach(pk => { %>
+              <tr>
+
+                <td><%= pk.id %></td>
+
+                <!-- ✅ USER A NAME -->
+                <td>
+                  <strong><%= pk.user_a_name || '-' %></strong>
+                </td>
+
+                <!-- ✅ USER B NAME -->
+                <td>
+                  <strong><%= pk.user_b_name || '-' %></strong>
+                </td>
+
+                <td>
+                  <% if (pk.status == 1) { %>
+                    <span class="badge bg-success">Live</span>
+                  <% } else { %>
+                    <span class="badge bg-secondary">Ended</span>
+                  <% } %>
+                </td>
+
+                <!-- 🎁 Gifts -->
+                <td>
+                  A: ₹<%= pk.team_a_gift || 0 %><br>
+                  B: ₹<%= pk.team_b_gift || 0 %>
+                </td>
+
+                <!-- ⏱ Duration -->
+                <td>
+                  <% 
+                    let sec = pk.total_seconds || 0;
+                    let h = Math.floor(sec/3600);
+                    let m = Math.floor((sec%3600)/60);
+                  %>
+                  <%= h %>h <%= m %>m
+                </td>
+
+                <!-- Winner -->
+                <td>
+                  <%= pk.winner || '-' %>
+                </td>
+
+                <td>
+                  <%= pk.start_time ? new Date(pk.start_time).toLocaleString('en-IN') : '-' %>
+                </td>
+
+                <td>
+                  <%= pk.end_time ? new Date(pk.end_time).toLocaleString('en-IN') : '-' %>
+                </td>
+
+              </tr>
+            <% }) %>
+
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

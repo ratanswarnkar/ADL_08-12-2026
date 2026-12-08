@@ -1,0 +1,118 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Add Agency</h4>
+
+    <a href="/admin/agencies" class="btn btn-outline-primary">
+      <i class="ri-list-check"></i> All Agencies
+    </a>
+  </div>
+
+  <!-- FORM CARD -->
+  <div class="card">
+    <div class="card-body">
+
+      <form method="POST"
+            action="/admin/agencies/create"
+            autocomplete="off">
+
+        <div class="row g-3">
+
+          <!-- OWNER USER ID -->
+          <div class="col-md-6">
+            <label class="form-label">
+              Owner User ID <span class="text-danger">*</span>
+            </label>
+            <input type="number"
+                   name="owner_user_id"
+                   class="form-control"
+                   required
+                   placeholder="Enter User ID">
+          </div>
+
+          <!-- INVITER ID -->
+          <div class="col-md-6">
+            <label class="form-label">
+              Inviter ID (Optional)
+            </label>
+            <input type="number"
+                   name="inviter_id"
+                   class="form-control"
+                   placeholder="Enter Inviter ID">
+          </div>
+
+          <!-- AGENCY NAME -->
+          <div class="col-md-6">
+            <label class="form-label">
+              Agency Name <span class="text-danger">*</span>
+            </label>
+            <input type="text"
+                   name="agency_name"
+                   class="form-control"
+                   required
+                   maxlength="200"
+                   placeholder="Agency Name">
+          </div>
+
+          <!-- CONTACT WHATSAPP -->
+          <div class="col-md-6">
+            <label class="form-label">
+              WhatsApp Contact <span class="text-danger">*</span>
+            </label>
+            <input type="text"
+                   name="agency_contact_whatsapp"
+                   class="form-control"
+                   required
+                   maxlength="20"
+                   placeholder="WhatsApp Number">
+          </div>
+
+          <!-- PAY MODE -->
+          <div class="col-md-6">
+            <label class="form-label">
+              Pay Mode <span class="text-danger">*</span>
+            </label>
+            <select name="pay_mode"
+                    class="form-select"
+                    required>
+              <option value="">Select Pay Mode</option>
+              <option value="bank">Bank</option>
+              <option value="upi">UPI</option>
+              <option value="wallet">Wallet</option>
+            </select>
+          </div>
+
+          <!-- STATUS (DEFAULT PENDING) -->
+          <div class="col-md-6">
+            <label class="form-label">
+              Status
+            </label>
+            <select name="status"
+                    class="form-select">
+              <option value="pending" selected>Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary">
+            <i class="ri-save-line"></i> Create Agency
+          </button>
+
+          <a href="/admin/agencies"
+             class="btn btn-light ms-2">
+            Cancel
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

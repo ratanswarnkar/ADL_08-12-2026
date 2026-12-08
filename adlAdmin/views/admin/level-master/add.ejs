@@ -1,0 +1,310 @@
+<div class="container-fluid mt-4">
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Add New Level Master</h5>
+          <a href="/admin/level-master" class="btn btn-light btn-sm">
+            <i class="fas fa-arrow-left"></i> Back
+          </a>
+        </div>
+
+        <div class="card-body">
+          <form id="levelForm" method="POST" action="/admin/level-master/create" enctype="multipart/form-data">
+            
+            <!-- Level Field -->
+            <div class="form-group">
+              <label for="level" class="font-weight-bold">
+                Level <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                id="level"
+                name="level"
+                class="form-control"
+                placeholder="Enter level number"
+                required
+                min="1"
+              />
+              <small class="form-text text-muted">e.g., 1, 2, 3...</small>
+            </div>
+
+            <!-- Type Field -->
+            <div class="form-group">
+              <label for="type" class="font-weight-bold">
+                Type <span class="text-danger">*</span>
+              </label>
+              <select id="type" name="type" class="form-control" required>
+                <option value="">-- Select Type --</option>
+                <option value="exp_requirement">exp_requirement</option>
+                <option value="privileged_function">privileged_function</option>
+                <option value="entrance_effect">entrance_effect</option>
+                <option value="privileged_gift">privileged_gift</option>
+                <option value="profile_frame">profile_frame</option>
+                <option value="car">car</option>
+                <option value="monthly_reward">monthly_reward</option>
+              </select>
+            </div>
+
+            <!-- Title Field -->
+            <div class="form-group">
+              <label for="title" class="font-weight-bold">
+                Title <span class="text-danger">*</span>
+              </label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                class="form-control"
+                placeholder="Enter level title"
+                required
+              />
+            </div>
+
+            <!-- Description Field -->
+            <div class="form-group">
+              <label for="description" class="font-weight-bold">Description</label>
+              <textarea
+                id="description"
+                name="description"
+                class="form-control"
+                rows="3"
+                placeholder="Enter level description"
+              ></textarea>
+            </div>
+
+            <!-- Row with Value Fields -->
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="value_bigint" class="font-weight-bold">Value (Integer)</label>
+                  <input
+                    type="number"
+                    id="value_bigint"
+                    name="value_bigint"
+                    class="form-control"
+                    placeholder="0"
+                    value="0"
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="value_varchar" class="font-weight-bold">Value (Text)</label>
+                  <input
+                    type="text"
+                    id="value_varchar"
+                    name="value_varchar"
+                    class="form-control"
+                    placeholder="Enter text value"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Row with Duration and Quantity Fields -->
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="duration_days" class="font-weight-bold">Duration (Days)</label>
+                  <input
+                    type="number"
+                    id="duration_days"
+                    name="duration_days"
+                    class="form-control"
+                    placeholder="0"
+                    value="0"
+                    min="0"
+                  />
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label for="quantity" class="font-weight-bold">Quantity</label>
+                  <input
+                    type="number"
+                    id="quantity"
+                    name="quantity"
+                    class="form-control"
+                    placeholder="0"
+                    value="0"
+                    min="0"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Icon Upload -->
+            <div class="form-group mb-3">
+              <label for="icon" class="form-label font-weight-bold">Icon Image</label>
+              <input
+                type="file"
+                class="form-control"
+                id="icon"
+                name="icon"
+                accept="image/*"
+                onchange="previewIcon(this)"
+              />
+              <small class="form-text text-muted">Upload to Cloudinary. Supported: JPG, PNG, GIF</small>
+              <div id="iconPreview" class="mt-2"></div>
+            </div>
+
+            <!-- Animation Upload -->
+            <div class="form-group mb-3">
+              <label for="animation" class="form-label font-weight-bold">Animation</label>
+              <input
+                type="file"
+                class="form-control"
+                id="animation"
+                name="animation"
+                accept="image/*,video/*"
+                onchange="previewAnimation(this)"
+              />
+              <small class="form-text text-muted">Upload to Cloudinary. Supported: GIF, MP4, WebM</small>
+              <div id="animationPreview" class="mt-2"></div>
+            </div>
+
+            <!-- Extra JSON -->
+            <div class="form-group">
+              <label for="extra_json" class="font-weight-bold">Extra Data (JSON)</label>
+              <textarea
+                id="extra_json"
+                name="extra_json"
+                class="form-control"
+                rows="3"
+                placeholder='{"key": "value"}'
+              >{}</textarea>
+              <small class="form-text text-muted">Enter valid JSON format</small>
+            </div>
+
+            <!-- Status -->
+            <div class="form-group">
+              <div class="custom-control custom-switch">
+                <input
+                  type="checkbox"
+                  class="custom-control-input"
+                  id="status"
+                  name="status"
+                  value="1"
+                  checked
+                />
+                <label class="custom-control-label" for="status">
+                  <strong>Active</strong>
+                </label>
+              </div>
+            </div>
+
+            <!-- Submit Buttons -->
+            <div class="form-group mt-4">
+              <button type="submit" class="btn btn-success btn-lg btn-block">
+                <i class="fas fa-check"></i> Add Level Master
+              </button>
+              <a href="/admin/level-master" class="btn btn-secondary btn-lg btn-block mt-2">
+                <i class="fas fa-times"></i> Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .form-group label {
+    color: #333;
+  }
+
+  .text-danger {
+    color: #dc3545;
+  }
+
+  .custom-file-label::after {
+    content: "Browse";
+  }
+
+  .preview-img {
+    max-width: 200px;
+    max-height: 200px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 5px;
+    margin-top: 10px;
+  }
+</style>
+
+<script>
+  function previewIcon(input) {
+    const preview = document.getElementById('iconPreview');
+    preview.innerHTML = '';
+
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.className = 'preview-img';
+        preview.appendChild(img);
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  function previewAnimation(input) {
+    const preview = document.getElementById('animationPreview');
+    preview.innerHTML = '';
+
+    if (input.files && input.files[0]) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const fileName = input.files[0].name;
+        const fileSize = (input.files[0].size / 1024).toFixed(2);
+
+        const info = document.createElement('div');
+        info.innerHTML = `
+          <small class="text-muted">
+            <i class="fas fa-file"></i> ${fileName} (${fileSize} KB)
+          </small>
+        `;
+        preview.appendChild(info);
+
+        // Show preview for images
+        if (input.files[0].type.startsWith('image/')) {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = 'preview-img';
+          preview.appendChild(img);
+        }
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+  }
+
+  // Validate JSON before submit
+  document.getElementById('levelForm').addEventListener('submit', function(e) {
+    const extraJson = document.getElementById('extra_json').value.trim();
+    
+    if (extraJson && extraJson !== '{}') {
+      try {
+        JSON.parse(extraJson);
+      } catch (err) {
+        e.preventDefault();
+        alert('Invalid JSON format in Extra Data field: ' + err.message);
+        return false;
+      }
+    }
+  });
+
+  // Update file label on file select
+  ['icon', 'animation'].forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.addEventListener('change', function(e) {
+        const label = e.target.nextElementSibling;
+        if (label && this.files && this.files[0]) {
+          label.textContent = this.files[0].name;
+        }
+      });
+    }
+  });
+</script>

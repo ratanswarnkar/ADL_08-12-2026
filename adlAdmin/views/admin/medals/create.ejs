@@ -1,0 +1,88 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="card">
+
+    <div class="card-header">
+      <h5 class="mb-0">Create Medal</h5>
+    </div>
+
+    <div class="card-body">
+
+      <form
+        action="/admin/medals/create"
+        method="POST"
+        enctype="multipart/form-data"
+      >
+
+        <div class="row">
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Medal Name</label>
+
+            <input
+              type="text"
+              name="name"
+              class="form-control"
+              required
+            >
+
+          </div>
+
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Status</label>
+
+            <select name="status" class="form-select">
+              <option value="1">Active</option>
+              <option value="0">Inactive</option>
+            </select>
+
+          </div>
+
+
+          <div class="col-md-12 mb-3">
+
+            <label class="form-label">Description</label>
+
+            <textarea
+              name="description"
+              class="form-control"
+              rows="3"
+            ></textarea>
+
+          </div>
+
+
+          <div class="col-md-6 mb-3">
+
+            <label class="form-label">Medal Icon</label>
+
+            <input
+              type="file"
+              name="icon" accept="image/*,.svga"
+              class="form-control"
+              required
+            >
+
+          </div>
+
+        </div>
+
+
+        <button class="btn btn-success">
+          Create Medal
+        </button>
+
+        <a href="/admin/medals" class="btn btn-secondary">
+          Cancel
+        </a>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

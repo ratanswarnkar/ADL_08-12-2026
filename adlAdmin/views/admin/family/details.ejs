@@ -1,0 +1,278 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Family Details</h4>
+
+    <a href="/admin/family/list" class="btn btn-light">
+      Back
+    </a>
+  </div>
+
+
+  <!-- FAMILY INFO -->
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <div class="row">
+
+        <div class="col-md-3">
+          <label class="form-label text-muted">Family Name</label>
+          <h5><%= family.name %></h5>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label text-muted">Owner</label>
+          <h5><%= family.owner_name || '-' %></h5>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label text-muted">Level</label>
+          <h5>
+            <span class="badge bg-info">
+              Lv.<%= family.level %>
+            </span>
+          </h5>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label text-muted">EXP</label>
+          <h5 id="exp-value"><%= family.exp_points %></h5>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label text-muted">Members</label>
+          <h5>
+            <%= family.members_count %>/<%= family.max_members %>
+          </h5>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- UPDATE EXP -->
+  <div class="card mb-4">
+    <div class="card-body">
+
+      <h5 class="mb-3">Update EXP</h5>
+
+      <div class="row">
+
+        <div class="col-md-3">
+          <input
+            type="number"
+            id="exp-input"
+            class="form-control"
+            placeholder="Enter EXP">
+        </div>
+
+        <div class="col-md-2">
+          <button
+            class="btn btn-primary"
+            id="update-exp-btn">
+            Update
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- MEMBERS TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+
+      <table class="table table-hover text-center align-middle">
+
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>User</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+        <% if (!members || members.length === 0) { %>
+
+          <tr>
+            <td colspan="5" class="text-muted">
+              No members found
+            </td>
+          </tr>
+
+        <% } else { %>
+
+        <% members.forEach((member, index) => { %>
+
+          <tr>
+
+            <td><%= index + 1 %></td>
+
+            <td>
+              <div class="d-flex align-items-center justify-content-center gap-2">
+
+                <% if (member.avatar) { %>
+                  <img
+                    src="<%= member.avatar %>"
+                    width="35"
+                    height="35"
+                    class="rounded-circle">
+                <% } %>
+
+                <strong><%= member.name %></strong>
+
+              </div>
+            </td>
+
+            <td>
+              <% if (member.role === 'owner') { %>
+                <span class="badge bg-danger">Owner</span>
+              <% } else if (member.role === 'admin') { %>
+                <span class="badge bg-warning">Admin</span>
+              <% } else { %>
+                <span class="badge bg-secondary">Member</span>
+              <% } %>
+            </td>
+
+            <td>
+              <%= member.joined_at ? member.joined_at.toISOString().slice(0,10) : '-' %>
+            </td>
+
+            <td>
+
+              <% if (member.role !== 'owner') { %>
+
+                <button
+                  class="btn btn-sm btn-danger remove-member-btn"
+                  data-user="<%= member.user_id %>">
+                  Remove
+                </button>
+
+              <% } %>
+
+            </td>
+
+          </tr>
+
+        <% }) %>
+
+        <% } %>
+
+        </tbody>
+
+      </table>
+
+    </div>
+  </div>
+
+</div>
+
+
+<!-- ================= SCRIPT ================= -->
+
+<script>
+
+const familyId = "<%= family.id %>";
+
+/* UPDATE EXP */
+
+document.getElementById("update-exp-btn").addEventListener("click", () => {
+
+  const exp = document.getElementById("exp-input").value;
+
+  if (!exp) return;
+
+  fetch("/admin/family/update-exp", {
+
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json"
+    },
+
+    body: JSON.stringify({
+      family_id: familyId,
+      exp: exp
+    })
+
+  })
+  .then(res => res.json())
+  .then(data => {
+
+    if(data.success){
+
+      Swal.fire({
+        icon:"success",
+        title:"EXP Updated",
+        timer:1000,
+        showConfirmButton:false
+      }).then(()=>location.reload())
+
+    }
+
+  });
+
+});
+
+
+
+/* REMOVE MEMBER */
+
+document.querySelectorAll(".remove-member-btn").forEach(btn=>{
+
+  btn.addEventListener("click",function(){
+
+    const userId = this.dataset.user;
+
+    Swal.fire({
+      title:"Remove Member?",
+      icon:"warning",
+      showCancelButton:true
+    }).then(result=>{
+
+      if(!result.isConfirmed) return;
+
+      fetch("/admin/family/remove-member",{
+
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json"
+        },
+
+        body:JSON.stringify({
+          family_id: familyId,
+          user_id: userId
+        })
+
+      })
+      .then(res=>res.json())
+      .then(data=>{
+
+        if(data.success){
+
+          Swal.fire({
+            icon:"success",
+            title:"Removed",
+            timer:1000,
+            showConfirmButton:false
+          }).then(()=>location.reload())
+
+        }
+
+      });
+
+    });
+
+  });
+
+});
+
+</script>

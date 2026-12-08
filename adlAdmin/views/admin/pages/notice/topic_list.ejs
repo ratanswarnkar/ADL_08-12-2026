@@ -1,0 +1,131 @@
+<style>
+.table td { vertical-align: middle; }
+</style>
+
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Manage Notice</h4>
+
+    <a href="/admin/topics/create" class="btn btn-primary">
+      <i class="ri-add-line"></i> Create Topic
+    </a>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle text-center" style="width:1300px;">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Topic Name</th>
+            <th>Type</th>
+            <th>Created</th>
+            <th>Status</th>
+            <th width="300">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% if (!topics || topics.length === 0) { %>
+            <tr>
+              <td colspan="6" class="text-muted py-4">
+                No notice topics found
+              </td>
+            </tr>
+          <% } else { %>
+
+            <% topics.forEach((topic, index) => { %>
+
+              <tr>
+
+                <td><%= index + 1 %></td>
+
+                <td>
+                  <strong><%= topic.conversation_name %></strong>
+                </td>
+
+                <td>
+                  <span class="badge bg-info">
+                    <%= topic.conversation_type %>
+                  </span>
+                </td>
+
+                <td>
+                  <%= new Date(topic.created_at)
+                        .toISOString()
+                        .slice(0,10) %>
+                </td>
+
+                <td>
+                  <span class="badge <%= topic.is_readonly ? 'bg-danger' : 'bg-success' %>">
+                    <%= topic.is_readonly ? 'Read Only' : 'Active' %>
+                  </span>
+                </td>
+
+                <td>
+                  <a href="/admin/topics/<%= topic.id %>/messages"
+                     class="btn btn-sm btn-primary">
+                    View
+                  </a>
+
+                  <button class="btn btn-sm btn-danger delete-topic"
+                          data-id="<%= topic.id %>">
+                    Delete
+                  </button>
+                </td>
+
+              </tr>
+
+            <% }) %>
+
+          <% } %>
+        </tbody>
+
+      </table>
+    </div>
+  </div>
+
+</div>
+<script>
+document.addEventListener("click", async function(e) {
+
+  if (!e.target.classList.contains("delete-topic")) return;
+
+  const topicId = e.target.dataset.id;
+
+  const result = await Swal.fire({
+    title: "Are you sure?",
+    text: "This will permanently delete the topic!",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "Yes, delete it!",
+    cancelButtonText: "Cancel"
+  });
+
+  if (!result.isConfirmed) return;
+
+  try {
+    const res = await fetch("/admin/topics/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: topicId })
+    });
+
+    const data = await res.json();
+
+    if (!data.status) {
+      throw new Error(data.message || "Delete failed");
+    }
+
+    Swal.fire("Deleted!", data.message, "success")
+      .then(() => location.reload());
+
+  } catch (err) {
+    Swal.fire("Error", err.message, "error");
+  }
+
+});
+</script>

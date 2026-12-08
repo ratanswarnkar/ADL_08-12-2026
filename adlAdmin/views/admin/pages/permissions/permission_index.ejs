@@ -1,0 +1,127 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Permission Management</h4>
+  </div>
+
+  <form method="POST" action="/admin/permissions/update">
+
+    <div class="card">
+
+      <div class="card-header">
+        <h5 class="mb-0">Role Permissions</h5>
+
+        <small class="text-muted">
+          ADMIN permissions are locked for safety. You can manage AGENT permissions.
+        </small>
+      </div>
+
+      <div class="table-responsive">
+
+        <table class="table table-bordered align-middle text-center">
+
+          <thead class="table-light">
+
+            <tr>
+              <th rowspan="2">Permission</th>
+              <th rowspan="2">Description</th>
+
+              <% roles.forEach(role => { %>
+                <th colspan="4"><%= role %></th>
+              <% }) %>
+
+            </tr>
+
+            <tr>
+
+              <% roles.forEach(role => { %>
+                <th>View</th>
+                <th>Create</th>
+                <th>Update</th>
+                <th>Delete</th>
+              <% }) %>
+
+            </tr>
+
+          </thead>
+
+          <tbody>
+
+            <% Object.keys(permissions || {}).forEach(key => { 
+              
+              const permission = permissions[key] || {};
+              
+            %>
+
+              <tr>
+
+                <td class="fw-semibold">
+                  <strong><%= key %></strong>
+                </td>
+
+                <td class="text-start">
+                  <small class="text-muted">
+                    <%= permission.description || "" %>
+                  </small>
+                </td>
+
+                <% roles.forEach(role => { 
+                  
+                  const perm = permission.roles?.[role] || {};
+                  const disabled = role === "ADMIN";
+                  
+                %>
+
+                  <td>
+                    <input type="checkbox"
+                           name="permissions[<%= key %>][<%= role %>][view]"
+                           <%= perm.view ? "checked" : "" %>
+                           <%= disabled ? "disabled" : "" %>>
+                  </td>
+
+                  <td>
+                    <input type="checkbox"
+                           name="permissions[<%= key %>][<%= role %>][create]"
+                           <%= perm.create ? "checked" : "" %>
+                           <%= disabled ? "disabled" : "" %>>
+                  </td>
+
+                  <td>
+                    <input type="checkbox"
+                           name="permissions[<%= key %>][<%= role %>][update]"
+                           <%= perm.update ? "checked" : "" %>
+                           <%= disabled ? "disabled" : "" %>>
+                  </td>
+
+                  <td>
+                    <input type="checkbox"
+                           name="permissions[<%= key %>][<%= role %>][delete]"
+                           <%= perm.delete ? "checked" : "" %>
+                           <%= disabled ? "disabled" : "" %>>
+                  </td>
+
+                <% }) %>
+
+              </tr>
+
+            <% }) %>
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="card-footer text-end">
+
+        <button type="submit" class="btn btn-primary">
+          Save Changes
+        </button>
+
+      </div>
+
+    </div>
+
+  </form>
+
+</div>

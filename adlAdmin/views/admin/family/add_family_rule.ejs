@@ -1,0 +1,75 @@
+<div class="container-xxl flex-grow-1 container-p-y">
+
+  <!-- HEADER -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Add Family Rule</h4>
+
+    <a href="/admin/family/rules" class="btn btn-light">
+      Back
+    </a>
+  </div>
+
+
+  <!-- FORM CARD -->
+  <div class="card">
+    <div class="card-body">
+
+      <form method="POST" action="/admin/family-rules-add">
+
+        <div class="row">
+
+          <!-- TITLE -->
+          <div class="col-md-6 mb-3">
+            <label class="form-label">Title</label>
+            <input
+              type="text"
+              name="title"
+              class="form-control"
+              placeholder="Enter rule title"
+              required>
+          </div>
+
+          <!-- SORT ORDER -->
+          <div class="col-md-3 mb-3">
+            <label class="form-label">Sort Order</label>
+            <input
+              type="number"
+              name="sort_order"
+              class="form-control"
+              placeholder="0">
+          </div>
+
+        </div>
+
+
+        <!-- DESCRIPTION -->
+        <div class="mb-3">
+          <label class="form-label">Description (HTML + Image)</label>
+
+          <textarea
+            name="description"
+            id="editor"
+            rows="10"
+            class="form-control"
+            placeholder="Write rule content..."></textarea>
+        </div>
+
+
+        <!-- BUTTON -->
+        <div class="text-end">
+          <button class="btn btn-success">
+            Save Rule
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>
+<script src="https://cdn.ckeditor.com/4.21.0/standard/ckeditor.js"></script>
+
+<script>
+  CKEDITOR.replace('editor');
+</script>
